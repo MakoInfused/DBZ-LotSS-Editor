@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,11 +8,8 @@ namespace DBZ_LotSS_Editor
 {
 	public partial class Data_Battlers
 	{
-		private const int BattlerEditorGroupWidth = 720;
-		private const int BattlerEditorLeftMargin = 12;
-		private const int BattlerEditorInputLeft = 122;
-		private const int BattlerEditorInputWidth = 220;
-		private const int BattlerEditorRightMargin = 12;
+		private const int BattlerEditorInputLeft = 176;
+		private const int BattlerEditorInputWidth = 500;
 		private static readonly BattlerMultiActionDefinition DefaultMultiActionDefinition = new BattlerMultiActionDefinition
 		{
 			TurnProfileOffset = "0x068269",
@@ -46,8 +43,10 @@ namespace DBZ_LotSS_Editor
 
 		private void InitializeMultiActionEditor()
 		{
-			this.ExpandBattlerEditorLayout();
-			this.RelayoutPanelsBelowSkills();
+			// Created before the designer resumes layout so DPI scaling applies once.
+			this.Skills.DrawColumnHeader += (sender, e) => e.DrawDefault = true;
+			this.Skills.SizeChanged += (sender, e) =>
+				this.ColumnHeader2.Width = Math.Max(100, this.Skills.ClientSize.Width - this.ColumnHeader1.Width - SystemInformation.VerticalScrollBarWidth - 4);
 
 			this.TurnProfileLabel = new Label
 			{
@@ -65,7 +64,7 @@ namespace DBZ_LotSS_Editor
 				Location = new Point(BattlerEditorInputLeft, 123),
 				Name = "TurnProfileComboBox",
 				ReloadAction = this.UpdateMultiActionControl,
-				Size = new Size(this.GetBattlerInputWidth(), 24),
+				Size = new Size(BattlerEditorInputWidth, 24),
 				TabIndex = 31
 			};
 			this.TurnProfileComboBox.Items.AddRange(this.GetTurnProfileItems().ToArray());
@@ -87,7 +86,7 @@ namespace DBZ_LotSS_Editor
 				Location = new Point(BattlerEditorInputLeft, 156),
 				Name = "ActionSelectorProfileComboBox",
 				ReloadAction = this.UpdateMultiActionControl,
-				Size = new Size(this.GetBattlerInputWidth(), 24),
+				Size = new Size(BattlerEditorInputWidth, 24),
 				TabIndex = 32
 			};
 			this.ActionSelectorProfileComboBox.Items.AddRange(new object[]
@@ -118,7 +117,7 @@ namespace DBZ_LotSS_Editor
 				Name = "MultiActionSummary",
 				ReadOnly = true,
 				ScrollBars = ScrollBars.Vertical,
-				Size = new Size(this.GetBattlerInputWidth(), 42),
+				Size = new Size(BattlerEditorInputWidth, 42),
 				TabIndex = 33,
 				Text = string.Empty
 			};
@@ -148,69 +147,6 @@ namespace DBZ_LotSS_Editor
 			this.HexPanel2.Controls.Add(this.MultiActionSummary);
 
 			this.UpdateMultiActionControl();
-		}
-
-		private void ExpandBattlerEditorLayout()
-		{
-			var groupWidth = Math.Max(this.BasicListBoxAssociate1.Width, BattlerEditorGroupWidth);
-			this.BasicListBoxAssociate1.Size = new Size(groupWidth, this.BasicListBoxAssociate1.Height);
-
-			var panelWidth = groupWidth - BattlerEditorLeftMargin - BattlerEditorRightMargin;
-			this.HexPanel2.Size = new Size(panelWidth, 238);
-			this.HexPanel1.Location = new Point(this.HexPanel1.Left, 267);
-			this.HexPanel1.Size = new Size(panelWidth, 120);
-			this.Skills.Size = new Size(panelWidth - 11, 117);
-			this.ColumnHeader2.Width = Math.Max(240, this.Skills.Width - this.ColumnHeader1.Width - 8);
-
-			this.HexPanel3.Size = new Size(panelWidth, this.HexPanel3.Height);
-			this.HexPanel4.Size = new Size(panelWidth, this.HexPanel4.Height);
-			this.HexPanel5.Size = new Size(panelWidth, this.HexPanel5.Height);
-			this.HexPanel6.Size = new Size(panelWidth, this.HexPanel6.Height);
-			this.HexPanel7.Size = new Size(panelWidth, this.HexPanel7.Height);
-			this.StretchComboBox(this.PortraitSprite);
-			this.StretchComboBox(this.PortraitPalette);
-			this.StretchComboBox(this.BattlersSprite);
-			this.StretchComboBox(this.BattlersPalette);
-			this.StretchComboBox(this.FlyerSpritePalette);
-
-			this.Size = new Size(Math.Max(this.Width, this.BasicListBoxAssociate1.Right + 24), this.Height);
-		}
-
-		private int GetBattlerInputWidth()
-		{
-			return Math.Min(BattlerEditorInputWidth, this.HexPanel2.Width - BattlerEditorInputLeft - BattlerEditorRightMargin);
-		}
-
-		private void StretchComboBox(ComboBox comboBox)
-		{
-			if (comboBox == null)
-			{
-				return;
-			}
-
-			comboBox.Width = Math.Max(comboBox.Width, comboBox.Parent.Width - comboBox.Left - BattlerEditorRightMargin);
-		}
-
-		private void RelayoutPanelsBelowSkills()
-		{
-			var lowerTop = this.HexPanel1.Bottom + 18;
-			this.HexPanel3.Location = new Point(this.HexPanel3.Left, lowerTop);
-			this.HexPanel7.Location = new Point(this.HexPanel7.Left, lowerTop + 3);
-			this.HexPanel6.Location = new Point(this.HexPanel6.Left, lowerTop + 56);
-			this.HexPanel4.Location = new Point(this.HexPanel4.Left, lowerTop + 111);
-			this.HexPanel5.Location = new Point(this.HexPanel5.Left, lowerTop + 179);
-
-			var requiredGroupHeight = this.HexPanel5.Bottom + 15;
-			if (this.BasicListBoxAssociate1.Height < requiredGroupHeight)
-			{
-				this.BasicListBoxAssociate1.Height = requiredGroupHeight;
-			}
-
-			var requiredControlHeight = this.BasicListBoxAssociate1.Bottom + 24;
-			if (this.Height < requiredControlHeight)
-			{
-				this.Height = requiredControlHeight;
-			}
 		}
 
 		private void MultiAction_SelectedBattlerChanged(object sender, EventArgs e)

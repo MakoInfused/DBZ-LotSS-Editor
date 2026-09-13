@@ -36,6 +36,7 @@ namespace DBZ_LotSS_Editor
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            HexTools.HexStringRow hexStringRow2 = new HexTools.HexStringRow();
             HexTools.HexOffsetType hexOffsetType2 = new HexTools.HexOffsetType();
             HexTools.HexListBoxItem hexListBoxItem48 = new HexTools.HexListBoxItem();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Data_Items));
@@ -86,6 +87,11 @@ namespace DBZ_LotSS_Editor
             HexTools.HexListBoxItem hexListBoxItem93 = new HexTools.HexListBoxItem();
             HexTools.HexListBoxItem hexListBoxItem94 = new HexTools.HexListBoxItem();
             this.BasicListBoxAssociate1 = new BasicTools.BasicControls.BasicListBoxAssociate();
+            this.Script = new HexTools.HexTextBox();
+            this.hexPanel5 = new HexTools.HexPanel();
+            this.ExperimentScriptData = new BasicTools.BasicExperimentalControl();
+            this.ScriptPointer = new HexTools.HexNumericBox();
+            this.LabelScriptEffects = new System.Windows.Forms.Label();
             this.DescriptionPanel = new HexTools.HexPanel();
             this.DescriptionBox = new HexTools.HexComboBox();
             this.LabelDescription = new System.Windows.Forms.Label();
@@ -95,10 +101,6 @@ namespace DBZ_LotSS_Editor
             this.HexPanel7 = new HexTools.HexPanel();
             this.Label13 = new System.Windows.Forms.Label();
             this.PortraitSpriteIndex = new HexTools.HexBitFlag();
-            this.HexPanel4 = new HexTools.HexPanel();
-            this.ExperimentUseScript = new BasicTools.BasicExperimentalControl();
-            this.UseScript = new HexTools.HexTextBox();
-            this.Label5 = new System.Windows.Forms.Label();
             this.HexPanel3 = new HexTools.HexPanel();
             this.PortraitPalette = new HexTools.HexComboBox();
             this.Label4 = new System.Windows.Forms.Label();
@@ -113,10 +115,11 @@ namespace DBZ_LotSS_Editor
             this.Label1 = new System.Windows.Forms.Label();
             this.HexListBox1 = new HexTools.HexListBox();
             this.BasicListBoxAssociate1.SuspendLayout();
+            this.hexPanel5.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.ScriptPointer)).BeginInit();
             this.DescriptionPanel.SuspendLayout();
             this.NamePanel.SuspendLayout();
             this.HexPanel7.SuspendLayout();
-            this.HexPanel4.SuspendLayout();
             this.HexPanel3.SuspendLayout();
             this.HexPanel2.SuspendLayout();
             this.HexPanel1.SuspendLayout();
@@ -125,10 +128,11 @@ namespace DBZ_LotSS_Editor
             // 
             // BasicListBoxAssociate1
             // 
+            this.BasicListBoxAssociate1.Controls.Add(this.Script);
+            this.BasicListBoxAssociate1.Controls.Add(this.hexPanel5);
             this.BasicListBoxAssociate1.Controls.Add(this.DescriptionPanel);
             this.BasicListBoxAssociate1.Controls.Add(this.NamePanel);
             this.BasicListBoxAssociate1.Controls.Add(this.HexPanel7);
-            this.BasicListBoxAssociate1.Controls.Add(this.HexPanel4);
             this.BasicListBoxAssociate1.Controls.Add(this.HexPanel3);
             this.BasicListBoxAssociate1.Controls.Add(this.HexPanel2);
             this.BasicListBoxAssociate1.Controls.Add(this.HexPanel1);
@@ -141,6 +145,75 @@ namespace DBZ_LotSS_Editor
             this.BasicListBoxAssociate1.TabIndex = 15;
             this.BasicListBoxAssociate1.TabStop = false;
             this.BasicListBoxAssociate1.Text = "HexListBox1";
+            // 
+            // Script
+            // 
+            this.Script.ClosingTag = "AD3C";
+            this.Script.ClosingTagIsEnd = true;
+            this.Script.Display = HexTools.HexEnumerations.DisplayType.Hex;
+            this.Script.Font = new System.Drawing.Font("Consolas", 10.125F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Script.Input = HexTools.HexEnumerations.InputType.Hex;
+            this.Script.Location = new System.Drawing.Point(14, 598);
+            this.Script.MaxLengthLabel = true;
+            this.Script.Multiline = true;
+            this.Script.Name = "Script";
+            this.Script.OvertypeMode = true;
+            this.Script.Size = new System.Drawing.Size(701, 263);
+            hexStringRow2.Columns = new string[0];
+            this.Script.SkipCharacters = hexStringRow2;
+            this.Script.TabIndex = 55;
+            // 
+            // hexPanel5
+            // 
+            this.hexPanel5.Controls.Add(this.ExperimentScriptData);
+            this.hexPanel5.Controls.Add(this.ScriptPointer);
+            this.hexPanel5.Controls.Add(this.LabelScriptEffects);
+            this.hexPanel5.IndexOffset = "&H000002";
+            this.hexPanel5.Location = new System.Drawing.Point(14, 544);
+            this.hexPanel5.Margin = new System.Windows.Forms.Padding(6);
+            this.hexPanel5.Name = "hexPanel5";
+            this.hexPanel5.Size = new System.Drawing.Size(712, 50);
+            this.hexPanel5.TabIndex = 54;
+            // 
+            // ExperimentScriptData
+            // 
+            this.ExperimentScriptData.Control = this.Script;
+            this.ExperimentScriptData.Location = new System.Drawing.Point(204, 1);
+            this.ExperimentScriptData.Margin = new System.Windows.Forms.Padding(6, 8, 6, 8);
+            this.ExperimentScriptData.Name = "ExperimentScriptData";
+            this.ExperimentScriptData.Size = new System.Drawing.Size(232, 41);
+            this.ExperimentScriptData.TabIndex = 21;
+            // 
+            // ScriptPointer
+            // 
+            this.ScriptPointer.Display = HexTools.HexEnumerations.DisplayType.Hex;
+            this.ScriptPointer.Endian = HexTools.HexEnumerations.EndianType.Little_Endian;
+            this.ScriptPointer.ExcludeRanged = new int[0];
+            this.ScriptPointer.Hexadecimal = true;
+            this.ScriptPointer.HexOffset = "&H00DC1E";
+            this.ScriptPointer.Input = HexTools.HexEnumerations.InputType.Hex;
+            this.ScriptPointer.Location = new System.Drawing.Point(94, 7);
+            this.ScriptPointer.Maximum = new decimal(new int[] {
+            65535,
+            0,
+            0,
+            0});
+            this.ScriptPointer.MaxLength = 2;
+            this.ScriptPointer.Name = "ScriptPointer";
+            this.ScriptPointer.OvertypeMode = true;
+            this.ScriptPointer.Size = new System.Drawing.Size(90, 31);
+            this.ScriptPointer.TabIndex = 17;
+            this.ScriptPointer.ValueChanged += new System.EventHandler(this.UseEffects_ValueChanged);
+            // 
+            // LabelScriptEffects
+            // 
+            this.LabelScriptEffects.AutoSize = true;
+            this.LabelScriptEffects.Location = new System.Drawing.Point(7, 9);
+            this.LabelScriptEffects.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.LabelScriptEffects.Name = "LabelScriptEffects";
+            this.LabelScriptEffects.Size = new System.Drawing.Size(67, 25);
+            this.LabelScriptEffects.TabIndex = 15;
+            this.LabelScriptEffects.Text = "Script";
             // 
             // DescriptionPanel
             // 
@@ -232,16 +305,16 @@ namespace DBZ_LotSS_Editor
             this.HexPanel7.Controls.Add(this.PortraitSpriteIndex);
             this.HexPanel7.HexOffset = "&H012589";
             this.HexPanel7.IndexBitOffset = HexTools.BitOffset.One;
-            this.HexPanel7.Location = new System.Drawing.Point(567, 378);
+            this.HexPanel7.Location = new System.Drawing.Point(567, 355);
             this.HexPanel7.Margin = new System.Windows.Forms.Padding(6);
             this.HexPanel7.Name = "HexPanel7";
-            this.HexPanel7.Size = new System.Drawing.Size(152, 102);
+            this.HexPanel7.Size = new System.Drawing.Size(152, 92);
             this.HexPanel7.TabIndex = 51;
             // 
             // Label13
             // 
             this.Label13.AutoSize = true;
-            this.Label13.Location = new System.Drawing.Point(40, 27);
+            this.Label13.Location = new System.Drawing.Point(40, 14);
             this.Label13.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.Label13.Name = "Label13";
             this.Label13.Size = new System.Drawing.Size(64, 25);
@@ -254,61 +327,12 @@ namespace DBZ_LotSS_Editor
             this.PortraitSpriteIndex.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.PortraitSpriteIndex.Endian = HexTools.HexEnumerations.EndianType.Little_Endian;
             this.PortraitSpriteIndex.Label = "Alternate";
-            this.PortraitSpriteIndex.Location = new System.Drawing.Point(10, 53);
+            this.PortraitSpriteIndex.Location = new System.Drawing.Point(10, 40);
             this.PortraitSpriteIndex.Margin = new System.Windows.Forms.Padding(0);
             this.PortraitSpriteIndex.Name = "PortraitSpriteIndex";
             this.PortraitSpriteIndex.Order = 1;
             this.PortraitSpriteIndex.Size = new System.Drawing.Size(138, 39);
             this.PortraitSpriteIndex.TabIndex = 21;
-            // 
-            // HexPanel4
-            // 
-            this.HexPanel4.Controls.Add(this.ExperimentUseScript);
-            this.HexPanel4.Controls.Add(this.Label5);
-            this.HexPanel4.Controls.Add(this.UseScript);
-            this.HexPanel4.IndexOffset = "&H00000A";
-            this.HexPanel4.Location = new System.Drawing.Point(12, 608);
-            this.HexPanel4.Margin = new System.Windows.Forms.Padding(6);
-            this.HexPanel4.Name = "HexPanel4";
-            this.HexPanel4.Padding = new System.Windows.Forms.Padding(6);
-            this.HexPanel4.Pointer = "&H00DC1E";
-            this.HexPanel4.PointerBank = 1;
-            this.HexPanel4.PointerLength = 2;
-            this.HexPanel4.Size = new System.Drawing.Size(706, 98);
-            this.HexPanel4.TabIndex = 37;
-            // 
-            // ExperimentUseScript
-            // 
-            this.ExperimentUseScript.Control = this.UseScript;
-            this.ExperimentUseScript.Location = new System.Drawing.Point(22, 31);
-            this.ExperimentUseScript.Margin = new System.Windows.Forms.Padding(6, 8, 6, 8);
-            this.ExperimentUseScript.Name = "ExperimentUseScript";
-            this.ExperimentUseScript.Size = new System.Drawing.Size(232, 52);
-            this.ExperimentUseScript.TabIndex = 20;
-            // 
-            // UseScript
-            // 
-            this.UseScript.Display = HexTools.HexEnumerations.DisplayType.Hex;
-            this.UseScript.Enabled = false;
-            this.UseScript.Endian = HexTools.HexEnumerations.EndianType.Little_Endian;
-            this.UseScript.Input = HexTools.HexEnumerations.InputType.Hex;
-            this.UseScript.Location = new System.Drawing.Point(260, 39);
-            this.UseScript.Margin = new System.Windows.Forms.Padding(6);
-            this.UseScript.MaxLength = 10;
-            this.UseScript.Name = "UseScript";
-            this.UseScript.OvertypeMode = true;
-            this.UseScript.Size = new System.Drawing.Size(396, 31);
-            this.UseScript.TabIndex = 18;
-            // 
-            // Label5
-            // 
-            this.Label5.AutoSize = true;
-            this.Label5.Location = new System.Drawing.Point(222, 6);
-            this.Label5.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.Label5.Name = "Label5";
-            this.Label5.Size = new System.Drawing.Size(111, 25);
-            this.Label5.TabIndex = 19;
-            this.Label5.Text = "Use Script";
             // 
             // HexPanel3
             // 
@@ -316,10 +340,10 @@ namespace DBZ_LotSS_Editor
             this.HexPanel3.Controls.Add(this.Label4);
             this.HexPanel3.HexOffset = "&H012356";
             this.HexPanel3.IndexOffset = "&H000002";
-            this.HexPanel3.Location = new System.Drawing.Point(12, 492);
+            this.HexPanel3.Location = new System.Drawing.Point(12, 455);
             this.HexPanel3.Margin = new System.Windows.Forms.Padding(6);
             this.HexPanel3.Name = "HexPanel3";
-            this.HexPanel3.Size = new System.Drawing.Size(706, 103);
+            this.HexPanel3.Size = new System.Drawing.Size(706, 81);
             this.HexPanel3.TabIndex = 36;
             // 
             // PortraitPalette
@@ -333,7 +357,7 @@ namespace DBZ_LotSS_Editor
             this.PortraitPalette.FormatString = "X4";
             this.PortraitPalette.FormattingEnabled = true;
             this.PortraitPalette.IntegralHeight = false;
-            this.PortraitPalette.Location = new System.Drawing.Point(30, 47);
+            this.PortraitPalette.Location = new System.Drawing.Point(30, 39);
             this.PortraitPalette.Margin = new System.Windows.Forms.Padding(6);
             this.PortraitPalette.MaxDropDownItems = 15;
             this.PortraitPalette.MaxLength = 2;
@@ -346,7 +370,7 @@ namespace DBZ_LotSS_Editor
             // Label4
             // 
             this.Label4.AutoSize = true;
-            this.Label4.Location = new System.Drawing.Point(222, 14);
+            this.Label4.Location = new System.Drawing.Point(222, 6);
             this.Label4.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.Label4.Name = "Label4";
             this.Label4.Size = new System.Drawing.Size(79, 25);
@@ -359,10 +383,10 @@ namespace DBZ_LotSS_Editor
             this.HexPanel2.Controls.Add(this.Label3);
             this.HexPanel2.HexOffset = "&H0124EF";
             this.HexPanel2.IndexOffset = "&H000003";
-            this.HexPanel2.Location = new System.Drawing.Point(12, 380);
+            this.HexPanel2.Location = new System.Drawing.Point(12, 357);
             this.HexPanel2.Margin = new System.Windows.Forms.Padding(6);
             this.HexPanel2.Name = "HexPanel2";
-            this.HexPanel2.Size = new System.Drawing.Size(543, 100);
+            this.HexPanel2.Size = new System.Drawing.Size(543, 90);
             this.HexPanel2.TabIndex = 35;
             // 
             // PortraitSprite
@@ -377,7 +401,7 @@ namespace DBZ_LotSS_Editor
             this.PortraitSprite.FormatString = "X6";
             this.PortraitSprite.FormattingEnabled = true;
             this.PortraitSprite.IntegralHeight = false;
-            this.PortraitSprite.Location = new System.Drawing.Point(30, 52);
+            this.PortraitSprite.Location = new System.Drawing.Point(30, 44);
             this.PortraitSprite.Margin = new System.Windows.Forms.Padding(6);
             this.PortraitSprite.MaxDropDownItems = 15;
             this.PortraitSprite.MaxLength = 3;
@@ -390,7 +414,7 @@ namespace DBZ_LotSS_Editor
             // Label3
             // 
             this.Label3.AutoSize = true;
-            this.Label3.Location = new System.Drawing.Point(219, 14);
+            this.Label3.Location = new System.Drawing.Point(219, 6);
             this.Label3.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.Label3.Name = "Label3";
             this.Label3.Size = new System.Drawing.Size(81, 25);
@@ -408,7 +432,7 @@ namespace DBZ_LotSS_Editor
             this.HexPanel1.Location = new System.Drawing.Point(12, 130);
             this.HexPanel1.Margin = new System.Windows.Forms.Padding(6);
             this.HexPanel1.Name = "HexPanel1";
-            this.HexPanel1.Size = new System.Drawing.Size(706, 241);
+            this.HexPanel1.Size = new System.Drawing.Size(706, 220);
             this.HexPanel1.TabIndex = 34;
             // 
             // Effects
@@ -780,14 +804,16 @@ namespace DBZ_LotSS_Editor
             this.Name = "Data_Items";
             this.Size = new System.Drawing.Size(1180, 942);
             this.BasicListBoxAssociate1.ResumeLayout(false);
+            this.BasicListBoxAssociate1.PerformLayout();
+            this.hexPanel5.ResumeLayout(false);
+            this.hexPanel5.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.ScriptPointer)).EndInit();
             this.DescriptionPanel.ResumeLayout(false);
             this.DescriptionPanel.PerformLayout();
             this.NamePanel.ResumeLayout(false);
             this.NamePanel.PerformLayout();
             this.HexPanel7.ResumeLayout(false);
             this.HexPanel7.PerformLayout();
-            this.HexPanel4.ResumeLayout(false);
-            this.HexPanel4.PerformLayout();
             this.HexPanel3.ResumeLayout(false);
             this.HexPanel3.PerformLayout();
             this.HexPanel2.ResumeLayout(false);
@@ -800,9 +826,6 @@ namespace DBZ_LotSS_Editor
         }
         internal HexTools.HexListBox HexListBox1;
         internal BasicTools.BasicControls.BasicListBoxAssociate BasicListBoxAssociate1;
-        internal HexTools.HexPanel HexPanel4;
-        internal Label Label5;
-        internal HexTools.HexTextBox UseScript;
         internal HexTools.HexPanel HexPanel3;
         internal Label Label4;
         internal HexTools.HexPanel HexPanel2;
@@ -818,12 +841,16 @@ namespace DBZ_LotSS_Editor
         internal Label Label13;
         internal HexTools.HexBitFlag PortraitSpriteIndex;
         internal HexTools.HexComboBox PortraitSprite;
-        internal BasicTools.BasicExperimentalControl ExperimentUseScript;
         internal HexTools.HexPanel NamePanel;
         internal HexTools.HexComboBox NameBox;
         internal Label LabelName;
         internal HexTools.HexPanel DescriptionPanel;
         internal HexTools.HexComboBox DescriptionBox;
         internal Label LabelDescription;
+        internal HexTools.HexPanel hexPanel5;
+        internal HexTools.HexNumericBox ScriptPointer;
+        internal Label LabelScriptEffects;
+        private HexTools.HexTextBox Script;
+        internal BasicTools.BasicExperimentalControl ExperimentScriptData;
     }
 }
