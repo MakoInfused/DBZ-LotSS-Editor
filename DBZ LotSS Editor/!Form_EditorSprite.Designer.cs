@@ -46,6 +46,9 @@ namespace DBZ_LotSS_Editor
             this.Sprite_Battlers = new DBZ_LotSS_Editor.Sprite_Battlers();
             this.TabFlyers = new BasicTools.BasicControls.BasicTabPage();
             this.Sprite_Flyers = new DBZ_LotSS_Editor.Sprite_Flyers();
+            this.TabPoses = new BasicTools.BasicControls.BasicTabPage();
+            this.Sprite_BattlerPoses = new DBZ_LotSS_Editor.Sprite_BattlerPoses();
+            this.TabPoses.SuspendLayout();
             this.TabControl1.SuspendLayout();
             this.TabSystem.SuspendLayout();
             this.TabCharacters.SuspendLayout();
@@ -60,6 +63,7 @@ namespace DBZ_LotSS_Editor
             this.TabControl1.Controls.Add(this.TabCharacters);
             this.TabControl1.Controls.Add(this.TabPortraits);
             this.TabControl1.Controls.Add(this.TabBattlers);
+            this.TabControl1.Controls.Add(this.TabPoses);
             this.TabControl1.Controls.Add(this.TabFlyers);
             this.TabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.TabControl1.Enabled = false;
@@ -169,6 +173,13 @@ namespace DBZ_LotSS_Editor
             // 
             // Form_EditorSprite
             // 
+            // Poses
+            this.TabPoses.Controls.Add(this.Sprite_BattlerPoses);
+            this.TabPoses.Name = "TabPoses";
+            this.TabPoses.Text = "Poses";
+            this.TabPoses.UseVisualStyleBackColor = true;
+            this.Sprite_BattlerPoses.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Sprite_BattlerPoses.Name = "Sprite_BattlerPoses";
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(939, 741);
@@ -177,6 +188,7 @@ namespace DBZ_LotSS_Editor
             this.Name = "Form_EditorSprite";
             this.Normal = new System.Drawing.Rectangle(19, 19, 957, 788);
             this.Text = "Sprite Editor";
+            this.TabPoses.ResumeLayout(false);
             this.TabControl1.ResumeLayout(false);
             this.TabSystem.ResumeLayout(false);
             this.TabCharacters.ResumeLayout(false);
@@ -187,6 +199,8 @@ namespace DBZ_LotSS_Editor
 
         }
         internal BasicTabControl TabControl1;
+        internal BasicTabPage TabPoses;
+        internal Sprite_BattlerPoses Sprite_BattlerPoses;
         internal BasicTabPage TabBattlers;
         internal Sprite_Battlers Sprite_Battlers;
         internal BasicTabPage TabPortraits;
