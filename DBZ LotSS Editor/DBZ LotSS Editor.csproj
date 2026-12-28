@@ -173,6 +173,9 @@
     <Compile Update="Data_Battlers.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Update="Data_Battlers.MultiAction.cs">
+      <DependentUpon>Data_Battlers.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Update="My Project\Application.myapp">
@@ -198,6 +201,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\SpriteEditor_Battlers.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Resources\DataEditor_Battlers.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\DataEditor_Characters.json">
