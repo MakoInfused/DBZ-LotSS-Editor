@@ -40,5 +40,8 @@
     <Compile Update="Data_Shops.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Update="Sprite_BattlerPoses.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
   </ItemGroup>
 </Project>
