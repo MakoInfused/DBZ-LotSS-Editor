@@ -1,3 +1,4 @@
+C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\bin\Debug\net471\Resources\DataEditor_Battlers.json
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\bin\Debug\net471\Resources\DataEditor_Characters.json
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\bin\Debug\net471\Resources\FontTable.tbl
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\bin\Debug\net471\Resources\PaletteEditor_Battlers.json
@@ -86,6 +87,7 @@ C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\ne
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Palette_Portrait.resources
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Palette_System.resources
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Resources.resources
+C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Sprite_BattlerPoses.resources
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Sprite_Battlers.resources
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Sprite_Characters.resources
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Sprite_Flyers.resources
@@ -106,4 +108,3 @@ C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\ne
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ LotS.9C222B4D.Up2Date
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ LotSS Editor.exe
 C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ LotSS Editor.pdb
-C:\Users\MakoInfused\Source\Repos\DBZ-LotSS-Editor\DBZ LotSS Editor\obj\Debug\net471\DBZ_LotSS_Editor.Sprite_BattlerPoses.resources

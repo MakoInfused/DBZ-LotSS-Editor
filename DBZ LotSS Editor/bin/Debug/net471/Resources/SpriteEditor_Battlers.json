@@ -2,7 +2,7 @@
     "List": [
         { "Palette": "0x0F4CAE", "Size": 376, "Offset": "0x0E0C6E", "Name": "Goku" },
         { "Palette": "0x0F4CEE", "Size": 200, "Offset": "0x0E540C", "Name": "Piccolo" },
-        { "Palette": "0x0F4D2E", "Size": 160, "Offset": "0x0EACBD", "Name": "Raditz" },
+        { "Palette": "0x0F4D2E", "Size": 160, "Offset": "0x0EACBF", "Name": "Raditz" },
         { "Palette": "0x0F4D4E", "Size": 88, "Offset": "0x03D824", "Name": "Saibaman" },
         { "Palette": "0x0F4E2E", "Size": 112, "Offset": "0x0E9729", "Name": "Gohan" },
         { "Palette": "0x0A0000", "Size": 128, "Offset": "0x0A2039", "Name": "Krillin" },
@@ -11,13 +11,13 @@
         { "Palette": "0x0A0060", "Size": 88, "Offset": "0x0EC8F1", "Name": "Chiaotzu" },
         { "Palette": "0x0E95ED", "Size": 192, "Offset": "0x0ED838", "Name": "Nappa" },
         { "Palette": "0x0E960D", "Size": 264, "Offset": "0x0F4F34", "Name": "Vegeta" },
-        { "Palette": "0x0E966D", "Size": 48, "Offset": "0x0DBC77", "Name": "Appule" },
+        { "Palette": "0x0E966D", "Size": 48, "Offset": "0x0DBC79", "Name": "Appule" },
         { "Palette": "0x0A8020", "Size": 136, "Offset": "0x0D8970", "Name": "Banan" },
-        { "Palette": "0x0A00E0", "Size": 112, "Offset": "0x0DA640", "Name": "Kui" },
+        { "Palette": "0x0A00E0", "Size": 112, "Offset": "0x0DA642", "Name": "Kui" },
         { "Palette": "0x068040", "Size": 208, "Offset": "0x0A37E3", "Name": "Dodoria" },
         { "Palette": "0x0680A0", "Size": 208, "Offset": "0x0AD522", "Name": "Zarbon" },
         { "Palette": "0x0680A0", "Size": 216, "Offset": "0x0BC225", "Name": "Zarbon (Transformed)" },
-        { "Palette": "0x0A00A0", "Size": 40, "Offset": "0x0E772D", "Name": "Nail" },
+        { "Palette": "0x0A00A0", "Size": 40, "Offset": "0x0E772F", "Name": "Nail" },
         { "Palette": "0x0E01B1", "Size": 136, "Offset": "0x0DE72D", "Name": "Guldo" },
         { "Palette": "0x0F8040", "Size": 16, "Offset": "0x081D89", "Name": "Recoome" },
         { "Palette": "0x0F80A0", "Size": 184, "Offset": "0x0A5FD6", "Name": "Burter" },
@@ -31,7 +31,7 @@
         { "Palette": "0x0681A0", "Size": 24, "Offset": "0x0F90C2", "Name": "Bubbles" },
         { "Palette": "0x0681C0", "Size": 40, "Offset": "0x0F934A", "Name": "Yajirobe" },
         { "Palette": "0x0681E0", "Size": 8, "Offset": "0x0F92BF", "Name": "Dende" },
-        { "Palette": "0x0F4E2E", "Size": 112, "Offset": "0x0E9729", "Name": "Great Ape" },
-        { "Palette": "0x0E960D", "Size": 264, "Offset": "0x0F4F34", "Name": "Armored Great Ape" }
+        { "Palette": "0x0681A0", "Size": 404, "Offset": "0x07D730", "Name": "Great Ape" },
+        { "Palette": "0x0E960D", "Size": 404, "Offset": "0x07D730", "Name": "Armored Great Ape" }
     ]
 }
