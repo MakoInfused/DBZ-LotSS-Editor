@@ -36,7 +36,7 @@
 	<!-- Versioning -->
 	<Version>0.79.2</Version>
 	<AssemblyVersion>0.79.2</AssemblyVersion>
-	<FileVersion>0.79.1</FileVersion>
+	<FileVersion>0.79.2</FileVersion>
 	<!-- COM and Interop Settings -->
 	<ComVisible>false</ComVisible>
 	<Guid>ecd18392-9589-413a-8747-aa12ee3f6924</Guid>

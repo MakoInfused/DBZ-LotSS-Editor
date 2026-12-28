@@ -67,6 +67,11 @@
               Looks up a localized resource of type System.Byte[].
             </summary>
         </member>
+        <member name="P:DBZ_LotSS_Editor.Resources.DataEditor_Battlers">
+            <summary>
+              Looks up a localized resource of type System.Byte[].
+            </summary>
+        </member>
         <member name="P:DBZ_LotSS_Editor.Resources.DBZ_LotSS_Icon">
             <summary>
               Looks up a localized resource of type System.Drawing.Icon similar to (Icon).
