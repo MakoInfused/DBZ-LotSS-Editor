@@ -1,7 +1,17 @@
-/bin
-/obj
-.vs/
-/.vs
-*.vsidx
+# Build output (any depth, so it covers "DBZ LotSS Editor/bin" as well as the root)
+[Bb]in/
+[Oo]bj/
+publish/
+[Tt]est[Rr]esults/
 *.pdb
 *.cache
+*.binlog
+
+# NuGet restores these from the PackageReference entries in the .csproj files
+/packages/
+
+# Visual Studio per-user state
+.vs/
+*.vsidx
+*.user
+*.suo
