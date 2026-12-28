@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyDescriptionAttribute("An all purpose Editor for the SNES Game Dragonball Z: Legend of the Super Saiyan." +
     " Built using C# and .NET framework.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.79.1")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.79.1+a5ee8c9c18dbd82acd99ab61f466f6e74b5c0770")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.79.1+798cef374828fc2a109228308ad292e4da03183c")]
 [assembly: System.Reflection.AssemblyProductAttribute("DragonBall Z: Legend of the Super Saiyan Editor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DBZ LotSS Editor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.79.1")]

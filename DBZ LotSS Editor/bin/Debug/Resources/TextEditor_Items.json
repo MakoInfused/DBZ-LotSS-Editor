@@ -34,6 +34,7 @@
         { "Offset": "0x00F4A0", "Name": "Vegeta" },
         { "Offset": "0x00B193", "Name": "Moon & Tail" },
         { "Offset": "0x00B19A", "Name": "Bubbles" },
+        { "Offset": "0x00B1A2", "Name": "Unused" },
         { "Offset": "0x00B1AB", "Name": "Escape" },
         { "Offset": "0x00B1B2", "Name": "Dragonball Radar" },
         { "Offset": "0x00F480", "Name": "Namekian Frog" },
