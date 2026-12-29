@@ -82,6 +82,45 @@ namespace DBZ_LotSS_Editor
 
         private static int Pointer(byte[] data, int offset) => U16(data, offset) < 0x8000 ? -1 : HexConvert.SnesToPc(data[offset + 2] << 16 | U16(data, offset));
 
+        /// <summary>The number of the sheet for an address in the table of sheets, or -1.</summary>
+        public static int FindSheet(int pointer)
+        {
+            int distance = pointer - At("Sheets");
+            return distance >= 0 && distance < Count * EntrySize && distance % EntrySize == 0 ? distance / EntrySize : -1;
+        }
+
+        private static void Point(RomWorkspace work, IEnumerable<int> sheets, int target)
+        {
+            int pointer = HexConvert.PcToSnes(target), table = BankTable(work.Data, work.Header);
+            foreach (int sheet in sheets)
+            {
+                work.Write(At("Sheets") + sheet * EntrySize, HexConvert.WriteNumber(pointer & 0xFFFF, 2, Endian.Little));
+                work.Write(table + sheet * EntrySize, Enumerable.Repeat((byte)(pointer >> 16), EntrySize).ToArray());
+            }
+        }
+
+        /// <summary>What <see cref="Store"/> has put into the expanded storage.</summary>
+        public static IEnumerable<StoredBlock> FindStored(byte[] data, int header)
+        {
+            if (BankTable(data, header) < 0) return new StoredBlock[0];
+            var blocks = Enumerable.Range(0, Count).GroupBy(i => Address(data, header, i)).Select(sheets => new StoredBlock
+            {
+                Module = "SpriteEditor.Characters",
+                Address = sheets.Key,
+                Length = sheets.Key < ExpandedStorage.NormalSize ? 0 : Block(data, header, sheets.Key)?.CompressedLength ?? 0,
+                Repoint = (work, target) => Point(work, sheets, target)
+            }).ToList();
+            blocks.Add(new StoredBlock
+            {
+                Module = "Program",
+                Address = Pointer(data, header + At("LoaderBank1") + 1),
+                Original = At("LoaderBank1"),
+                Length = RoutineLength + Count * EntrySize,
+                Repoint = (work, target) => WriteRoutine(work, target, work.Data.Skip(work.Header + BankTable(work.Data, work.Header)).Take(Count * EntrySize).ToArray())
+            });
+            return blocks;
+        }
+
         /// <summary>Stores new graphics for a sheet and returns where they are.</summary>
         public static int Store(RomWorkspace work, int address, int length, byte[] packed)
         {
@@ -98,15 +137,10 @@ namespace DBZ_LotSS_Editor
             bool isExpanded = ExpandedStorage.IsEnabled(rom);
             if (isExpanded && (BankTable(work.Data, work.Header) >= 0 || AddBankTable(work)))
             {
-                int target = work.Reserve(packed.Length);
+                int target = work.Reserve("SpriteEditor.Characters", address, packed.Length);
                 if (target < 0) throw new InvalidOperationException($"The compressed graphics need {packed.Length:N0} bytes. " + ExpandedStorage.Advice(rom));
-                int pointer = HexConvert.PcToSnes(target), table = BankTable(work.Data, work.Header);
                 work.Write(target, packed);
-                foreach (int sheet in sheets)
-                {
-                    work.Write(At("Sheets") + sheet * EntrySize, HexConvert.WriteNumber(pointer & 0xFFFF, 2, Endian.Little));
-                    work.Write(table + sheet * EntrySize, Enumerable.Repeat((byte)(pointer >> 16), EntrySize).ToArray());
-                }
+                Point(work, sheets, target);
                 work.Release(address, length);
                 return target;
             }
@@ -126,12 +160,21 @@ namespace DBZ_LotSS_Editor
                 && work.Data.Skip(work.Header + address + 2).Take(store.Length).SequenceEqual(store);
             if (!Has(first, StoreShort) || !Has(second, StoreLong)) return false;
 
-            int size = Count * EntrySize, routineSize = 4 + StoreShort.Length + 1, total = routineSize + 4 + StoreLong.Length + 1 + size;
-            int target = work.Reserve(total);
+            int size = Count * EntrySize, total = RoutineLength + size;
+            int target = work.Reserve("Program", first, total);
             if (target < 0) return false;
+            WriteRoutine(work, target, Enumerable.Repeat(bank, size).ToArray());
+            return true;
+        }
+
+        /// <summary>Both parts of the new code, without the table of the banks behind them.</summary>
+        private static int RoutineLength => 4 + StoreShort.Length + 1 + 4 + StoreLong.Length + 1;
+
+        private static void WriteRoutine(RomWorkspace work, int target, byte[] banks)
+        {
             byte[] Long(int address) => HexConvert.WriteNumber(HexConvert.PcToSnes(address), 3, Endian.Little);
 
-            int table = target + total - size;
+            int table = target + RoutineLength;
             var content = new List<byte>();
             foreach (var store in new[] { StoreShort, StoreLong })
             {
@@ -140,11 +183,10 @@ namespace DBZ_LotSS_Editor
                 content.AddRange(store);
                 content.Add(Return);
             }
-            content.AddRange(Enumerable.Repeat(bank, size));
+            content.AddRange(banks);
             work.Write(target, content.ToArray());
-            work.Write(first, new[] { Call }.Concat(Long(target)).ToArray());
-            work.Write(second, new[] { Call }.Concat(Long(target + routineSize)).Concat(new[] { NoOperation }).ToArray());
-            return true;
+            work.Write(At("LoaderBank1"), new[] { Call }.Concat(Long(target)).ToArray());
+            work.Write(At("LoaderBank2"), new[] { Call }.Concat(Long(target + 4 + StoreShort.Length + 1)).Concat(new[] { NoOperation }).ToArray());
         }
     }
 }

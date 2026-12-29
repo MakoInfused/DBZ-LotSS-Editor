@@ -11,12 +11,12 @@
                     <TextBlock Text="Item" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <local:TextTableScope Offset="{local:Address Items.Name}" Stride="2">
-                            <hex:HexField Header="Name" Width="300">
+                            <hex:HexField Header="Name" Width="340">
                                 <hex:HexComboBox x:Name="ItemName" ItemSource="TextEditor.Skills,TextEditor.Items" Length="2" />
                             </hex:HexField>
                         </local:TextTableScope>
                         <local:TextTableScope Offset="{local:Address Items.Description}" Stride="2">
-                            <hex:HexField Header="Description" Width="300">
+                            <hex:HexField Header="Description" Width="340">
                                 <hex:HexComboBox x:Name="Description" ItemSource="TextEditor.Descriptions" Length="2" />
                             </hex:HexField>
                         </local:TextTableScope>
@@ -33,7 +33,8 @@
                             </WrapPanel>
                             <TextBlock Text="Effects" Style="{DynamicResource Hex.Label}" />
                             <hex:HexFlags x:Name="Effects" Offset="{local:Address Items.Effects}" Columns="2" HorizontalAlignment="Left"
-                                          Labels="Usable in Battle|Usable on Field|Usable by Event|Display Cards Window|Display Allies Window|Unknown|Check HP/KI Isn't Max|Never Usable" />
+                                          Labels="Usable in Battle|Usable on Field|Usable by Event|Display Cards Window|Display Allies Window|Can't Drop or Sell|Check HP/KI/Cards Not Max|Never Usable"
+                                          Hints="||||||Refuses the item before a window opens, if the allies (HP and KI) or the cards (attack, defense and symbol) are already at max.&#10;&#10;Be careful adding this to other items. The game looks at the last ally or card first, and refuses the item if that one is at max, even when others aren't. With this on Kami, Goku can't be healed while the last ally is at full health. Shenron has an exception in the game's code, so he works properly.|" />
                         </StackPanel>
                     </hex:HexScope>
                 </StackPanel>
@@ -43,12 +44,12 @@
                     <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <hex:HexScope Offset="{local:Address Items.Portrait}" Stride="3">
-                            <hex:HexField Header="Portrait" Width="300">
+                            <hex:HexField Header="Portrait" Width="340">
                                 <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
                             </hex:HexField>
                         </hex:HexScope>
                         <hex:HexScope Offset="{local:Address Items.PortraitPalette}" Stride="2">
-                            <hex:HexField Header="Palette" Width="300">
+                            <hex:HexField Header="Palette" Width="340">
                                 <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
                             </hex:HexField>
                         </hex:HexScope>

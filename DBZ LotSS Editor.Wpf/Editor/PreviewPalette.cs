@@ -45,7 +45,7 @@ namespace DBZ_LotSS_Editor
             int address = HexConvert.ToInt(_get());
             if (_bank != 0 && address != 0) address = _bank | address & 0xFFFF;
             var items = new List<ChoiceItem> { new ChoiceItem(0, "None (shades of grey)", 6) };
-            items.AddRange(DefinitionCatalog.Get(_source()).Items.Select(i => new ChoiceItem((i.Address ?? 0) + _bank, i.Name, 6)));
+            items.AddRange(DefinitionCatalog.Get(_source()).Items.Select(i => new ChoiceItem((i.Address ?? 0) + _bank, i.Name, 6) { List = _source(), Index = i.Index }));
             var selected = items.FirstOrDefault(i => i.Key == address);
             if (selected == null) items.Add(selected = new ChoiceItem(address, "(not in the list)", 6));
             _box.ItemsSource = items;

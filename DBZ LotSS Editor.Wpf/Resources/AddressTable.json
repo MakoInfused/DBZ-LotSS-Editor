@@ -1,0 +1,24 @@
+{
+	"Signature": "LotSS Editor",
+	"Header": "0x100000",
+	"ModuleList": "0x100100",
+	"Content": "0x100500",
+	"End": "0x108000",
+	"Modules": [
+		{ "Id": 0, "Key": "Unknown", "Name": "Not known" },
+		{ "Id": 1, "Key": "Program", "Name": "Program and its data" },
+		{ "Id": 150, "Key": "TextBanks", "Name": "Banks with texts and their pointers" },
+		{ "Id": 151, "Key": "TextEditor.Characters", "Name": "Character names" },
+		{ "Id": 152, "Key": "TextEditor.Battlers", "Name": "Battler names" },
+		{ "Id": 153, "Key": "TextEditor.Skills", "Name": "Skill names" },
+		{ "Id": 154, "Key": "TextEditor.Items", "Name": "Item names" },
+		{ "Id": 155, "Key": "TextEditor.Descriptions", "Name": "Descriptions" },
+		{ "Id": 156, "Key": "TextEditor.Dialogues", "Name": "Dialogues" },
+		{ "Id": 170, "Key": "Assembly", "Name": "Assembly of the battlers" },
+		{ "Id": 171, "Key": "SpriteEditor.Characters", "Name": "Map characters" },
+		{ "Id": 172, "Key": "SpriteEditor.Portraits", "Name": "Portraits" },
+		{ "Id": 173, "Key": "SpriteEditor.Battlers", "Name": "Battlers" },
+		{ "Id": 174, "Key": "SpriteEditor.Flyers", "Name": "Flyers" },
+		{ "Id": 175, "Key": "GreatApes", "Name": "Great apes" }
+	]
+}

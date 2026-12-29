@@ -11,11 +11,11 @@
                     <StackPanel>
                         <TextBlock Text="Battler groups" Style="{DynamicResource Hex.Section}" />
                         <WrapPanel>
-                            <hex:HexField Header="Group 1" Width="300"><hex:HexComboBox x:Name="Group1" Offset="0x00" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Group 2" Width="300"><hex:HexComboBox x:Name="Group2" Offset="0x01" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Group 3" Width="300"><hex:HexComboBox x:Name="Group3" Offset="0x02" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Group 4" Width="300"><hex:HexComboBox x:Name="Group4" Offset="0x03" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Group 5" Width="300"><hex:HexComboBox x:Name="Group5" Offset="0x04" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 1" Width="340"><hex:HexComboBox x:Name="Group1" Offset="0x00" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 2" Width="340"><hex:HexComboBox x:Name="Group2" Offset="0x01" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 3" Width="340"><hex:HexComboBox x:Name="Group3" Offset="0x02" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 4" Width="340"><hex:HexComboBox x:Name="Group4" Offset="0x03" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 5" Width="340"><hex:HexComboBox x:Name="Group5" Offset="0x04" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

@@ -127,7 +127,10 @@
             </Border>
 
             <DockPanel Grid.Column="1" x:Name="PageArea" Margin="20,16,16,16">
-                <TextBlock x:Name="PageTitle" DockPanel.Dock="Top" Style="{DynamicResource Hex.Heading}" FontSize="20" Margin="2,0,0,14" />
+                <DockPanel DockPanel.Dock="Top" Margin="2,0,0,14">
+                    <Button x:Name="BackButton" Style="{DynamicResource Hex.IconButton}" Tag="{DynamicResource Icon.Back}" Command="NavigationCommands.BrowseBack" Margin="0,-4,8,-4" Visibility="Collapsed" />
+                    <TextBlock x:Name="PageTitle" Style="{DynamicResource Hex.Heading}" FontSize="20" Margin="0" />
+                </DockPanel>
                 <ContentControl x:Name="PageHost" Focusable="False" />
             </DockPanel>
             <ContentControl Grid.Column="1" x:Name="StartHost" Focusable="False" />

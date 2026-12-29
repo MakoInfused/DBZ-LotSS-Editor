@@ -67,6 +67,8 @@ namespace DBZ_LotSS_Editor
 
         // The table has the places of the 24 bit pointers, in the same bank.
         private static int GraphicsPointer(byte[] data, int header, int index) => GraphicsTable & ~0x7FFF | U16(data, header + GraphicsTable + index * 2) & 0x7FFF;
+        public static IEnumerable<int> GraphicsPointers(byte[] data, int header) => Enumerable.Range(0, Count).Select(i => GraphicsPointer(data, header, i)).Distinct();
+
         private static int Graphics(byte[] data, int header, int pointer) =>
             header + pointer + 3 > data.Length ? -1 : HexConvert.SnesToPc(data[header + pointer + 2] << 16 | U16(data, header + pointer));
 
@@ -217,7 +219,6 @@ namespace DBZ_LotSS_Editor
                 WriteMap(work, pieces);
             }
 
-            int moved = 0;
             if (!tiles.SequenceEqual(_block.Data))
             {
                 var packed = Lz77Rle.Compress(tiles);
@@ -231,13 +232,10 @@ namespace DBZ_LotSS_Editor
                 {
                     var pointers = Enumerable.Range(0, Count).Select(i => GraphicsPointer(work.Data, work.Header, i)).Distinct()
                         .Where(p => Graphics(work.Data, work.Header, p) == _item.Address).ToArray();
-                    work.MoveGraphics(packed, pointers, _item.Name);
-                    moved = Graphics(work.Data, work.Header, pointers[0]);
+                    work.MoveGraphics("SpriteEditor.Flyers", _item.Address, packed, pointers, _item.Name);
                 }
             }
-            int address = _item.Address;
             work.Commit(new ChangeSource("Spritesheet", _owner));
-            if (moved != 0) MovedAddresses.Add(_file, address, moved);
         }
     }
 }

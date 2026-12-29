@@ -107,10 +107,9 @@ namespace DBZ_LotSS_Editor
 
             if (answer.Value) import = PaletteImport.Create(sheet, poses, image, indexes, true);
             var source = new ChangeSource("Spritesheet and colors", FieldHost.GetPage(this) ?? "Sprites");
-            MovedAddresses.Group(source, () =>
+            RomDocument.Current.Group(source, rom =>
             {
                 if (import.Pictures.Any(p => p != null)) _source.Import(sheet, import.Pictures);
-                var rom = RomDocument.Current;
                 foreach (var palette in import.Palettes)
                 {
                     var addresses = answer.Value && palette.Source.Own != null ? palette.Source.Own.Create() : palette.Source.Addresses;

@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
-             xmlns:pages="clr-namespace:DBZ_LotSS_Editor.Pages"
              hex:FieldHost.Page="Battlers">
     <hex:RecordPage x:Name="Records" ItemSource="Battlers">
         <StackPanel>
@@ -11,7 +10,7 @@
                 <StackPanel>
                     <TextBlock Text="Battler" Style="{DynamicResource Hex.Section}" />
                     <local:TextTableScope Offset="{local:Address Battlers.Name}" Stride="2">
-                        <hex:HexField Header="Name" Width="446" HorizontalAlignment="Left">
+                        <hex:HexField Header="Name" Width="486" HorizontalAlignment="Left">
                             <hex:HexComboBox x:Name="BattlerName" ItemSource="TextEditor.Characters,TextEditor.Battlers" Length="2" />
                         </hex:HexField>
                     </local:TextTableScope>
@@ -57,12 +56,12 @@
                     <TextBlock Text="Graphics" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <hex:HexScope Offset="{local:Address Portraits.Pointers}" Stride="3">
-                            <hex:HexField Header="Portrait" Width="300">
+                            <hex:HexField Header="Portrait" Width="340">
                                 <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
                             </hex:HexField>
                         </hex:HexScope>
                         <hex:HexScope Offset="{local:Address Portraits.Palettes}" Stride="2">
-                            <hex:HexField Header="Portrait palette" Width="300">
+                            <hex:HexField Header="Portrait palette" Width="340">
                                 <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
                             </hex:HexField>
                         </hex:HexScope>
@@ -74,20 +73,21 @@
                     </WrapPanel>
                     <hex:HexScope Offset="{local:Address Battlers.Palette}" Stride="4">
                         <WrapPanel>
-                            <hex:HexField Header="Battle sprite" Width="300">
+                            <hex:HexField Header="Battle sprite" Width="340">
                                 <hex:HexComboBox x:Name="BattlersSprite" Offset="0x03" ItemSource="SpriteEditor.Battlers" KeyFormat="Index" Length="1" />
                             </hex:HexField>
-                            <hex:HexField x:Name="BattlePaletteField" Header="Battle palette" Width="300" ToolTipService.ShowOnDisabled="True">
+                            <hex:HexField x:Name="BattlePaletteField" Header="Battle palette" Width="340">
                                 <hex:HexComboBox x:Name="BattlersPalette" ItemSource="PaletteEditor.Battlers" KeyFormat="SnesLoRom" Length="3" NullKey="0x000000" />
                             </hex:HexField>
                         </WrapPanel>
                     </hex:HexScope>
-                    <StackPanel x:Name="FixedColors">
-                        <TextBlock x:Name="FixedReason" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
-                        <pages:FixedPalettes x:Name="FixedPaletteList" />
-                    </StackPanel>
+                    <WrapPanel x:Name="FixedPalettes" />
+                    <DockPanel x:Name="FormProblem" Margin="0,0,0,14">
+                        <Button x:Name="FixForm" DockPanel.Dock="Right" Content="Adjust" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock x:Name="FormHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0" VerticalAlignment="Center" />
+                    </DockPanel>
                     <hex:HexScope Offset="{local:Address Battlers.Flyer}" Stride="1">
-                        <hex:HexField Header="Flyer sprite and palette" Width="300" HorizontalAlignment="Left">
+                        <hex:HexField Header="Flyer sprite and palette" Width="340" HorizontalAlignment="Left">
                             <hex:HexComboBox x:Name="FlyerSpritePalette" ItemSource="PaletteEditor.Flyers" KeyFormat="Index" Length="1" NullKey="0xFF" />
                         </hex:HexField>
                     </hex:HexScope>

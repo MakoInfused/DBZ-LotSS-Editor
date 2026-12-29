@@ -35,8 +35,10 @@ namespace DBZ_LotSS_Editor
         private readonly Func<FrameworkElement> _create;
         private FrameworkElement _view;
 
-        public EditorPage(string section, string title, Func<FrameworkElement> create)
+        /// <param name="list">The list whose items are edited on this page, if there is one.</param>
+        public EditorPage(string section, string title, string list, Func<FrameworkElement> create)
         {
+            List = list;
             Section = section;
             Title = title;
             _create = create;
@@ -47,6 +49,7 @@ namespace DBZ_LotSS_Editor
         /// <summary>The same object for all pages of a section. Set by the window.</summary>
         public EditorSection Group { get; set; }
         public string Title { get; }
+        public string List { get; }
         public string Id => $"{Section}/{Title}";
         public FrameworkElement View => _view ?? (_view = _create());
     }
@@ -56,36 +59,36 @@ namespace DBZ_LotSS_Editor
     {
         public static IReadOnlyList<EditorPage> Create() => new[]
         {
-            new EditorPage("Database", "Characters", () => new CharactersPage()),
-            new EditorPage("Database", "Battlers", () => new BattlersPage()),
-            new EditorPage("Database", "Skills", () => new SkillsPage()),
-            new EditorPage("Database", "Items", () => new ItemsPage()),
-            new EditorPage("Database", "Shops", () => new ShopsPage()),
-            new EditorPage("Database", "Dialogues", () => new DialoguesPage()),
-            new EditorPage("Database", "Groups", () => new GroupsPage()),
-            new EditorPage("Database", "Maps", () => new MapsPage()),
-            new EditorPage("Database", "Global", () => new GlobalPage()),
+            new EditorPage("Database", "Characters", "DataEditor.Characters", () => new CharactersPage()),
+            new EditorPage("Database", "Battlers", "Battlers", () => new BattlersPage()),
+            new EditorPage("Database", "Skills", "Skills", () => new SkillsPage()),
+            new EditorPage("Database", "Items", "Items", () => new ItemsPage()),
+            new EditorPage("Database", "Shops", "Shops", () => new ShopsPage()),
+            new EditorPage("Database", "Dialogues", "Dialogues", () => new DialoguesPage()),
+            new EditorPage("Database", "Groups", "Groups", () => new GroupsPage()),
+            new EditorPage("Database", "Maps", "Maps", () => new MapsPage()),
+            new EditorPage("Database", "Global", null, () => new GlobalPage()),
 
-            new EditorPage("Sprites", "System", () => new SpritePage("SpriteEditor.System", "System Sprites", "PaletteEditor.System", 0, SpriteKind.System)),
-            new EditorPage("Sprites", "Characters", () => new SpritePage("SpriteEditor.Characters", "Character Sprites", "PaletteEditor.Characters", GameLayout.Get("MapCharacters.PaletteBank"), SpriteKind.Characters)),
-            new EditorPage("Sprites", "Portraits", () => new PortraitsPage()),
-            new EditorPage("Sprites", "Battlers", () => new SpritePage("SpriteEditor.Battlers", "Battler Sprites", "PaletteEditor.Battlers", 0, SpriteKind.Battlers)),
-            new EditorPage("Sprites", "Flyers", () => new SpritePage("SpriteEditor.Flyers", "Flyer Sprites", "PaletteEditor.Flyers", 0, SpriteKind.Flyers)),
+            new EditorPage("Sprites", "System", "SpriteEditor.System", () => new SpritePage("SpriteEditor.System", "System Sprites", "PaletteEditor.System", 0, SpriteKind.System)),
+            new EditorPage("Sprites", "Characters", "SpriteEditor.Characters", () => new SpritePage("SpriteEditor.Characters", "Character Sprites", "PaletteEditor.Characters", GameLayout.Get("MapCharacters.PaletteBank"), SpriteKind.Characters)),
+            new EditorPage("Sprites", "Portraits", "SpriteEditor.Portraits", () => new PortraitsPage()),
+            new EditorPage("Sprites", "Battlers", "SpriteEditor.Battlers", () => new SpritePage("SpriteEditor.Battlers", "Battler Sprites", "PaletteEditor.Battlers", 0, SpriteKind.Battlers)),
+            new EditorPage("Sprites", "Flyers", "SpriteEditor.Flyers", () => new SpritePage("SpriteEditor.Flyers", "Flyer Sprites", "PaletteEditor.Flyers", 0, SpriteKind.Flyers)),
 
-            new EditorPage("Palettes", "System", () => new PalettePage("PaletteEditor.System", "System Palettes", 0, 4)),
-            new EditorPage("Palettes", "Players", () => new PlayerPalettesPage()),
-            new EditorPage("Palettes", "Characters", () => new PalettePage("PaletteEditor.Characters", "Character Palettes", GameLayout.Get("MapCharacters.PaletteBank"), 16)),
-            new EditorPage("Palettes", "Portraits", () => new PalettePage("PaletteEditor.Portraits", "Portrait Palettes", GameLayout.Get("Portraits.PaletteBank"), 16)),
-            new EditorPage("Palettes", "Battlers", () => new PalettePage("PaletteEditor.Battlers", "Battler Palettes", 0, 16)),
-            new EditorPage("Palettes", "Great Apes", () => new PalettePage("PaletteEditor.GreatApes", "Great Ape Palettes", 0, 16)),
-            new EditorPage("Palettes", "Flyers", () => new PalettePage("PaletteEditor.Flyers", "Flyer Palettes", 0, 16)),
+            new EditorPage("Palettes", "System", "PaletteEditor.System", () => new PalettePage("PaletteEditor.System", "System Palettes", 0, 4)),
+            new EditorPage("Palettes", "Players", "PaletteEditor.Players", () => new PlayerPalettesPage()),
+            new EditorPage("Palettes", "Characters", "PaletteEditor.Characters", () => new PalettePage("PaletteEditor.Characters", "Character Palettes", GameLayout.Get("MapCharacters.PaletteBank"), 16)),
+            new EditorPage("Palettes", "Portraits", "PaletteEditor.Portraits", () => new PalettePage("PaletteEditor.Portraits", "Portrait Palettes", GameLayout.Get("Portraits.PaletteBank"), 16)),
+            new EditorPage("Palettes", "Battlers", "PaletteEditor.Battlers", () => new PalettePage("PaletteEditor.Battlers", "Battler Palettes", 0, 16)),
+            new EditorPage("Palettes", "Great Apes", "PaletteEditor.GreatApes", () => new PalettePage("PaletteEditor.GreatApes", "Great Ape Palettes", 0, 16)),
+            new EditorPage("Palettes", "Flyers", "PaletteEditor.Flyers", () => new PalettePage("PaletteEditor.Flyers", "Flyer Palettes", 0, 16)),
 
-            new EditorPage("Text", "Characters", () => new TextPage("TextEditor.Characters", "Character Names", false)),
-            new EditorPage("Text", "Battlers", () => new TextPage("TextEditor.Battlers", "Battler Names", false)),
-            new EditorPage("Text", "Skills", () => new TextPage("TextEditor.Skills", "Skill Names", false)),
-            new EditorPage("Text", "Items", () => new TextPage("TextEditor.Items", "Item Names", false)),
-            new EditorPage("Text", "Descriptions", () => new TextPage("TextEditor.Descriptions", "Descriptions", true)),
-            new EditorPage("Text", "Dialogues", () => new TextPage("TextEditor.Dialogues", "Dialogues", true))
+            new EditorPage("Text", "Characters", "TextEditor.Characters", () => new TextPage("TextEditor.Characters", "Character Names", false)),
+            new EditorPage("Text", "Battlers", "TextEditor.Battlers", () => new TextPage("TextEditor.Battlers", "Battler Names", false)),
+            new EditorPage("Text", "Skills", "TextEditor.Skills", () => new TextPage("TextEditor.Skills", "Skill Names", false)),
+            new EditorPage("Text", "Items", "TextEditor.Items", () => new TextPage("TextEditor.Items", "Item Names", false)),
+            new EditorPage("Text", "Descriptions", "TextEditor.Descriptions", () => new TextPage("TextEditor.Descriptions", "Descriptions", true)),
+            new EditorPage("Text", "Dialogues", "TextEditor.Dialogues", () => new TextPage("TextEditor.Dialogues", "Dialogues", true))
         };
     }
 }

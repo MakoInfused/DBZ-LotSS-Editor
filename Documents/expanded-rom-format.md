@@ -1,0 +1,239 @@
+# Expanded ROM format
+
+How the editor stores data which does not fit into its original place, and how it finds that data again.
+This is version 1 of the format, used since editor version 0.80.1. It implements the "Dynamic Module Format" from `Roadmap.md`.
+
+## The idea
+
+* A modified ROM has to describe itself. Any copy of the editor, or any other tool, can open it and find everything that was moved.
+* The JSON files next to the program only have the addresses of the **original** game. They never change because something was moved.
+* A mark at the start of the expanded area says that the ROM is managed by the editor.
+* A master table behind it points to one sub table for each kind of data. The sub tables have the addresses, one or many for each entry.
+
+```
+0x100000  Header         "LotSS Editor", version
+0x100100  Master table   module number, address of its sub table
+             |
+             +--> Sub table 171, map characters     0x0781F7 -> 0x10B3AF
+             +--> Sub table 172, portraits          0x0B0000 -> 0x10A0A5
+             +--> Sub table 173, battlers           0x0E0C6E -> 0x10C1AC
+             ...
+0x108000  The moved data itself
+```
+
+## Addresses
+
+All addresses in this document and in the tables are **PC addresses**: offsets in the file, without the 512 byte copier header.
+If the size of the file is a multiple of 1024 plus 512, it has such a header, so add 0x200 to get the position in the file.
+
+Numbers with more than one byte have the lowest byte first, so `F7 81 07` is 0x0781F7.
+
+The game itself uses SNES addresses (LoROM). To convert them:
+
+```
+PC   = (bank & 0x7F) * 0x8000 + (address & 0x7FFF)       $0F:81F7 -> 0x0781F7
+SNES = bank (PC / 0x8000), address (PC % 0x8000 + 0x8000)
+```
+
+## When the format is used
+
+The ROM needs **Expand storage to 4 MB** from the Global page. That makes the file 4 MB large and sets the size at 0x007FD7 to 0x0C.
+When a normal 1 MB ROM is expanded, the header and an empty master table are written at the same time.
+
+In a ROM which is not expanded there is no room for the table. See "Without a table" below.
+
+## Map of the expanded area
+
+| Address | Size | What |
+|---|---|---|
+| 0x100000 - 0x1000FF | 256 bytes | Header |
+| 0x100100 - 0x1004FF | 1024 bytes | Master table |
+| 0x100500 - 0x107FFF | 31,488 bytes | Sub tables, one after the other |
+| 0x108000 - 0x37FFFF | about 2.5 MB | Moved data. Graphics start at the low end. Whole banks for texts start at the high end, with 0x378000 |
+| 0x380000 - 0x3EFFFF | 448 KB | Moved data, only used when the rest is full. No text banks, because battery RAM can be in front of these banks |
+| 0x3F0000 - 0x3FFFFF | 64 KB | Not used. Banks $7E and $7F are the RAM of the console |
+
+Everything from 0x100000 to 0x107FFF belongs to the table. Bytes there which are not used are `5A`.
+They are not `00` or `FF`, because tools which look for free space would take those.
+
+## Header
+
+| Offset | Size | Content |
+|---|---|---|
+| +0x00 | 12 | `4C 6F 74 53 53 20 45 64 69 74 6F 72`, the text "LotSS Editor" |
+| +0x0C | 1 | Version of the format, now `01` |
+| +0x0D | 243 | Not used, `5A` |
+
+If the 12 bytes match, the ROM **is managed**. Otherwise it is **unknown**. An editor must not change a table with a higher version than it knows.
+
+## Master table
+
+Starts at 0x100100. Every module has 4 bytes:
+
+| Offset | Size | Content |
+|---|---|---|
+| +0 | 1 | Module number |
+| +1 | 3 | Address of its sub table |
+
+`FF FF` ends the list. Modules without entries are left out. They are sorted by number.
+There is room for 255 modules.
+
+### Module numbers
+
+The numbers from the roadmap are the first of a group. The ones behind it are for the different kinds of data in that group.
+
+| Number | Group | What | Original address of an entry |
+|---|---|---|---|
+| 0 | Unknown | Blocks which are used by something not known | Not known |
+| 1 | Data | Program code and its tables | Where the program jumps to it |
+| 150 | Text | Whole banks with texts and their pointers | Start of the original bank |
+| 151 | Text | Character names | The text |
+| 152 | Text | Battler names | The text |
+| 153 | Text | Skill names | The text |
+| 154 | Text | Item names | The text |
+| 155 | Text | Descriptions | The text |
+| 156 | Text | Dialogues | The text |
+| 170 | Sprite | Assembly (lists of pieces) of the battlers | The list |
+| 171 | Sprite | Map characters | Graphics |
+| 172 | Sprite | Portraits, always two together | Graphics |
+| 173 | Sprite | Battlers, one entry for each pose which was moved | Graphics |
+| 174 | Sprite | Flyers | Graphics |
+| 175 | Sprite | Backgrounds of the great apes | Graphics |
+| 200 | Palette | Reserved. Palettes are changed in their place and never moved | |
+| 220 | Audio | Reserved | |
+
+The numbers and the addresses of the table are in `Resources/AddressTable.json`.
+
+## Sub tables
+
+| Offset | Size | Content |
+|---|---|---|
+| +0 | 1 | Module number again, to notice damage |
+| +1 | 2 | Number of entries |
+| +3 | | The entries |
+
+Every entry has a variable length:
+
+| Offset | Size | Content |
+|---|---|---|
+| +0 | 3 | Original address. `FF FF FF` when it is not known |
+| +3 | 1 | Number of blocks, 1 to 255 |
+| +4 | 6 for each block | Address (3) and size (3) of the block |
+
+* The **first** block is the current one. That is the address which the lists of the editor show.
+* More blocks are there when something was moved more than once and the older block is still used. For example, two battlers share
+  a pose, and only one of them got a new picture.
+* The size is the space which belongs to the block. The data in it can be shorter, so that it can grow again without moving.
+* The original address never changes, however often something is moved.
+* All blocks of all sub tables together are the used space. A block is free as soon as it is not in any table.
+
+### Example
+
+Goku's map graphics were moved from 0x0781F7 to 0x10B3AF, where 3391 bytes belong to them:
+
+```
+0x100000  4C 6F 74 53 53 20 45 64 69 74 6F 72 01     "LotSS Editor", version 1
+
+0x100100  AB 00 05 10                                Module 171 is at 0x100500
+0x100104  FF FF                                      End of the master table
+
+0x100500  AB                                         Module 171
+0x100501  01 00                                      1 entry
+0x100503  F7 81 07                                   Original address 0x0781F7
+0x100506  01                                         1 block
+0x100507  AF B3 10                                   Address 0x10B3AF
+0x10050A  3F 0D 00                                   3391 bytes
+```
+
+### Texts
+
+The game's pointers to texts have only 16 bits. They have no bank, because the game uses the bank of the table they are in.
+So the first text which gets longer moves its whole bank: the tables, and all of the texts at the same position in the new bank.
+That is an entry in module 150. After that there is a lot of room in the new bank, and the text gets a new place there.
+That is an entry in modules 151 to 156, whose blocks are inside of the bank of module 150.
+
+A name which is used by several lists, such as a character who is also a battler, has only one entry.
+
+| Original bank | Texts |
+|---|---|
+| 0x010000 | All names |
+| 0x030000 | Dialogues |
+| 0x038000 | Descriptions, battle messages, cinematic texts |
+
+## Where the game looks
+
+The table is for editors. The game does not read it. It uses its own pointers, which the editor changes at the same time:
+
+| Data | Pointers | Format |
+|---|---|---|
+| Map characters | 0x0103C4, 43 entries of 4 bytes | 16 bit address, then the place in the video memory. The bank is separate, see below |
+| Portraits | 0x0123B4, 3 bytes each | 24 bit address for each battler, then for each item |
+| Battlers | 0x0A8060, 6 bytes each | 24 bit address of the list of graphics, 24 bit address of the list of assemblies |
+| Flyers | 0x020FEF, 45 entries of 2 bytes | Place of a 24 bit address in the same bank |
+| Messages | 0x038F16, 8 entries of 3 bytes | 24 bit address of a table with 16 bit addresses |
+| Character names | 0x012B66, bank number at 0x00BC0E | 16 bit addresses |
+| Battler names | 0x012CE8, bank numbers at 0x00BC4E and 0x00D146 | 16 bit addresses |
+| Skill names | 0x012EA6, bank numbers at 0x0186FE and 0x00D139 | 16 bit addresses |
+| Item names | 0x0130D9, bank numbers at 0x00C51C and 0x00D153 | 16 bit addresses |
+
+The game has only one fixed bank for all map characters. When the first of them is moved, the editor adds a small routine with a table,
+which has a bank for every sheet. The calls to it are at 0x00083B and 0x01B352. That is the entry in module 1.
+
+These addresses are in `Resources/GameLayout.json` and `Resources/TextStorage.json`.
+
+## What the editor does
+
+**Opening a ROM**
+1. It reads the table, and shows the first block of an entry instead of the original address.
+2. For originals without an entry it checks the game's own pointers. `Resources/OriginalAddresses.json` has the pointers for every
+   original address. If none of them has the original address anymore, the new one is the address of the data.
+
+**Moving data**
+1. Find free space from 0x108000 on: a long row of `00` or `FF` which is not in any block of the table.
+2. Write the data there, and change the pointers of the game.
+3. Put the new block in front of the others in its entry, or add an entry with the original address.
+4. If nothing points to the old block anymore, fill it with `00` and take it out of the table.
+
+If the new data fits into the size of the current block, it stays there, and the table does not change.
+All of this is one step for undo.
+
+## Without a table
+
+* **ROMs which are not expanded:** things can only be moved into free space of the original game. They are found with the pointers.
+* **ROMs from version 0.80.0:** that version put data at 0x100000 and had only a list of the used space at 0x3F0000. It wrote the new
+  addresses into the JSON files, so another copy of the editor could not find them. When such a ROM is opened, the editor finds
+  everything with the pointers and offers to add the table. Whatever is between 0x100000 and 0x107FFF is moved behind it. For battler
+  poses the original address is often not known then. The list at 0x3F0000 is removed.
+* **ROMs with other data at 0x100000:** the editor does not overwrite what it does not know. It works without the table and finds
+  everything with the pointers.
+
+Do not move anything in a managed ROM with version 0.80.0. That version does not know the table and does not update it.
+
+## Reading the table with a script
+
+```python
+import sys
+
+rom = open(sys.argv[1], "rb").read()
+rom = rom[len(rom) % 1024:]                       # without the copier header
+number = lambda at, size: int.from_bytes(rom[at:at + size], "little")
+
+if rom[0x100000:0x10000C] != b"LotSS Editor":
+    sys.exit("This ROM is not managed by the editor.")
+print("Version", rom[0x10000C])
+
+at = 0x100100
+while rom[at:at + 2] != b"\xFF\xFF":
+    module, table = rom[at], number(at + 1, 3)
+    entries, position = number(table + 1, 2), table + 3
+    print(f"Module {module} at 0x{table:06X}, {entries} entries")
+    for _ in range(entries):
+        original, blocks = number(position, 3), rom[position + 3]
+        position += 4
+        places = []
+        for _ in range(blocks):
+            places.append(f"0x{number(position, 3):06X} ({number(position + 3, 3)} bytes)")
+            position += 6
+        print(f"  {'not known' if original == 0xFFFFFF else f'0x{original:06X}'} -> {', '.join(places)}")
+    at += 4
+```

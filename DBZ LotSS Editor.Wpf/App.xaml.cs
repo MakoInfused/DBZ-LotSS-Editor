@@ -14,7 +14,7 @@ namespace DBZ_LotSS_Editor
             DispatcherUnhandledException += OnUnhandledException;
             AppSettings.Load();
             Definitions.Load();
-            MovedAddresses.Attach(HexTools.Core.RomDocument.Current);
+            AddressBook.Attach(HexTools.Core.RomDocument.Current);
             ThemeManager.Apply(AppSettings.Current.Theme);
             ExperimentalPanel.SkipWarnings = AppSettings.Current.SkipExperimentalWarnings;
 

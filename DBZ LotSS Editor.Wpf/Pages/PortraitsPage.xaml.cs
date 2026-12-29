@@ -106,9 +106,8 @@ namespace DBZ_LotSS_Editor.Pages
 
             try
             {
+                // The list follows, which selects the entry again and loads the images from their new place.
                 PortraitPoses.Move(image.Field, conflict, target);
-                // Selects the entry again, which also loads the images from their new place.
-                MovedAddresses.Add(Definitions.Portraits, Records.RecordOffset, target.Address);
             }
             catch (InvalidOperationException ex)
             {

@@ -235,10 +235,8 @@ namespace DBZ_LotSS_Editor
             var work = new RomWorkspace();
             var tiles = Retile(sheet, pictures) ?? Rebuild(work, sheet, pictures);
 
-            int from = _item.Address, to = from;
-            if (!tiles.SequenceEqual(_block.Data)) to = CharacterSheets.Store(work, from, _block.CompressedLength, Lz77Rle.Compress(tiles));
+            if (!tiles.SequenceEqual(_block.Data)) CharacterSheets.Store(work, _item.Address, _block.CompressedLength, Lz77Rle.Compress(tiles));
             work.Commit(new ChangeSource("Spritesheet", _owner));
-            if (to != from) MovedAddresses.Add(_file, from, to);
         }
 
         /// <summary>Changes only the tiles. Returns null when the pictures need other pieces.</summary>

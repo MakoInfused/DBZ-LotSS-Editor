@@ -59,10 +59,6 @@ namespace DBZ_LotSS_Editor.Pages
                 Sprite.SheetHeight = Math.Max(8, ((Selected?.Size ?? 8) + 7) / 8 * 8);
                 Sprite.Picture.Compression = Selected?.Compressed == false ? null : Lz77Rle.Format;
                 palette.Show();
-                if (kind != SpriteKind.Battlers) return;
-                FixedPaletteList.Show(Records.SelectedIndex);
-                ColorsTab.Visibility = FixedPaletteList.HasPalettes ? Visibility.Visible : Visibility.Collapsed;
-                if (ColorsTab.IsSelected && !FixedPaletteList.HasPalettes) Tabs.SelectedIndex = PoseTabs.Spritesheet;
             };
             if (kind == SpriteKind.System)
             {

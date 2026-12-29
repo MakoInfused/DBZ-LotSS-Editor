@@ -141,6 +141,8 @@ namespace DBZ_LotSS_Editor
             int target;
             if (ExpandedStorage.IsEnabled(rom))
             {
+                // Without the table nothing would know about the new place. This also refuses the one of a newer version.
+                work.ReadTable(true);
                 if (current == bank.Original) current = MoveBank(work, bank);
                 target = FindPlace(work, bank, current, place, bytes.Length);
                 if (target < 0) throw new InvalidOperationException($"This needs {bytes.Length:N0} bytes, but the bank for these texts is full. Make other texts of it shorter.");
@@ -149,6 +151,7 @@ namespace DBZ_LotSS_Editor
                     work.Write(current + chunk.Address, new byte[chunk.Length]);
                 work.Write(current + target, bytes);
                 foreach (int pointer in Pointers(work, bank, current, place)) work.Write(pointer, HexConvert.WriteNumber(target | 0x8000, 2, Endian.Little));
+                Record(work, bank, list, current, place, target, bytes.Length);
             }
             else
             {
@@ -161,11 +164,57 @@ namespace DBZ_LotSS_Editor
             }
 
             work.Commit(source);
-            if (target == place) return;
-            // The addresses in the lists are always for the original bank.
-            foreach (var file in bank.Lists.Select(ListFile))
-                MovedAddresses.Add(file, bank.Original + place - file.TableOffset, bank.Original + target - file.TableOffset);
         }
+
+        /// <summary>Writes the new place into the table. Names which several lists have are only there once.</summary>
+        private static void Record(RomWorkspace work, TextBank bank, string list, int current, int place, int target, int length)
+        {
+            var table = work.ReadTable(false);
+            if (table == null || target == place) return;
+            string module = bank.Lists.Select(l => "TextEditor." + l).FirstOrDefault(m => AddressBook.Has(table, m, current + place)) ?? list;
+            AddressBook.Add(table, module, current + place, bank.Original + place, new MemoryChunk(current + target, length));
+            AddressBook.Remove(table, module, current + place);
+            work.Save(table);
+        }
+
+        #region Address book
+
+        /// <summary>Where a pointer goes, as an address in the original bank. -1 when it is not one.</summary>
+        /// <param name="pointer">Its place in the original bank.</param>
+        public static int ReadPointer(byte[] data, int header, int pointer)
+        {
+            var bank = _current.Banks.FirstOrDefault(b => b.Tables.Any(t => pointer >= t.Address && pointer < t.Address + t.Count * 2));
+            if (bank == null) return -1;
+            int value = CharacterSheets.U16(data, header + pointer + CurrentBank(data, header, bank) - bank.Original);
+            return value < 0x8000 ? -1 : bank.Original | value & BankSize - 1;
+        }
+
+        public static int ToOriginalBank(int original, int address) => original & -BankSize | address & BankSize - 1;
+
+        public static IEnumerable<StoredBlock> FindStored(byte[] data, int header) => _current.Banks
+            .Select(b => new StoredBlock { Module = "TextBanks", Address = CurrentBank(data, header, b), Length = BankSize, Original = b.Original }).Where(b => b.Address != b.Original);
+
+        /// <summary>Adds the texts which are not at their first place to a new table.</summary>
+        /// <param name="moved">Original and current addresses, both for the original bank.</param>
+        public static void AddMoved(RomWorkspace work, AddressTable table, IReadOnlyDictionary<int, int> moved)
+        {
+            foreach (var bank in _current.Banks)
+            {
+                int current = CurrentBank(work.Data, work.Header, bank);
+                if (current == bank.Original) continue;
+                var done = new HashSet<int>();
+                foreach (string list in bank.Lists)
+                    foreach (var item in ListFile(list).List)
+                    {
+                        int original = ListFile(list).TableOffset + HexConvert.ToInt(item.Offset);
+                        if (!moved.TryGetValue(original, out int address) || !done.Add(original)) continue;
+                        address += current - bank.Original;
+                        AddressBook.Add(table, "TextEditor." + list, address, original, new MemoryChunk(address, Length(work, bank, address)));
+                    }
+            }
+        }
+
+        #endregion
 
         /// <summary>Copies the tables and their texts to a bank of their own, and lets the game use it.</summary>
         private static int MoveBank(RomWorkspace work, TextBank bank)
@@ -174,7 +223,7 @@ namespace DBZ_LotSS_Editor
             if (numbers.Any(n => (HexConvert.SnesToPc(work.Data[work.Header + n] << 16 | 0x8000) & -BankSize) != bank.Original))
                 throw new InvalidOperationException("The texts cannot be moved, because another change to the game is where it looks for them.");
 
-            int target = work.ReserveBank();
+            int target = work.ReserveBank("TextBanks", bank.Original);
             if (target < 0) throw new InvalidOperationException("Longer texts need an empty bank of 32 KB. " + ExpandedStorage.Advice(RomDocument.Current));
             foreach (var chunk in Used(work, bank, bank.Original, -1))
                 work.Write(target + chunk.Address, work.Data.Skip(work.Header + bank.Original + chunk.Address).Take(chunk.Length).ToArray());

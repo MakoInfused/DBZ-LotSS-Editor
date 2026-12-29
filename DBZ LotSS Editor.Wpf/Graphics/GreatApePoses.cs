@@ -8,7 +8,7 @@ namespace DBZ_LotSS_Editor
     /// <summary>
     /// The great apes are too large for sprites. The game draws the torso and the punching arm as backgrounds with 2bpp tiles,
     /// and one of five heads as sprites behind the torso. Every part is a pose here. All positions are relative to the head.
-    /// See docs/sprite-decoding-078.md for where this comes from.
+    /// See Documents/sprite-decoding-078.md for where this comes from.
     /// </summary>
     internal sealed class GreatApePoses : IPoseSource
     {
@@ -101,6 +101,10 @@ namespace DBZ_LotSS_Editor
 
         private static Rgb[] ReadPalette(byte[] data, int header, int address, int colors) =>
             Enumerable.Range(0, colors).Select(i => Rgb.FromSnes((ushort)U16(data, header + address + i * 2))).ToArray();
+
+        /// <summary>The pointers to the graphics of the backgrounds, which can be moved.</summary>
+        public static IEnumerable<int> BackgroundPointers(byte[] data, int header) =>
+            new[] { false, true }.SelectMany(a => ReadParts(data, header, a)).Where(p => p.IsBackground).SelectMany(p => p.GraphicsPointers).Distinct();
 
         /// <summary>Entries of the table at $05:E0B1 which point to these graphics. The numbers in the action table are bytes.</summary>
         private static int[] FindPointers(byte[] data, int header, int address)
@@ -334,7 +338,7 @@ namespace DBZ_LotSS_Editor
             }
             if (!parts[0].IsBackground)
                 throw new InvalidOperationException($"The heads need {packed.Length:N0} bytes, but there are only {block.CompressedLength:N0}. They cannot be moved, because it is not known what else in the game points to them.");
-            work.MoveGraphics(packed, parts[0].GraphicsPointers, parts[0].Name);
+            work.MoveGraphics("GreatApes", block.Offset, packed, parts[0].GraphicsPointers, parts[0].Name);
         }
 
         private static int Grid(int position) => (position % 8 + 8) % 8;

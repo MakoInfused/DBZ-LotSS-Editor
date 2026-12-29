@@ -44,6 +44,8 @@ namespace DBZ_LotSS_Editor
             StartHost.Content = _start;
             BindCommands();
             BuildNavigation();
+            EditLink.Describe = list => _pages.FirstOrDefault(p => p.List == list) is EditorPage page ? $"{page.Section}: {page.Title}" : null;
+            EditLink.Open = Follow;
             BuildThemeMenu();
 
             Rom.Reset += (s, e) => ShowRom();
@@ -91,6 +93,7 @@ namespace DBZ_LotSS_Editor
             Bind(EditorCommands.About, () => new AboutWindow { Owner = this }.ShowDialog());
             Bind(EditorCommands.NextPage, () => MovePage(1), HasRom);
             Bind(EditorCommands.PreviousPage, () => MovePage(-1), HasRom);
+            Bind(NavigationCommands.BrowseBack, GoBack, () => _back.Count > 0);
             CommandBindings.Add(new CommandBinding(NavigationCommands.GoToPage, (s, e) =>
             {
                 if (ConfirmLoss("open another ROM")) OpenFile((string)e.Parameter);
@@ -164,6 +167,26 @@ namespace DBZ_LotSS_Editor
             }
             Settings.Save();
             ShowRecent();
+            OfferTable();
+        }
+
+        /// <summary>ROMs of version 0.80.0 have data in the expanded storage, but no table with the addresses.</summary>
+        private void OfferTable()
+        {
+            if (!AddressBook.NeedsTable(Rom) || !Dialog.Confirm(this, "Update this ROM for the new version?",
+                "An older version of the editor moved data in this ROM. The moved data was found, and everything is shown correctly either way.\n\n"
+                + "This version writes a table with the new addresses into the expanded storage, so that every copy of the editor finds them. "
+                + "The table can be added now, which you can undo. Save the ROM afterwards to keep it.", "Add the table", "Not now")) return;
+            try
+            {
+                if (AddressBook.Upgrade(new ChangeSource("Table of moved data", "Expanded storage"))) ShowNotice("The table was added. Save the ROM to keep it.");
+                else Dialog.Error(this, "The table was not added", $"There is other data in the ROM from {HexConvert.ToAddress(AddressBook.Layout.Header)} on, which the editor does not know. "
+                    + "Nothing was changed. The editor still finds what was moved with the pointers of the game.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                Dialog.Error(this, "The table was not added", ex.Message);
+            }
         }
 
         private bool SaveAs()
@@ -287,8 +310,59 @@ namespace DBZ_LotSS_Editor
             {
                 if (e.OriginalSource != Navigation) return;
                 HideNotice();
+                // Only the pages which an edit button has left can be reached again.
+                if (!_following) _back.Clear();
+                ShowBack();
                 ShowPage();
             };
+        }
+
+        private readonly Stack<KeyValuePair<EditorPage, int>> _back = new Stack<KeyValuePair<EditorPage, int>>();
+        private bool _following;
+
+        /// <summary>Shows the page where an item of a list can be edited.</summary>
+        private void Follow(string list, int index)
+        {
+            var page = _pages.FirstOrDefault(p => p.List == list);
+            if (page == null || !Rom.IsOpen) return;
+            CommitEdits();
+            if (Navigation.SelectedItem is EditorPage current) _back.Push(new KeyValuePair<EditorPage, int>(current, FindRecords(current)?.SelectedIndex ?? -1));
+            Show(page, index);
+        }
+
+        private void GoBack()
+        {
+            if (_back.Count == 0) return;
+            CommitEdits();
+            var place = _back.Pop();
+            Show(place.Key, place.Value);
+        }
+
+        private void Show(EditorPage page, int index)
+        {
+            page.Group.IsExpanded = true;
+            _following = true;
+            Navigation.SelectedItem = page;
+            _following = false;
+            Navigation.ScrollIntoView(page);
+            if (index >= 0) FindRecords(page)?.Show(index);
+            ShowBack();
+        }
+
+        private void ShowBack()
+        {
+            BackButton.Visibility = _back.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_back.Count > 0) BackButton.ToolTip = $"Back to {_back.Peek().Key.Section}: {_back.Peek().Key.Title} (Alt+Left)";
+        }
+
+        private static RecordPage FindRecords(EditorPage page) => Find(page.View);
+
+        private static RecordPage Find(DependencyObject element)
+        {
+            if (element is RecordPage records) return records;
+            foreach (var child in LogicalTreeHelper.GetChildren(element).OfType<DependencyObject>())
+                if (Find(child) is RecordPage found) return found;
+            return null;
         }
 
         private void MovePage(int direction)
@@ -309,6 +383,8 @@ namespace DBZ_LotSS_Editor
             StartHost.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
             LastChange.Text = "";
             HideNotice();
+            _back.Clear();
+            ShowBack();
             ShowPage();
             ShowStatus();
         }

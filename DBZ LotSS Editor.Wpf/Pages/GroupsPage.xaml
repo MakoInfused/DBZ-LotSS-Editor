@@ -10,11 +10,11 @@
                 <TextBlock Text="Battlers" Style="{DynamicResource Hex.Section}" />
                 <hex:HexScope Stride="5">
                     <StackPanel>
-                        <hex:HexField Header="Battler 1" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 2" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 3" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 4" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 5" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 1" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 2" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 3" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 4" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 5" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
                     </StackPanel>
                 </hex:HexScope>
             </StackPanel>

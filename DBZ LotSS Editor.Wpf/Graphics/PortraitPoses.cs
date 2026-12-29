@@ -9,6 +9,7 @@ namespace DBZ_LotSS_Editor
     internal sealed class PortraitPoses : IPoseSource
     {
         private const int SheetTiles = 32;
+        private const string Module = "SpriteEditor.Portraits";
         private static readonly IChangeSource Source = new ChangeSource("Spritesheet", "Portraits");
         private readonly List<Pose> _poses = new List<Pose>();
         private readonly List<Entry> _entries = new List<Entry>();
@@ -97,23 +98,21 @@ namespace DBZ_LotSS_Editor
                 Array.Resize(ref bytes, Room(write.Key));
                 work.Write(write.Key.Address, bytes);
             }
-            var moves = new List<KeyValuePair<int, int>>();
             foreach (var write in large)
             {
-                int target = work.Reserve(write.Value.Length);
+                int target = work.Reserve(Module, write.Key.Address, write.Value.Length);
                 if (target < 0) throw new InvalidOperationException("There is not enough free space for the new portraits. " + ExpandedStorage.Advice(rom));
                 Move(work, write.Key.Address, write.Key.Block.CompressedLength, write.Value, target);
-                moves.Add(new KeyValuePair<int, int>(write.Key.Address, target));
             }
             work.Commit(Source);
-            foreach (var move in moves) MovedAddresses.Add(Definitions.Portraits, move.Key, move.Value);
         }
+
+        public static IEnumerable<int> GraphicsPointers => Enumerable.Range(0, GameText.PortraitCount).Select(i => GameLayout.Get("Portraits.Pointers") + i * 3);
 
         /// <summary>Moves a pair of portraits and updates the pointers of every battler and item. The new space has to be reserved already.</summary>
         private static void Move(RomWorkspace work, int address, int length, byte[] packed, int target)
         {
-            int table = GameLayout.Get("Portraits.Pointers");
-            var pointers = Enumerable.Range(0, GameText.PortraitCount).Select(i => table + i * 3)
+            var pointers = GraphicsPointers
                 .Where(p => HexConvert.SnesToPc((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + p).Take(3).ToArray(), Endian.Little)) == address).ToArray();
             if (pointers.Length == 0) throw new InvalidOperationException("Nothing in the game points to this image, so it cannot be moved.");
             work.MoveGraphics(packed, pointers, target);
@@ -124,7 +123,7 @@ namespace DBZ_LotSS_Editor
         public static void Move(IChangeSource source, ImageConflict conflict, MemoryChunk target)
         {
             var work = new RomWorkspace();
-            work.Reserve(target.Address, conflict.Data.Length);
+            work.Reserve(Module, conflict.Address - work.Header, target.Address, conflict.Data.Length);
             Move(work, conflict.Address - work.Header, conflict.OriginalLength, conflict.Data, target.Address);
             work.Commit(source);
         }

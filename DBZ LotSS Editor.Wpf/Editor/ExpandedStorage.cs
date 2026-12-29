@@ -21,7 +21,7 @@ namespace DBZ_LotSS_Editor
         /// </summary>
         public static int FirstAddress(RomDocument rom) => IsEnabled(rom) ? NormalSize : 0;
 
-        /// <summary>The list of everything the editor stored there. It is in the last banks, where nothing else is stored because the RAM of the console is in front of them.</summary>
+        /// <summary>Where version 0.80.0 had its list of the used space. It is only read, to add the table to a ROM of that version.</summary>
         public static int Register => GameLayout.Get("Global.StorageRegister");
         public const int RegisterSize = 0x10000;
 
@@ -29,8 +29,11 @@ namespace DBZ_LotSS_Editor
         public static IReadOnlyList<MemoryChunk> FindSpace(byte[] data, int header, int size)
         {
             var rom = RomDocument.Current;
-            var free = Relocation.Candidates(data, header, size, FirstAddress(rom));
-            return !IsEnabled(rom) ? free : SpaceRegister.Remove(free, SpaceRegister.Read(data, header, Register)).Where(c => c.Length >= size).ToList();
+            if (!IsEnabled(rom)) return Relocation.Candidates(data, header, size);
+            // The start of the storage is for the table, even when there is none yet.
+            var used = AddressBook.ReadTable(data, header)?.Blocks
+                ?? AddressBook.FindStored(data, header).Select(b => new MemoryChunk(b.Address, b.Length)).Concat(SpaceRegister.Read(data, header, Register));
+            return SpaceRegister.Remove(Relocation.Candidates(data, header, size, AddressBook.Layout.End), used).Where(c => c.Length >= size).ToList();
         }
 
         /// <summary>What to do when there is no free space.</summary>
@@ -39,6 +42,10 @@ namespace DBZ_LotSS_Editor
             : "You can turn on “Expand storage to 4 MB” on the Global page to make room.";
 
         /// <summary>True when something was moved there.</summary>
-        public static bool IsUsed(RomDocument rom) => rom.Data.Skip(rom.HeaderSize + NormalSize).Any(b => b != 0);
+        public static bool IsUsed(RomDocument rom)
+        {
+            var table = AddressBook.ReadTable(rom.Data, rom.HeaderSize);
+            return table != null && table.Blocks.Any() || rom.Data.Skip(rom.HeaderSize + (table == null ? NormalSize : AddressBook.Layout.End)).Any(b => b != 0);
+        }
     }
 }

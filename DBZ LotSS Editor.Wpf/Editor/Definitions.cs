@@ -139,6 +139,9 @@ namespace DBZ_LotSS_Editor
             foreach (string name in new[] { "Characters", "Battlers", "Skills", "Items", "Dialogues", "Descriptions" }) File<DefinitionItem>("TextEditor", name);
             File<PlayerPaletteItem>("PaletteEditor", "Players");
 
+            problem = BattlerForms.Load(Path.Combine(Folder, BattlerForms.FileName), Resource(BattlerForms.FileName));
+            if (problem != null) Errors.Add(problem);
+            Errors.AddRange(AddressBook.Load(Folder, Resource));
             BattlerActions = LoadBattlerActions();
             LoadFontTable();
         }

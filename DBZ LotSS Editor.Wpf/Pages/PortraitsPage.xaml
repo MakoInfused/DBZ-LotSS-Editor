@@ -10,7 +10,7 @@
         <WrapPanel>
             <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
                 <StackPanel>
-                    <hex:HexField Header="Preview palette" Width="320" HorizontalAlignment="Left">
+                    <hex:HexField Header="Preview palette" Width="340" HorizontalAlignment="Left">
                         <hex:ChoiceBox x:Name="PaletteChoice1" />
                     </hex:HexField>
                     <hex:HexImage x:Name="Portrait1" Header="Portrait 1" Zoom="6" HorizontalAlignment="Left" MinWidth="340">
@@ -23,7 +23,7 @@
             </Border>
             <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
                 <StackPanel>
-                    <hex:HexField Header="Preview palette" Width="320" HorizontalAlignment="Left">
+                    <hex:HexField Header="Preview palette" Width="340" HorizontalAlignment="Left">
                         <hex:ChoiceBox x:Name="PaletteChoice2" />
                     </hex:HexField>
                     <hex:HexImage x:Name="Portrait2" Header="Portrait 2" Zoom="6" HorizontalAlignment="Left" MinWidth="340">

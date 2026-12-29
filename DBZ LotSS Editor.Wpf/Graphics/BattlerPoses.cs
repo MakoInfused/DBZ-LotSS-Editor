@@ -257,6 +257,35 @@ namespace DBZ_LotSS_Editor
             });
         }
 
+        // The entries behind the last battler are not pointers, but some look like one.
+        public static IEnumerable<int> GraphicsPointers(byte[] data, int header) => Enumerable.Range(0, BattlerCount).SelectMany(g => ReadSlots(data, header, g)).Select(s => s.GraphicsPointer).Distinct();
+
+        /// <summary>The lists of pieces which were moved, each with all of the pieces behind it.</summary>
+        public static IEnumerable<StoredBlock> FindStoredLists(byte[] data, int header)
+        {
+            foreach (var groups in Enumerable.Range(0, BattlerCount).Where(g => ReadGroup(data, header, g, out _, out _)).GroupBy(g => { ReadGroup(data, header, g, out _, out int p); return p; }))
+            {
+                int start = groups.Key, count = start < ExpandedStorage.NormalSize ? 0 : CountPointers(data, header, start), end = start + count * 2;
+                for (int i = 0; i < count; i++)
+                {
+                    int address = start & ~0x7FFF | U16(data, header + start + i * 2) & 0x7FFF;
+                    if (PlacementStream.Read(data, header + address, out int length) != null) end = Math.Max(end, address + length);
+                }
+                if (count > 0)
+                    yield return new StoredBlock
+                    {
+                        Module = "Assembly", Address = start, Length = end - start,
+                        Repoint = (work, target) =>
+                        {
+                            // The copy still has the pointers for the old place.
+                            for (int i = 0; i < count; i++)
+                                work.Write(target + i * 2, HexConvert.WriteNumber(U16(work.Data, work.Header + target + i * 2) - (start & 0x7FFF) + (target & 0x7FFF), 2, Endian.Little));
+                            foreach (int group in groups) work.Write(GroupTable + group * 6 + 3, HexConvert.WriteNumber(HexConvert.PcToSnes(target), 3, Endian.Little));
+                        }
+                    };
+            }
+        }
+
         private static List<BattlerSlot> AllSlots(byte[] data, int header) =>
             Enumerable.Range(0, GroupCount).SelectMany(g => ReadSlots(data, header, g)).ToList();
 
@@ -429,7 +458,7 @@ namespace DBZ_LotSS_Editor
                     }
 
                     int size = count * 2 + content.Count;
-                    int target = Reserve(size);
+                    int target = Reserve("Assembly", list.Key, size);
                     if (target < 0) throw new InvalidOperationException($"The new assembly of pose {slot.Index:D2} does not fit in its place, and moving the list needs {size:N0} bytes of free space. "
                             + ExpandedStorage.Advice(RomDocument.Current));
                     int start = HexConvert.PcToSnes(target);
@@ -444,7 +473,7 @@ namespace DBZ_LotSS_Editor
                 if (tiles.Length == slot.Tiles.Length && !slot.HasPatchCode && WriteBlocks(slot, tiles, pointers)) return;
 
                 // As one block of its own. The old blocks stay, because other poses may use them.
-                MoveGraphics(Lz77Rle.Compress(tiles), pointers, $"Pose {slot.Index:D2}");
+                MoveGraphics("SpriteEditor.Battlers", slot.BlockAddresses[0], Lz77Rle.Compress(tiles), pointers, $"Pose {slot.Index:D2}");
             }
 
             private bool WriteBlocks(BattlerSlot slot, byte[] tiles, int[] pointers)

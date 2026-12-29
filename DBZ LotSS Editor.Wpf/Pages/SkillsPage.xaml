@@ -11,7 +11,7 @@
                     <TextBlock Text="Skill" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <local:TextTableScope Offset="{local:Address Skills.Name}" Stride="2">
-                            <hex:HexField Header="Name" Width="300">
+                            <hex:HexField Header="Name" Width="340">
                                 <hex:HexComboBox x:Name="SkillName" ItemSource="TextEditor.Skills" Length="2" />
                             </hex:HexField>
                         </local:TextTableScope>

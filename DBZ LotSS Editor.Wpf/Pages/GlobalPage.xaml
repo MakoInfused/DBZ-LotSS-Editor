@@ -26,13 +26,13 @@
                     <TextBlock Text="Starting party" Style="{DynamicResource Hex.Section}" />
                     <hex:HexScope Offset="{local:Address Global.Party1}">
                         <WrapPanel>
-                            <hex:HexField Header="Member 1" Width="300"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Member 1" Width="340"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
                             <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level1" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
                         </WrapPanel>
                     </hex:HexScope>
                     <hex:HexScope Offset="{local:Address Global.Party2}">
                         <WrapPanel>
-                            <hex:HexField Header="Member 2" Width="300"><hex:HexComboBox x:Name="Character2" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Member 2" Width="340"><hex:HexComboBox x:Name="Character2" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
                             <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level2" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
                         </WrapPanel>
                     </hex:HexScope>

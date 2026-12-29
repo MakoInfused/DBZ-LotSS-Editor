@@ -31,7 +31,10 @@ namespace DBZ_LotSS_Editor.Pages
                 bool expand = ((SwitchField)ExpandStorage.Field).Value;
                 // Never cut off a ROM which was larger to begin with.
                 int size = rom.HeaderSize + (expand ? ExpandedStorage.ExpandedSize : ExpandedStorage.NormalSize);
+                bool isNew = expand && rom.Length <= rom.HeaderSize + ExpandedStorage.NormalSize;
                 if (expand ? rom.Length < size : rom.Length == rom.HeaderSize + ExpandedStorage.ExpandedSize) change.AlsoResize(size);
+                // The mark of the editor, and an empty table for what will be moved.
+                if (isNew) change.AlsoWrite(rom.HeaderSize + AddressBook.Layout.Header, AddressBook.EmptyTable);
             }
             else if (change.Source == Character1.Field || change.Source == Character2.Field)
             {

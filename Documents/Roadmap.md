@@ -75,6 +75,8 @@ Meant to fix up the games balance and allow some new content to improve the over
 
 ### Editor - Dynamic Module Format
 
+Implemented in version 0.80.1. The final format is described in [expanded-rom-format.md](expanded-rom-format.md).
+
 #### Address 0x100000 - 0x10009F
 * **Size**: 255 Bytes (Header)
 * **Validation**: If first 12 bytes match `4C 6F 74 53 53 20 45 64 69 74 6F 72`, the file **Is Managed**. Otherwise, it is **Unknown**.

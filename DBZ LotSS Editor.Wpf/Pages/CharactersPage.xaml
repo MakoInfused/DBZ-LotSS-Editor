@@ -11,7 +11,7 @@
                     <TextBlock Text="Character" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <local:TextTableScope Offset="{local:Address Characters.Name}" Stride="2">
-                            <hex:HexField Header="Name" Width="300">
+                            <hex:HexField Header="Name" Width="340">
                                 <hex:HexComboBox x:Name="CharacterName" ItemSource="TextEditor.Characters" Length="2" />
                             </hex:HexField>
                         </local:TextTableScope>
@@ -23,12 +23,12 @@
                     </WrapPanel>
                     <WrapPanel>
                         <hex:HexScope x:Name="BattlerScope" Offset="{local:Address Characters.BaseForm}" Stride="1">
-                            <hex:HexField Header="Base form" Width="300">
+                            <hex:HexField Header="Base form" Width="340">
                                 <hex:HexComboBox x:Name="Battler" ItemSource="Battlers" KeyFormat="Index" Length="1" />
                             </hex:HexField>
                         </hex:HexScope>
                         <hex:HexScope x:Name="TransformationScope" Offset="{local:Address Characters.Transformation}" Stride="1">
-                            <hex:HexField Header="Transformation" Width="300">
+                            <hex:HexField Header="Transformation" Width="340">
                                 <hex:HexComboBox x:Name="Transformation" ItemSource="Battlers" KeyFormat="Index" Length="1" />
                             </hex:HexField>
                         </hex:HexScope>
