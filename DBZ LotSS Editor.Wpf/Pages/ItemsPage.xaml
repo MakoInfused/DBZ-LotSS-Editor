@@ -1,0 +1,78 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.ItemsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Items">
+    <hex:RecordPage x:Name="Records" ItemSource="Items">
+        <StackPanel>
+            <Border x:Name="ItemCard" Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Item" Style="{DynamicResource Hex.Section}" />
+                    <WrapPanel>
+                        <local:TextTableScope Offset="{local:Address Items.Name}" Stride="2">
+                            <hex:HexField Header="Name" Width="300">
+                                <hex:HexComboBox x:Name="ItemName" ItemSource="TextEditor.Skills,TextEditor.Items" Length="2" />
+                            </hex:HexField>
+                        </local:TextTableScope>
+                        <local:TextTableScope Offset="{local:Address Items.Description}" Stride="2">
+                            <hex:HexField Header="Description" Width="300">
+                                <hex:HexComboBox x:Name="Description" ItemSource="TextEditor.Descriptions" Length="2" />
+                            </hex:HexField>
+                        </local:TextTableScope>
+                    </WrapPanel>
+                    <hex:HexScope Stride="1">
+                        <StackPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Zenie"><hex:HexNumberBox x:Name="Zenie" Offset="{local:Address Items.Zenie}" Length="1" Maximum="254" /></hex:HexField>
+                                <hex:HexField Header="Shop">
+                                    <hex:HexCheckBox x:Name="Priceless" Content="Priceless">
+                                        <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Items.Zenie}" On="0xFF" /></hex:HexCheckBox.Patches>
+                                    </hex:HexCheckBox>
+                                </hex:HexField>
+                            </WrapPanel>
+                            <TextBlock Text="Effects" Style="{DynamicResource Hex.Label}" />
+                            <hex:HexFlags x:Name="Effects" Offset="{local:Address Items.Effects}" Columns="2" HorizontalAlignment="Left"
+                                          Labels="Usable in Battle|Usable on Field|Usable by Event|Display Cards Window|Display Allies Window|Unknown|Check HP/KI Isn't Max|Never Usable" />
+                        </StackPanel>
+                    </hex:HexScope>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />
+                    <WrapPanel>
+                        <hex:HexScope Offset="{local:Address Items.Portrait}" Stride="3">
+                            <hex:HexField Header="Portrait" Width="300">
+                                <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexScope Offset="{local:Address Items.PortraitPalette}" Stride="2">
+                            <hex:HexField Header="Palette" Width="300">
+                                <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexScope Offset="{local:Address Items.PortraitHalf}" BitStride="1">
+                            <hex:HexField Header="Index" Width="140">
+                                <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Order="1" Content="Alternate" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border x:Name="ScriptCard" Style="{DynamicResource Hex.Card}">
+                <hex:ExperimentalPanel Header="Script">
+                    <StackPanel>
+                        <hex:HexScope Stride="2">
+                            <hex:HexField Header="Pointer (bank $01)" HorizontalAlignment="Left">
+                                <hex:HexNumberBox x:Name="ScriptPointer" Offset="{local:Address Items.ScriptPointer}" Length="2" HexDigits="4" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexTextBox x:Name="Script" IsHex="True" LengthMode="Terminated" Terminator="AD3C" TextWrapping="Wrap" FontFamily="Consolas"
+                                        VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MinHeight="120" MaxHeight="360" />
+                    </StackPanel>
+                </hex:ExperimentalPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>

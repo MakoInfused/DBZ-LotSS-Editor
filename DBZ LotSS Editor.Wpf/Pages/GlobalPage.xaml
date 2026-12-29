@@ -1,0 +1,43 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.GlobalPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Global">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left" MinWidth="560">
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Options" Style="{DynamicResource Hex.Section}" />
+                    <hex:HexCheckBox x:Name="ExpandStorage" Content="Expand storage to 4 MB"
+                                      ToolTip="Makes the ROM four times as large. While this is on, graphics which no longer fit in their old place are always moved to the new area from 0x100000 on. Without it, they go to parts of the original area which only look unused.">
+                        <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.RomSize}" On="0x0C" Off="0x0A" /></hex:HexCheckBox.Patches>
+                    </hex:HexCheckBox>
+                    <hex:HexCheckBox x:Name="DebugMenu" Content="Debug menu">
+                        <hex:HexCheckBox.Patches>
+                            <hex:HexPatch Offset="{local:Address Global.DebugMenu1}" Length="2" On="0xA90A" Off="0xA90F" />
+                            <hex:HexPatch Offset="{local:Address Global.DebugMenu2}" On="0x07" Off="0x05" />
+                        </hex:HexCheckBox.Patches>
+                    </hex:HexCheckBox>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Starting party" Style="{DynamicResource Hex.Section}" />
+                    <hex:HexScope Offset="{local:Address Global.Party1}">
+                        <WrapPanel>
+                            <hex:HexField Header="Member 1" Width="300"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level1" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
+                        </WrapPanel>
+                    </hex:HexScope>
+                    <hex:HexScope Offset="{local:Address Global.Party2}">
+                        <WrapPanel>
+                            <hex:HexField Header="Member 2" Width="300"><hex:HexComboBox x:Name="Character2" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level2" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
+                        </WrapPanel>
+                    </hex:HexScope>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,15 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.PalettePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf">
+    <hex:RecordPage x:Name="Records" CanEditList="True">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Colors" Style="{DynamicResource Hex.Section}" />
+                <hex:HexScope x:Name="Bank">
+                    <hex:HexPalette x:Name="Palette" HorizontalAlignment="Left" />
+                </hex:HexScope>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

@@ -1,0 +1,21 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.ShopsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Shops">
+    <hex:RecordPage ItemSource="Shops">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Wares" Style="{DynamicResource Hex.Section}" />
+                <hex:HexScope Offset="{local:Address Shops.WareBank}" Stride="2" PointerTable="{local:Address Shops.WarePointers}" PointerFormat="SnesLoRom">
+                    <hex:HexTable x:Name="Wares" NumberHeader="Slot" CountMode="Terminated" MaxHeight="600">
+                        <hex:HexTable.Fields>
+                            <hex:HexTableColumn Header="Item" Width="*" Length="1" ItemSource="Items" />
+                        </hex:HexTable.Fields>
+                    </hex:HexTable>
+                </hex:HexScope>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

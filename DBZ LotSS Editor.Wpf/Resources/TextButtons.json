@@ -1,0 +1,16 @@
+{
+	"Groups": [
+		{ "Name": "Layout", "Codes": ["0xFF", "0xFE", "0xFD"] },
+		{ "Name": "Portraits", "From": "0xF400", "To": "0xF4FF", "Picture": "Portrait" },
+		{ "Name": "Characters", "InBrackets": false, "Picture": "Tile" },
+		{ "Name": "Other tiles", "Picture": "Tile" }
+	],
+	"Buttons": [
+		{ "Code": "0xFF", "Name": "Line break", "Description": "The same as pressing Enter." },
+		{ "Code": "0xFE", "FollowedBy": "0xFF", "Name": "New page", "Description": "Waits for a button and goes on in an empty window. The portrait stays. The game skips the code after it, so a line break is added." },
+		{ "Code": "0xFD", "Name": "Close window", "Description": "The game only uses this at the end of a text." },
+		{ "Code": "0x40", "Name": "Two dots" },
+		{ "Code": "0x7E", "Name": "\u201C  Opening quote" },
+		{ "Code": "0x7F", "Name": "\u201D  Closing quote" }
+	]
+}

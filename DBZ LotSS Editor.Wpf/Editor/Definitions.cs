@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using HexTools.Core;
+using Newtonsoft.Json;
+
+namespace DBZ_LotSS_Editor
+{
+    public sealed class CharacterItem : DefinitionItem
+    {
+        [JsonProperty(Order = 3)] public bool CanLevel { get; set; }
+        [JsonProperty(Order = 4)] public bool CanBattle { get; set; }
+        [JsonProperty(Order = 5)] public bool CanTransform { get; set; }
+    }
+
+    /// <summary>A part of a table of pointers to frames, which show the tiles of a sheet.</summary>
+    public sealed class FrameList
+    {
+        /// <summary>Where the first of the 16 bit pointers is.</summary>
+        public string Offset { get; set; }
+        public int Count { get; set; }
+
+        /// <summary>For all of the frames. They get a number behind it.</summary>
+        public string Name { get; set; }
+
+        /// <summary>Names which the user gave to single frames, by their place in the list.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public SortedDictionary<int, string> Names { get; set; }
+    }
+
+    public sealed class SpriteItem : DefinitionItem
+    {
+        public string Palette { get; set; }
+
+        /// <summary>The list with the palettes of this sprite, when it is not the usual one: the name of a PaletteEditor file.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string PaletteList { get; set; }
+
+        /// <summary>Set when the game does not use the battle palette for this sprite. Shown to the user, who cannot change it then.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string FixedPalette { get; set; }
+
+        /// <summary>The addresses of the palettes which the game uses instead. The user can edit these with the battler.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public List<string> FixedPalettes { get; set; }
+
+        /// <summary>Height of the tile sheet in pixels. Not used for battlers, whose graphics are found with their poses.</summary>
+        public int Size { get; set; }
+
+        /// <summary>False for graphics which are stored without compression.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public bool? Compressed { get; set; }
+
+        /// <summary>True for the entry of the system sprites which has the letters of the messages. The text preview uses it.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public bool? TextFont { get; set; }
+
+        /// <summary>Where the game keeps the assembly of the map characters.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public List<FrameList> Frames { get; set; }
+
+        /// <summary>Names which the user gave to poses, by the number or name they have without it.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public SortedDictionary<string, string> PoseNames { get; set; }
+
+        /// <summary>Size of a frame in tiles, for the sprites whose assembly is not known. Not part of the game.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public int? FrameWidth { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public int? FrameHeight { get; set; }
+
+        /// <summary>The tiles of a frame follow each other, instead of being a rectangle on the sheet.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public bool? FrameInOrder { get; set; }
+    }
+
+    /// <summary>A palette of a playable character on the maps.</summary>
+    public sealed class PlayerPaletteItem : DefinitionItem
+    {
+        /// <summary>How the character can get a palette which nobody else uses. Null when that is not possible.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public OwnPaletteItem OwnPalette { get; set; }
+    }
+
+    public sealed class OwnPaletteItem
+    {
+        /// <summary>The palette to use instead, which has to be in the same set. In the same bank as the addresses of the list.</summary>
+        public string Offset { get; set; }
+
+        /// <summary>Another copy of the shared palette, for the colors of the others.</summary>
+        public string SharedCopy { get; set; }
+
+        /// <summary>The others with this palette, which get one of their maps instead.</summary>
+        public List<MovedPalette> Moved { get; set; }
+
+        /// <summary>Where the program loads the palette by itself for one scene, and the sets of sheets and palettes of the scene.</summary>
+        public string SceneLoad { get; set; }
+        public string SceneSet { get; set; }
+        public string ScenePalettes { get; set; }
+    }
+
+    public sealed class MovedPalette
+    {
+        /// <summary>The number of the sheet in the table of the game, and which of the eight palettes it gets.</summary>
+        public string Sheet { get; set; }
+        public string Row { get; set; }
+    }
+
+    public sealed class PortraitItem : DefinitionItem
+    {
+        public string Palette1 { get; set; }
+        public string Palette2 { get; set; }
+    }
+
+    /// <summary>
+    /// Everything the editor knows about the ROM layout besides the pages. Files are in the Resources folder next to the program.
+    /// Names are used by the ItemSource and Definition attributes in XAML.
+    /// </summary>
+    public static class Definitions
+    {
+        public static string Folder { get; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources");
+        public static string FontTablePath => Path.Combine(Folder, "FontTable.tbl");
+
+        public static DefinitionFile<CharacterItem> Characters { get; private set; }
+        public static DefinitionFile<PortraitItem> Portraits { get; private set; }
+        public static BattlerActionLayout BattlerActions { get; private set; }
+
+        /// <summary>Problems found while loading, to be shown to the user.</summary>
+        public static List<string> Errors { get; } = new List<string>();
+
+        public static void Load()
+        {
+            string problem = GameLayout.Load(Path.Combine(Folder, GameLayout.FileName), Resource(GameLayout.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = TextButtons.Load(Path.Combine(Folder, TextButtons.FileName), Resource(TextButtons.FileName));
+            if (problem != null) Errors.Add(problem);
+
+            problem = TextStorage.Load(Path.Combine(Folder, TextStorage.FileName), Resource(TextStorage.FileName));
+            if (problem != null) Errors.Add(problem);
+
+            foreach (string name in new[] { "Battlers", "Skills", "Items", "Shops", "Dialogues", "Groups", "Maps" })
+                DefinitionCatalog.Register(name, new StaticItemSource(ReadLines(name + ".txt")));
+
+            Characters = File<CharacterItem>("DataEditor", "Characters");
+            Portraits = File<PortraitItem>("SpriteEditor", "Portraits");
+            foreach (string name in new[] { "System", "Characters", "Battlers", "Flyers" }) File<SpriteItem>("SpriteEditor", name);
+            foreach (string name in new[] { "System", "Characters", "Portraits", "Battlers", "GreatApes", "Flyers" }) File<DefinitionItem>("PaletteEditor", name);
+            foreach (string name in new[] { "Characters", "Battlers", "Skills", "Items", "Dialogues", "Descriptions" }) File<DefinitionItem>("TextEditor", name);
+            File<PlayerPaletteItem>("PaletteEditor", "Players");
+
+            BattlerActions = LoadBattlerActions();
+            LoadFontTable();
+        }
+
+        private static DefinitionFile<T> File<T>(string editor, string name) where T : DefinitionItem, new()
+        {
+            string fileName = $"{editor}_{name}.json";
+            var file = new DefinitionFile<T>(Path.Combine(Folder, fileName), Resource(fileName));
+            if (file.LoadError != null) Errors.Add(file.LoadError);
+            DefinitionCatalog.Register($"{editor}.{name}", file);
+            return file;
+        }
+
+        private static BattlerActionLayout LoadBattlerActions()
+        {
+            const string name = "DataEditor_Battlers.json";
+            string path = Path.Combine(Folder, name);
+            try
+            {
+                if (System.IO.File.Exists(path) && Parse(System.IO.File.ReadAllBytes(path)) is BattlerActionLayout layout) return layout;
+            }
+            catch (Exception ex) when (ex is JsonException || ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Errors.Add($"{name}: {ex.Message}");
+            }
+            return Parse(Resource(name));
+
+            BattlerActionLayout Parse(byte[] content) =>
+                JsonConvert.DeserializeAnonymousType(Encoding.UTF8.GetString(content).TrimStart('\uFEFF'), new { MultiAction = new BattlerActionLayout() })?.MultiAction;
+        }
+
+        private static void LoadFontTable()
+        {
+            try
+            {
+                TextTable.Current.Load(FontTablePath);
+            }
+            catch (Exception ex) when (ex is IOException || ex is FormatException || ex is UnauthorizedAccessException)
+            {
+                Errors.Add($"FontTable.tbl: {ex.Message}");
+                TextTable.Current.Replace(DefaultFontTable());
+            }
+        }
+
+        public static List<KeyValuePair<int, string>> DefaultFontTable() => TextTable.Parse(Resource("DefaultTable.tbl"));
+
+        private static IEnumerable<string> ReadLines(string name) => Encoding.UTF8.GetString(Resource(name)).TrimStart('\uFEFF')
+            .Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0);
+
+        private static byte[] Resource(string name)
+        {
+            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name) ?? throw new FileNotFoundException(name))
+            using (var memory = new MemoryStream())
+            {
+                stream.CopyTo(memory);
+                return memory.ToArray();
+            }
+        }
+    }
+}

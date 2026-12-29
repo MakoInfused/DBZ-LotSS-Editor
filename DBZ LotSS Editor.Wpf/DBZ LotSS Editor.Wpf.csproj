@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net471</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>DBZ_LotSS_Editor</RootNamespace>
+    <!-- The release workflow expects this name. -->
+    <AssemblyName>DBZ LotSS Editor</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <ApplicationIcon>Resources\DBZ LotSS Icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Title>DBZ LotSS Editor</Title>
+    <Description>An all purpose Editor for the SNES Game Dragonball Z: Legend of the Super Saiyan. Built using C#, WPF and .NET Framework.</Description>
+    <Company>Cetra Games</Company>
+    <Product>DragonBall Z: Legend of the Super Saiyan Editor</Product>
+    <Copyright>Copyright © 2014 by Cetra Games</Copyright>
+    <Version>0.80.0</Version>
+    <AssemblyVersion>0.80.0</AssemblyVersion>
+    <FileVersion>0.80.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <PackageReference Include="WPFHexaEditor" Version="2.1.7" />
+    <ProjectReference Include="..\..\Reverse-Engineering-Toolkit\HexTools.Core\HexTools.Core.csproj" />
+    <ProjectReference Include="..\..\Reverse-Engineering-Toolkit\HexTools.Wpf\HexTools.Wpf.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Resources\**" />
+    <Resource Include="Resources\DBZ LotSS Icon.ico" />
+    <!-- Built-in defaults. The copies next to the program are the ones which are used and edited. -->
+    <EmbeddedResource Include="Resources\*.json;Resources\DefaultTable.tbl;Resources\Lists\*.txt" LogicalName="%(Filename)%(Extension)" />
+    <Content Include="Resources\*.json;Resources\FontTable.tbl" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyTrademarkAttribute">
+      <_Parameter1>MakoInfused / Dino Suvalic</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

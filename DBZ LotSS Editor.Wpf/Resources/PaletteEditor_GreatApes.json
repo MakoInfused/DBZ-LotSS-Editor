@@ -1,0 +1,9 @@
+{
+	"List": [
+		{ "Offset": "0x0BC159", "Name": "Heads" },
+		{ "Offset": "0x046DC0", "Name": "Great Ape Torso & Arm 1" },
+		{ "Offset": "0x046DE0", "Name": "Great Ape Torso & Arm 2" },
+		{ "Offset": "0x046D80", "Name": "Armored Great Ape Torso & Arm 1" },
+		{ "Offset": "0x046DA0", "Name": "Armored Great Ape Torso & Arm 2" }
+	]
+}

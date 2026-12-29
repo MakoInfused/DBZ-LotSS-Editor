@@ -1,0 +1,23 @@
+<Window x:Class="DBZ_LotSS_Editor.Tools.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+        Title="About" Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
+            <Button Content="OK" MinWidth="88" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
+        </Border>
+        <StackPanel Margin="24,20">
+            <TextBlock x:Name="Product" Style="{DynamicResource Hex.Heading}" TextWrapping="Wrap" />
+            <TextBlock x:Name="Version" Style="{DynamicResource Hex.Hint}" Margin="0,4,0,14" />
+            <TextBlock x:Name="Description" TextWrapping="Wrap" />
+            <TextBlock x:Name="Author" Margin="0,14,0,0" />
+            <TextBlock x:Name="Copyright" Style="{DynamicResource Hex.Hint}" />
+            <TextBlock TextWrapping="Wrap" Margin="0,14,0,0">
+                Special thanks to
+                <Hyperlink x:Name="Credits" NavigateUri="https://www.romhacking.net/forum/index.php?action=profile;u=2449" Foreground="{DynamicResource Hex.Accent}">Justin3009</Hyperlink>
+                at RomHacking.net!
+            </TextBlock>
+        </StackPanel>
+    </DockPanel>
+</Window>

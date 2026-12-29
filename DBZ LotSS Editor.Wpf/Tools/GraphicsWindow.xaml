@@ -1,0 +1,32 @@
+<Window x:Class="DBZ_LotSS_Editor.Tools.GraphicsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+        Title="Graphics viewer" Width="780" Height="640" MinWidth="640" MinHeight="460" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
+            <Button Content="Close" MinWidth="88" HorizontalAlignment="Right" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
+        </Border>
+        <StackPanel DockPanel.Dock="Right" Width="216" Margin="0,20,4,20">
+            <hex:HexField Header="Sprite address" Width="200"><hex:NumberBox x:Name="SpriteOffset" HexDigits="6" /></hex:HexField>
+            <hex:HexField Header="Palette address (0 = grey)" Width="200"><hex:NumberBox x:Name="PaletteOffset" HexDigits="6" /></hex:HexField>
+            <hex:HexField Header="Height in pixels" Width="200"><hex:NumberBox x:Name="SheetHeight" Minimum="8" Maximum="2048" Increment="8" /></hex:HexField>
+            <hex:HexField Header="Compression" Width="200">
+                <ComboBox x:Name="Compression" SelectedValuePath="Tag">
+                    <ComboBoxItem Content="None" Tag="None" />
+                    <ComboBoxItem Content="LZ77 + RLE" Tag="Lz77Rle" />
+                </ComboBox>
+            </hex:HexField>
+            <hex:HexField Header="Encoding" Width="200">
+                <ComboBox x:Name="TileFormat" SelectedValuePath="Tag">
+                    <ComboBoxItem Content="Planar, 2 bits per pixel" Tag="Planar2Bpp" />
+                    <ComboBoxItem Content="Planar, 4 bits per pixel" Tag="Planar4Bpp" />
+                    <ComboBoxItem Content="1 byte per pixel" Tag="None" />
+                </ComboBox>
+            </hex:HexField>
+            <hex:HexField Header="Zoom" Width="200"><Slider x:Name="Zoom" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" /></hex:HexField>
+            <Button x:Name="BlocksButton" Content="Go to block…" HorizontalAlignment="Left" ToolTip="Lists the compressed blocks which were found from this address on" />
+        </StackPanel>
+        <hex:HexImage x:Name="Picture" Header="Tiles" Single="False" Margin="20" />
+    </DockPanel>
+</Window>

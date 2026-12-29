@@ -1,0 +1,41 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.MapsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Maps">
+    <hex:RecordPage ItemSource="Maps">
+        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
+            <StackPanel>
+                <Border Style="{DynamicResource Hex.Card}">
+                    <StackPanel>
+                        <TextBlock Text="Battler groups" Style="{DynamicResource Hex.Section}" />
+                        <WrapPanel>
+                            <hex:HexField Header="Group 1" Width="300"><hex:HexComboBox x:Name="Group1" Offset="0x00" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 2" Width="300"><hex:HexComboBox x:Name="Group2" Offset="0x01" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 3" Width="300"><hex:HexComboBox x:Name="Group3" Offset="0x02" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 4" Width="300"><hex:HexComboBox x:Name="Group4" Offset="0x03" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                            <hex:HexField Header="Group 5" Width="300"><hex:HexComboBox x:Name="Group5" Offset="0x04" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource Hex.Card}">
+                    <hex:ExperimentalPanel Header="Unknown raw map data">
+                        <hex:HexTable x:Name="RawMapData" RowLength="8" CountMode="Value" Count="8">
+                            <hex:HexTable.Fields>
+                                <hex:HexTableColumn Header="1" Width="*" Offset="0x00" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="2" Width="*" Offset="0x01" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="3" Width="*" Offset="0x02" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="4" Width="*" Offset="0x03" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="5" Width="*" Offset="0x04" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="6" Width="*" Offset="0x05" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="7" Width="*" Offset="0x06" Length="1" IsHex="True" />
+                                <hex:HexTableColumn Header="8" Width="*" Offset="0x07" Length="1" IsHex="True" />
+                            </hex:HexTable.Fields>
+                        </hex:HexTable>
+                    </hex:ExperimentalPanel>
+                </Border>
+            </StackPanel>
+        </hex:HexScope>
+    </hex:RecordPage>
+</UserControl>

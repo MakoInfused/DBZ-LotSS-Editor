@@ -1,0 +1,58 @@
+<UserControl x:Class="DBZ_LotSS_Editor.AssemblyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf">
+    <StackPanel>
+        <StackPanel x:Name="Editor">
+            <WrapPanel>
+                <hex:HexField Header="Pose" Width="320"><ComboBox x:Name="PoseChoice" /></hex:HexField>
+                <Button x:Name="RenameButton" Content="Rename…" VerticalAlignment="Bottom" Margin="0,0,0,14" ToolTip="Changes the name in the list of the editor. The game has no names for these." />
+            </WrapPanel>
+            <TextBlock x:Name="Note" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
+            <WrapPanel>
+                <Border Background="#202028" CornerRadius="4" Margin="0,0,20,12" Padding="8" VerticalAlignment="Top">
+                    <Grid x:Name="Picture" Cursor="Cross" Background="Transparent" ToolTip="Click a piece to select it">
+                        <Image x:Name="PoseImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        <Canvas><Rectangle x:Name="Marker" Stroke="#FF9148" StrokeThickness="2" IsHitTestVisible="False" /></Canvas>
+                    </Grid>
+                </Border>
+                <StackPanel Width="316" Margin="0,0,0,12">
+                    <Border BorderBrush="{DynamicResource Hex.Border}" BorderThickness="1" CornerRadius="5">
+                        <ListBox x:Name="Pieces" Height="230" Padding="2" />
+                    </Border>
+                    <StackPanel x:Name="PieceButtons" Orientation="Horizontal" Margin="0,8,0,12">
+                        <Button x:Name="AddButton" Content="Add" ToolTip="Adds a copy of the selected piece" />
+                        <Button x:Name="RemoveButton" Content="Remove" Margin="8,0,0,0" />
+                        <Button x:Name="BackButton" Content="Back" Margin="8,0,0,0" ToolTip="Draws the piece earlier, behind others" />
+                        <Button x:Name="FrontButton" Content="Front" Margin="8,0,0,0" ToolTip="Draws the piece later, in front of others" />
+                    </StackPanel>
+                    <StackPanel x:Name="PieceEditor">
+                        <hex:HexField Header="Tile" Width="300">
+                            <ComboBox x:Name="TileChoice" MaxDropDownHeight="420">
+                                <ComboBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ComboBox.ItemsPanel>
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Background="#202028"><Image Source="{Binding Image}" Width="32" Height="32" RenderOptions.BitmapScalingMode="NearestNeighbor" /></Border>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </hex:HexField>
+                        <WrapPanel>
+                            <hex:HexField Header="X"><hex:NumberBox x:Name="PieceX" Minimum="-128" Maximum="144" /></hex:HexField>
+                            <hex:HexField Header="Y"><hex:NumberBox x:Name="PieceY" Minimum="-128" Maximum="160" /></hex:HexField>
+                        </WrapPanel>
+                        <hex:HexField x:Name="PaletteField" Header="Colors" Width="300">
+                            <ComboBox x:Name="PaletteChoice" />
+                        </hex:HexField>
+                        <CheckBox x:Name="FlipX" Content="Mirror left and right" />
+                        <CheckBox x:Name="FlipY" Content="Mirror top and bottom" />
+                    </StackPanel>
+                </StackPanel>
+            </WrapPanel>
+        </StackPanel>
+        <TextBlock x:Name="Remark" Style="{DynamicResource Hex.Hint}" />
+    </StackPanel>
+</UserControl>

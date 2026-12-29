@@ -1,0 +1,23 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.GroupsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Groups">
+    <hex:RecordPage ItemSource="Groups">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Battlers" Style="{DynamicResource Hex.Section}" />
+                <hex:HexScope Stride="5">
+                    <StackPanel>
+                        <hex:HexField Header="Battler 1" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 2" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 3" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 4" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <hex:HexField Header="Battler 5" Width="320" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                    </StackPanel>
+                </hex:HexScope>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

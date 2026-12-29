@@ -1,0 +1,30 @@
+Earth 01 - A
+Earth 01 - B (Unused)
+Earth 02 - A
+Earth 02 - B
+Namek 01 - A
+Namek 01 - B
+Namek 01 - C
+Namek 02 - A
+Namek 02 - B
+Namek 02 - C
+Namek 02 - D
+Namek 02 - E
+Namek 04 - A
+Namek 04 - B
+Namek 04 - C
+Namek 04 - D
+Namek 04 - E
+?
+?
+?
+?
+?
+Namek 03 - A
+Namek 03 - B
+Namek 03 - C
+Namek 03 - D
+Namek 05 - A
+Namek 05 - B
+Namek 05 - C
+Namek 05 - D

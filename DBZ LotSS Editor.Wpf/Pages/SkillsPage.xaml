@@ -1,0 +1,39 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.SkillsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Skills">
+    <hex:RecordPage x:Name="Records" ItemSource="Skills">
+        <StackPanel>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Skill" Style="{DynamicResource Hex.Section}" />
+                    <WrapPanel>
+                        <local:TextTableScope Offset="{local:Address Skills.Name}" Stride="2">
+                            <hex:HexField Header="Name" Width="300">
+                                <hex:HexComboBox x:Name="SkillName" ItemSource="TextEditor.Skills" Length="2" />
+                            </hex:HexField>
+                        </local:TextTableScope>
+                        <hex:HexScope Stride="1">
+                            <hex:HexField Header="Ki"><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Skills.Ki}" Length="1" /></hex:HexField>
+                        </hex:HexScope>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border x:Name="ScriptCard" Style="{DynamicResource Hex.Card}">
+                <hex:ExperimentalPanel Header="Script">
+                    <StackPanel>
+                        <hex:HexScope Stride="2">
+                            <hex:HexField Header="Pointer (bank $1E)" HorizontalAlignment="Left">
+                                <hex:HexNumberBox x:Name="ScriptPointer" Offset="{local:Address Skills.ScriptPointer}" Length="2" HexDigits="4" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexTextBox x:Name="Script" IsHex="True" LengthMode="Terminated" Terminator="35FF" TextWrapping="Wrap" FontFamily="Consolas"
+                                        VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MinHeight="120" MaxHeight="360" />
+                    </StackPanel>
+                </hex:ExperimentalPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>

@@ -1,0 +1,25 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.StartPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Width="520" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="Open a ROM to start editing" Style="{DynamicResource Hex.Heading}" FontSize="24" />
+        <TextBlock Text="Choose a .smc or .sfc file, or drop one onto this window." Style="{DynamicResource Hex.Hint}" Margin="0,6,0,20" />
+        <Button x:Name="OpenButton" Content="Open ROM…" Style="{DynamicResource Hex.AccentButton}" HorizontalAlignment="Left" Command="ApplicationCommands.Open" />
+        <StackPanel x:Name="RecentPanel" Margin="0,28,0,0">
+            <TextBlock Text="Recent files" Style="{DynamicResource Hex.Label}" />
+            <ItemsControl x:Name="RecentList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{x:Static NavigationCommands.GoToPage}" CommandParameter="{Binding Path}" HorizontalContentAlignment="Left"
+                                Margin="0,4,0,0" ToolTip="{Binding Path}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Folder}" FontSize="12" Foreground="{DynamicResource Hex.TextMuted}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

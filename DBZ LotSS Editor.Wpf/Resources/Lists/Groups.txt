@@ -1,0 +1,112 @@
+Earth 1 Easy A
+Earth 1 Medium A
+Earth 1 Hard A
+Earth 1 Medium B
+Earth 1 Hard B
+Earth 1 Boss B
+Otherworld Boss C
+Earth 1 Boss B
+Index08
+Index09
+Index10
+Index11
+Index12
+Index13
+Index14
+Index15
+Index16
+Index17
+Earth 2 Boss A
+Earth 2 Boss B
+Earth 2 Boss C
+Earth 2 Boss D
+Index22
+Index23
+Index24
+Index25
+Otherworld Boss A
+Otherworld Boss B
+Unused
+Earth 2 Training
+Index30
+Index31
+Index32
+Index33
+Index34
+Index35
+Namek Boss A
+Namek Boss B
+Namek Training A
+Index39
+Index40
+Index41
+Index42
+Index43
+Index44
+Index45
+Index46
+Index47
+Index48
+Index49
+Index50
+Index51
+Index52
+Index53
+Index54
+Index55
+Namek Boss C
+Namek Boss D
+Index58
+Index59
+Index60
+Index61
+Index62
+Index63
+Index64
+Index65
+Index66
+Index67
+Index68
+Index69
+Index70
+Index71
+Index72
+Index73
+Index74
+Index75
+Index76
+Namek Boss E
+Namek Boss F
+Namek Boss G1
+Namek Boss G2
+Namek Boss H
+Otherworld Boss D
+Namek Boss K
+Namek Boss L
+Namek Boss M2
+Namek Final Boss B
+Namek Boss I
+Namek Boss J
+Namek Boss M1
+Index90
+Ship Training A
+Ship Training B
+Ship Training C
+Ship Training D
+Ship Training E
+Ship Training F
+Ship Training G
+Ship Training H
+Ship Training I
+Ship Training J
+Index101
+Index102
+Index103
+Namek Boss G3
+Namek Boss G4
+Index106
+Index107
+Index108
+Namek Training B
+Namek Final Boss A
+Namek Secret Boss

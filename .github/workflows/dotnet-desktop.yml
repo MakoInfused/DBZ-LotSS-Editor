@@ -31,9 +31,9 @@ jobs:
                              # https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#jobsjob_idruns-on
 
     env:
-      Solution_Name: "DBZ LotSS Editor.sln"
+      Solution_Name: "DBZ LotSS Editor WPF.sln"
       Build_Configuration: "Release"
-      App_Version: "0.75.0"
+      App_Version: "0.80.0"
 
     steps:
     # Checkout the code for the editor
@@ -66,11 +66,11 @@ jobs:
     # Combined Restore & Compilation: This natively builds your solution and isolates 
     # the compiled desktop application outputs straight into a single local folder.
     - name: Build Application & Dependencies
-      run: dotnet publish "${{ env.Solution_Name }}" --configuration ${{ env.Build_Configuration }} --output ./publish
+      run: dotnet publish "DBZ LotSS Editor.Wpf/DBZ LotSS Editor.Wpf.csproj" --configuration ${{ env.Build_Configuration }} --output ./publish
 
     # Natively runs all unit tests across all project layers in the solution file
     - name: Execute unit tests
-      run: dotnet test "${{ env.Solution_Name }}" --configuration ${{ env.Build_Configuration }} --no-build
+      run: dotnet test "${{ env.Solution_Name }}" --configuration ${{ env.Build_Configuration }}
 
     # Extract version dynamically from your compiled DLL file properties
     - name: Get Version Number
@@ -79,10 +79,10 @@ jobs:
       run: |
         $dllPath = "./publish/DBZ LotSS Editor.exe"
         if (Test-Path $dllPath) {
-            $version = (Get-Item $dllPath).VersionInfo.ProductVersion.Trim()
+            $version = (Get-Item $dllPath).VersionInfo.ProductVersion.Trim().Split("+")[0]
             echo "App_Version=$version" >> $env:GITHUB_ENV
         } else {
-            echo "Compiled .exe not found at $exePath. Keeping default fallback."
+            echo "Compiled .exe not found at $dllPath. Keeping default fallback."
         }
 
     # Uploads your completely built application folder

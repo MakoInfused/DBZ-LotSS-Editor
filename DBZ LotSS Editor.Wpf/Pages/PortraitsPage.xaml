@@ -1,0 +1,44 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.PortraitsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             xmlns:core="clr-namespace:HexTools.Core;assembly=HexTools.Core">
+    <hex:RecordPage x:Name="Records" ItemSource="SpriteEditor.Portraits" CanEditList="True">
+        <TabControl x:Name="Tabs">
+            <TabItem Header="Tiles">
+        <WrapPanel>
+            <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
+                <StackPanel>
+                    <hex:HexField Header="Preview palette" Width="320" HorizontalAlignment="Left">
+                        <hex:ChoiceBox x:Name="PaletteChoice1" />
+                    </hex:HexField>
+                    <hex:HexImage x:Name="Portrait1" Header="Portrait 1" Zoom="6" HorizontalAlignment="Left" MinWidth="340">
+                        <hex:HexImage.Parts>
+                            <core:SpritePart SourceX="0" SourceY="0" Width="4" Height="2" />
+                            <core:SpritePart SourceX="4" SourceY="0" Width="4" Height="2" Y="2" />
+                        </hex:HexImage.Parts>
+                    </hex:HexImage>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
+                <StackPanel>
+                    <hex:HexField Header="Preview palette" Width="320" HorizontalAlignment="Left">
+                        <hex:ChoiceBox x:Name="PaletteChoice2" />
+                    </hex:HexField>
+                    <hex:HexImage x:Name="Portrait2" Header="Portrait 2" Zoom="6" HorizontalAlignment="Left" MinWidth="340">
+                        <hex:HexImage.Parts>
+                            <core:SpritePart SourceX="8" SourceY="0" Width="4" Height="2" />
+                            <core:SpritePart SourceX="12" SourceY="0" Width="4" Height="2" Y="2" />
+                        </hex:HexImage.Parts>
+                    </hex:HexImage>
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+            </TabItem>
+            <TabItem Header="Assembly"><Border Style="{DynamicResource Hex.Card}"><local:AssemblyView x:Name="Assembly" /></Border></TabItem>
+            <TabItem Header="Spritesheet"><Border Style="{DynamicResource Hex.Card}"><local:SheetView x:Name="Sheet" /></Border></TabItem>
+            <TabItem Header="Pose"><Border Style="{DynamicResource Hex.Card}"><local:PoseView x:Name="PoseViewer" /></Border></TabItem>
+        </TabControl>
+    </hex:RecordPage>
+</UserControl>

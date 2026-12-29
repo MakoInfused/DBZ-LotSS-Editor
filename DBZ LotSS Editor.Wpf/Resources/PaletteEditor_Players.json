@@ -1,0 +1,18 @@
+{
+	"List": [
+		{
+			"OwnPalette": {
+				"Offset": "0xEAA0",
+				"SharedCopy": "0xEB80",
+				"Moved": [{ "Sheet": "0x15", "Row": "0x03" }, { "Sheet": "0x1F", "Row": "0x01" }],
+				"SceneLoad": "0x01F920",
+				"SceneSet": "0x17",
+				"ScenePalettes": "0x15"
+			},
+			"Offset": "0xEA80",
+			"Name": "Goku"
+		},
+		{ "Offset": "0xEBA0", "Name": "Gohan" },
+		{ "Offset": "0xECE0", "Name": "Piccolo" }
+	]
+}

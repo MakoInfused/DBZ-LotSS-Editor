@@ -1,0 +1,130 @@
+{
+	"Characters": {
+		"Name": "0x012B66",
+		"MaxLevel": "0x01850E",
+		"BaseForm": "0x000AE5",
+		"Transformation": "0x01867B"
+	},
+	"Battlers": {
+		"Name": "0x012CE8",
+		"Level": "0x013215",
+		"BattlePower": "0x013218",
+		"Experience": "0x01321F",
+		"Health": "0x013216",
+		"Ki": "0x01321B",
+		"Defense": "0x01321D",
+		"Rage": "0x01321E",
+		"FavoriteCard": "0x013214",
+		"SkillBank": "0x010000",
+		"SkillPointers": "0x0137D2",
+		"Palette": "0x0F4B06",
+		"Flyer": "0x0E8C67"
+	},
+	"Portraits": {
+		"Pointers": "0x0123B4",
+		"Palettes": "0x012284",
+		"Halves": "0x01257C",
+		"LayoutsStart": "0x012144",
+		"LayoutsEnd": "0x012264",
+		"PaletteBank": "0x040000"
+	},
+	"Skills": {
+		"Name": "0x012EA6",
+		"Ki": "0x01884B",
+		"ScriptPointer": "0x0F003E"
+	},
+	"Items": {
+		"Name": "0x0130D9",
+		"Description": "0x038F2E",
+		"Zenie": "0x00CB8B",
+		"Effects": "0x00C584",
+		"Portrait": "0x0124EF",
+		"PortraitPalette": "0x012356",
+		"PortraitHalf": "0x012589",
+		"ScriptPointer": "0x00DC1E"
+	},
+	"Shops": {
+		"WareBank": "0x010000",
+		"WarePointers": "0x019851"
+	},
+	"Dialogues": {
+		"TextPointers": "0x030000"
+	},
+	"Groups": {
+		"Battler1": "0x013F0C",
+		"Battler2": "0x013F0D",
+		"Battler3": "0x013F0B",
+		"Battler4": "0x013F0E",
+		"Battler5": "0x013F0F"
+	},
+	"Maps": {
+		"MapBank": "0x010000",
+		"MapPointers": "0x0156EA"
+	},
+	"Global": {
+		"RomSize": "0x007FD7",
+		"StorageRegister": "0x3F0000",
+		"DebugMenu1": "0x00180D",
+		"DebugMenu2": "0x016232",
+		"Party1": "0x01EA96",
+		"Party2": "0x01EAA2",
+		"PartySize": "0x01EAAE"
+	},
+	"MapCharacters": {
+		"PaletteBank": "0x080000",
+		"Sheets": "0x0103C4",
+		"SheetCount": "0x2B",
+		"Sets": "0x010302",
+		"SetCount": "0x18",
+		"SetPalettes": "0x037945",
+		"FramePointers": "0x010000",
+		"FramePointersEnd": "0x010302",
+		"FirstWindow": "0x26",
+		"Windows": "0x010470",
+		"LoaderBank1": "0x00083B",
+		"LoaderBank2": "0x01B352",
+		"PlayerSets": "0x03"
+	},
+	"BattlerPoses": {
+		"Groups": "0x0A8060"
+	},
+	"GreatApes": {
+		"HeadGraphics1": "0x07D730",
+		"HeadGraphics2": "0x07DEED",
+		"HeadPieces": "0x0BBA09",
+		"FirstHeadPieces": "0x28",
+		"HeadPalette": "0x0BC159",
+		"Actions": "0x0E92B2",
+		"FirstAction": "0x91",
+		"BodyGraphics": "0x02E0B1",
+		"BodyMaps": "0x0BBC85",
+		"BodyPalette": "0x046D80"
+	},
+	"Messages": {
+		"Font": "0x040000",
+		"FontPatchJump": "0x004704",
+		"FontPatchCopy": "0x08201C",
+		"FontPalette": "0x045D4C",
+		"BorderPalette": "0x045D54",
+		"Windows": "0x0160F2",
+		"TextPositions": "0x00CCB4",
+		"DialogueWindow": "0x08",
+		"DialogueText": "0x02",
+		"DescriptionWindow": "0x0C",
+		"DescriptionText": "0x00",
+		"BorderTopLeft": "0x32",
+		"BorderTop": "0x33",
+		"BorderTopRight": "0x34",
+		"BorderLeft": "0x35",
+		"BorderRight": "0x36",
+		"BorderBottomLeft": "0x3B",
+		"BorderBottom": "0x3C",
+		"BorderBottomRight": "0x3D",
+		"BlankTile": "0x01"
+	},
+	"Flyers": {
+		"Graphics": "0x020FEF",
+		"Maps": "0x021049",
+		"Count": "0x2D"
+	}
+}

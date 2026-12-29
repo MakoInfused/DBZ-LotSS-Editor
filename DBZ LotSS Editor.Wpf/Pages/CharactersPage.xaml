@@ -1,0 +1,58 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.CharactersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Characters">
+    <hex:RecordPage x:Name="Records" ItemSource="DataEditor.Characters">
+        <StackPanel>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Character" Style="{DynamicResource Hex.Section}" />
+                    <WrapPanel>
+                        <local:TextTableScope Offset="{local:Address Characters.Name}" Stride="2">
+                            <hex:HexField Header="Name" Width="300">
+                                <hex:HexComboBox x:Name="CharacterName" ItemSource="TextEditor.Characters" Length="2" />
+                            </hex:HexField>
+                        </local:TextTableScope>
+                        <hex:HexScope Offset="{local:Address Characters.MaxLevel}" Stride="1">
+                            <hex:HexField Header="Max level">
+                                <hex:HexNumberBox x:Name="MaxLevel" Length="1" Maximum="100" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <hex:HexScope x:Name="BattlerScope" Offset="{local:Address Characters.BaseForm}" Stride="1">
+                            <hex:HexField Header="Base form" Width="300">
+                                <hex:HexComboBox x:Name="Battler" ItemSource="Battlers" KeyFormat="Index" Length="1" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexScope x:Name="TransformationScope" Offset="{local:Address Characters.Transformation}" Stride="1">
+                            <hex:HexField Header="Transformation" Width="300">
+                                <hex:HexComboBox x:Name="Transformation" ItemSource="Battlers" KeyFormat="Index" Length="1" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                    </WrapPanel>
+                    <TextBlock x:Name="Notes" Style="{DynamicResource Hex.Hint}" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="LevelsCard" Style="{DynamicResource Hex.Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button x:Name="ExportLevels" DockPanel.Dock="Right" Content="Export CSV…" />
+                        <TextBlock Text="Levels" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <hex:HexTable x:Name="Levels" NumberHeader="Level" RowLength="11" UsesRecordOffset="True" CountMode="Indexed" Count="{local:Address Characters.MaxLevel}" MaxHeight="560">
+                        <hex:HexTable.Fields>
+                            <hex:HexTableColumn Header="Battle Power" Width="*" Length="3" Maximum="160000000" IsRunningTotal="True" LastRowIsTotal="True" />
+                            <hex:HexTableColumn Header="Experience" Width="*" Offset="0x03" Length="3" Maximum="160000000" />
+                            <hex:HexTableColumn Header="Health" Width="*" Offset="0x06" Length="2" Maximum="65000" />
+                            <hex:HexTableColumn Header="Ki" Width="*" Offset="0x08" Length="2" Maximum="65000" IsRunningTotal="True" />
+                            <hex:HexTableColumn Header="Rage" Width="*" Offset="0x0A" Length="1" />
+                        </hex:HexTable.Fields>
+                    </hex:HexTable>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>

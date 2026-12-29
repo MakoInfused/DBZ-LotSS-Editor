@@ -1,0 +1,13 @@
+<Application x:Class="DBZ_LotSS_Editor.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The designer uses these colors. ThemeManager replaces them at runtime. -->
+                <ResourceDictionary Source="/HexTools.Wpf;component/Themes/Light.xaml" />
+                <ResourceDictionary Source="/HexTools.Wpf;component/Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

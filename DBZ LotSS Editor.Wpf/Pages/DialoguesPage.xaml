@@ -1,0 +1,19 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.DialoguesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Dialogues">
+    <hex:RecordPage ItemSource="Dialogues">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Dialogue" Style="{DynamicResource Hex.Section}" />
+                <local:TextTableScope Offset="{local:Address Dialogues.TextPointers}" Stride="2">
+                    <hex:HexField Header="Message" Width="446" HorizontalAlignment="Left">
+                        <hex:HexComboBox x:Name="Message" ItemSource="TextEditor.Dialogues" KeyFormat="SnesLoRom" Length="2" />
+                    </hex:HexField>
+                </local:TextTableScope>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

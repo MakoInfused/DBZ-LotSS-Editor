@@ -1,0 +1,32 @@
+{
+	"Banks": [
+		{
+			"Lists": [ "Dialogues" ],
+			"Tables": [ { "Offset": "0x030000", "Count": 366, "BankNumbers": [ "0x038F1E" ] } ]
+		},
+		{
+			"Lists": [ "Descriptions" ],
+			"Tables": [
+				{ "Offset": "0x038F2E", "Count": 42, "BankNumbers": [ "0x038F18" ] },
+				{ "Offset": "0x038F82", "Count": 338, "BankNumbers": [ "0x038F1B" ] },
+				{ "Offset": "0x039226", "Count": 167, "BankNumbers": [ "0x038F21" ] },
+				{ "Offset": "0x039374", "Count": 9, "BankNumbers": [ "0x038F24" ] },
+				{ "Offset": "0x039386", "Count": 2, "BankNumbers": [ "0x038F27" ] },
+				{ "Offset": "0x03938A", "Count": 2, "BankNumbers": [ "0x038F2A" ] },
+				{ "Offset": "0x03938E", "Count": 16, "BankNumbers": [ "0x038F2D" ] }
+			]
+		},
+		{
+			"Lists": [ "Characters", "Battlers", "Skills", "Items" ],
+			"HasLength": true,
+			"MaximumLength": 15,
+			"Tables": [
+				{ "Offset": "0x012B66", "Count": 44, "BankNumbers": [ "0x00BC0E" ] },
+				{ "Offset": "0x012CE8", "Count": 105, "BankNumbers": [ "0x00BC4E", "0x00D146" ] },
+				{ "Offset": "0x012EA6", "Count": 69, "BankNumbers": [ "0x0186FE", "0x00D139" ] },
+				{ "Offset": "0x0130D9", "Count": 40, "BankNumbers": [ "0x00C51C", "0x00D153" ] },
+				{ "Offset": "0x013204", "Count": 3, "BankNumbers": [ "0x00D12B" ] }
+			]
+		}
+	]
+}

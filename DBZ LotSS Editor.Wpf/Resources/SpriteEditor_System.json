@@ -1,0 +1,6 @@
+{
+    "List": [
+        { "Palette": "0x045D4C", "Size": 192, "Offset": "0x040000", "Name": "Menu" },
+        { "Palette": "0x045D4C", "Size": 192, "Compressed": false, "TextFont": true, "Offset": "0x088036", "Name": "Menu (English)" }
+    ]
+}

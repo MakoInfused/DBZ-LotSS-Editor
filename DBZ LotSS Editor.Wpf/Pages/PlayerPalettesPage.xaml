@@ -1,0 +1,19 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.PlayerPalettesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Player Palettes">
+    <hex:RecordPage x:Name="Records" CanEditList="True" ItemSource="PaletteEditor.Players">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Colors on the maps" Style="{DynamicResource Hex.Section}" />
+                <CheckBox x:Name="Own" Content="Own palette" Margin="0,0,0,12"
+                          ToolTip="Uses a palette which the other characters around him do not have. Switch it off to share the colors again." />
+                <TextBlock x:Name="Users" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                <hex:HexScope x:Name="Place">
+                    <hex:HexPalette x:Name="Palette" HorizontalAlignment="Left" />
+                </hex:HexScope>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

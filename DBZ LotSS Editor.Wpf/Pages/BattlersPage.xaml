@@ -1,0 +1,98 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.BattlersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             xmlns:pages="clr-namespace:DBZ_LotSS_Editor.Pages"
+             hex:FieldHost.Page="Battlers">
+    <hex:RecordPage x:Name="Records" ItemSource="Battlers">
+        <StackPanel>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Battler" Style="{DynamicResource Hex.Section}" />
+                    <local:TextTableScope Offset="{local:Address Battlers.Name}" Stride="2">
+                        <hex:HexField Header="Name" Width="446" HorizontalAlignment="Left">
+                            <hex:HexComboBox x:Name="BattlerName" ItemSource="TextEditor.Characters,TextEditor.Battlers" Length="2" />
+                        </hex:HexField>
+                    </local:TextTableScope>
+                    <hex:HexScope Stride="0x0E">
+                        <WrapPanel>
+                            <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level" Offset="{local:Address Battlers.Level}" Length="1" Maximum="50" /></hex:HexField>
+                            <hex:HexField Header="Battle power"><hex:HexNumberBox x:Name="BattlePower" Offset="{local:Address Battlers.BattlePower}" Length="3" Maximum="16000000" /></hex:HexField>
+                            <hex:HexField Header="Experience"><hex:HexNumberBox x:Name="Experience" Offset="{local:Address Battlers.Experience}" Length="3" Maximum="16000000" /></hex:HexField>
+                            <hex:HexField Header="Health"><hex:HexNumberBox x:Name="Health" Offset="{local:Address Battlers.Health}" Length="2" Maximum="65000" /></hex:HexField>
+                            <hex:HexField Header="Ki"><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Battlers.Ki}" Length="2" Maximum="65000" /></hex:HexField>
+                            <hex:HexField Header="Defense"><hex:HexNumberBox x:Name="Defense" Offset="{local:Address Battlers.Defense}" Length="1" Increment="5" /></hex:HexField>
+                            <hex:HexField Header="Rage"><hex:HexNumberBox x:Name="Rage" Offset="{local:Address Battlers.Rage}" Length="1" /></hex:HexField>
+                            <hex:HexField Header="Favorite card"><hex:HexNumberBox x:Name="FavoriteCard" Offset="{local:Address Battlers.FavoriteCard}" Length="1" Maximum="6" /></hex:HexField>
+                        </WrapPanel>
+                    </hex:HexScope>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Skills and turns" Style="{DynamicResource Hex.Section}" />
+                    <hex:HexScope Offset="{local:Address Battlers.SkillBank}" Stride="2" PointerTable="{local:Address Battlers.SkillPointers}">
+                        <hex:HexTable x:Name="Skills" NumberHeader="Slot" CountMode="Pointer" MaxHeight="300">
+                            <hex:HexTable.Fields>
+                                <hex:HexTableColumn Header="Skill" Width="*" Offset="0x01" Length="1" ItemSource="Skills" NullKey="0xFF" />
+                            </hex:HexTable.Fields>
+                        </hex:HexTable>
+                    </hex:HexScope>
+                    <WrapPanel Margin="0,16,0,0">
+                        <hex:HexField Header="Turn profile" Width="300">
+                            <hex:ChoiceBox x:Name="TurnProfile" ToolTip="Whether this battler can act again in the same round with a new card." />
+                        </hex:HexField>
+                        <hex:HexField Header="Action selector profile" Width="300">
+                            <hex:ChoiceBox x:Name="SelectorProfile" ToolTip="The attack values of its cards, which decide the outcome of selectors such as $39." />
+                        </hex:HexField>
+                    </WrapPanel>
+                    <TextBlock x:Name="ActionSummary" Style="{DynamicResource Hex.Hint}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Graphics" Style="{DynamicResource Hex.Section}" />
+                    <WrapPanel>
+                        <hex:HexScope Offset="{local:Address Portraits.Pointers}" Stride="3">
+                            <hex:HexField Header="Portrait" Width="300">
+                                <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexScope Offset="{local:Address Portraits.Palettes}" Stride="2">
+                            <hex:HexField Header="Portrait palette" Width="300">
+                                <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                        <hex:HexScope Offset="{local:Address Portraits.Halves}" BitStride="1">
+                            <hex:HexField Header="Portrait index" Width="140">
+                                <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Content="Alternate" />
+                            </hex:HexField>
+                        </hex:HexScope>
+                    </WrapPanel>
+                    <hex:HexScope Offset="{local:Address Battlers.Palette}" Stride="4">
+                        <WrapPanel>
+                            <hex:HexField Header="Battle sprite" Width="300">
+                                <hex:HexComboBox x:Name="BattlersSprite" Offset="0x03" ItemSource="SpriteEditor.Battlers" KeyFormat="Index" Length="1" />
+                            </hex:HexField>
+                            <hex:HexField x:Name="BattlePaletteField" Header="Battle palette" Width="300" ToolTipService.ShowOnDisabled="True">
+                                <hex:HexComboBox x:Name="BattlersPalette" ItemSource="PaletteEditor.Battlers" KeyFormat="SnesLoRom" Length="3" NullKey="0x000000" />
+                            </hex:HexField>
+                        </WrapPanel>
+                    </hex:HexScope>
+                    <StackPanel x:Name="FixedColors">
+                        <TextBlock x:Name="FixedReason" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
+                        <pages:FixedPalettes x:Name="FixedPaletteList" />
+                    </StackPanel>
+                    <hex:HexScope Offset="{local:Address Battlers.Flyer}" Stride="1">
+                        <hex:HexField Header="Flyer sprite and palette" Width="300" HorizontalAlignment="Left">
+                            <hex:HexComboBox x:Name="FlyerSpritePalette" ItemSource="PaletteEditor.Flyers" KeyFormat="Index" Length="1" NullKey="0xFF" />
+                        </hex:HexField>
+                    </hex:HexScope>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>
