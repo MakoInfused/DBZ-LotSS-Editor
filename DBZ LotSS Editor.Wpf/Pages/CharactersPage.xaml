@@ -18,7 +18,7 @@
             </Border>
             <Border Style="{DynamicResource Hex.Card}">
                 <StackPanel>
-                    <TextBlock Text="In battle" Style="{DynamicResource Hex.Section}" />
+                    <TextBlock Text="Battle" Style="{DynamicResource Hex.Section}" />
                     <WrapPanel>
                         <hex:HexField Header="Fights" Width="340" ToolTip="Whether this character can use cards and attack. Somebody who never fights is still in the party and in the list of a battle, like Emi in the original game.">
                             <ComboBox x:Name="Fights">
@@ -64,7 +64,7 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
                         <Button x:Name="AddSprite" Content="Add a sprite…" DockPanel.Dock="Right" ToolTip="Adds a link to one of the sprites under Sprites: Characters. This is only a note in the editor, the ROM does not change." />
-                        <TextBlock Text="On the maps" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                        <TextBlock Text="Map" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
                     </DockPanel>
                     <WrapPanel x:Name="MapSprites" />
                     <TextBlock x:Name="MapHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
