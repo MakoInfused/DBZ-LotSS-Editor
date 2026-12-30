@@ -1,26 +1,48 @@
-Earth Overworld 01 (Ground)
-Earth Overworld 01 (Flying?)
-Earth Overworld 01 (Caves?)
-Earth Overworld 02 (Ground?)
-Earth Overworld 02 (Flying?)
-Earth Overworld 02 (Caves?)
-Namek Overworld 1 (Ground?)
-Namek Overworld 1 (Flying?)
-Namek Overworld 1 (Caves?)
-Namek Overworld 1 (?)
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
-??
+Earth 1
+King Kai's Planet (Others)
+Earth 1: Cave
+Earth 1: Piccolo's Cave
+Earth 2 (Night, Scene)
+Earth 2
+King Kai's Planet (Night, Scene)
+King Kai's Planet (Goku)
+Namek 2: Cave C (Later)
+Namek 1
+Namek 1: Cave
+Namek 2
+Namek 2: Cave A
+Namek 2: Cave B
+Namek 2: Cave C (Unused)
+Namek 2: Cave C
+Namek 3
+Namek 3: Cave
+Namek 2: Passage (Daylight, Unused)
+Namek 2: Passage
+Namek 4, Earth Colors (Goku's Spaceship A)
+Namek 4, Night (Goku's Spaceship B)
+Namek 4
+Namek 4 (Copy)
+Namek 5
+Namek 5 (Frieza's Ship)
+Namek 2: Cave A (Later)
+Namek 2: Cave B (Later)
+Copy of Namek 2: Cave C 1 (Unused)
+Copy of Namek 2: Cave C 2 (Unused)
+Copy of Namek 2: Cave C 3 (Unused)
+Copy of Namek 2: Cave C 4 (Unused)
+Namek 2: Cave B (Later), Room 1
+Namek 2: Cave B (Later), Room 2
+Namek 2: Cave C, Room
+Namek 2: Cave B, Room 1
+Namek 2: Cave B, Room 2
+Namek 2: Cave B, Room 3
+Namek 2: Cave B, Room 4
+Namek 2: Cave B, Room 5
+Namek 2: Cave B, Room 6
+Namek 2: Cave B, Room 7
+Namek 2: Cave B (Later), Room 3
+Namek 2: Cave B (Later), Room 4
+Namek 2: Cave B (Later), Room 5
+Namek 2: Cave B (Later), Room 6
+Namek 2: Cave B (Later), Room 7
+Empty Room (Unused)

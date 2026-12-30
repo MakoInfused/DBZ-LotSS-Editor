@@ -1,0 +1,38 @@
+{
+	"Banks": [
+		{
+			"Name": "Characters",
+			"Module": "CharacterPieces",
+			"Bank": "0x010000",
+			"Free": [["0x014155", "0x0151D5"], ["0x0175AE", "0x018000"]],
+			"KeepsPointers": true,
+			"Routine": {"Address": "0x014155", "Code": "A00000A502C902D004A9008502B7006B", "BankAt": 10},
+			"Patches": [
+				{"Address": "0x0004B5", "Original": "A00000B700", "Changed": "2255C100EA", "BankAt": 3},
+				{"Address": "0x0005F6", "Original": "A00000B700", "Changed": "2255C100EA", "BankAt": 3}
+			]
+		},
+		{
+			"Name": "Flyers",
+			"Module": "FlyerPieces",
+			"Bank": "0x020000",
+			"Keep": [["0x021049", "0x0210A3"], ["0x025A58", "0x025EC0"]],
+			"Patches": [
+				{"Address": "0x02077B", "Original": "A949908500A90400", "BankAt": 6},
+				{"Address": "0x020851", "Original": "A949908500A90400", "BankAt": 6}
+			]
+		},
+		{
+			"Name": "GreatApes",
+			"Module": "GreatApePieces",
+			"Bank": "0x0B8000",
+			"Keep": [["0x0BB800", "0x0BC800"]],
+			"Patches": [
+				{"Address": "0x02FE1C", "Original": "A917", "BankAt": 1},
+				{"Address": "0x02FE28", "Original": "BF85BC17", "BankAt": 3},
+				{"Address": "0x0E87EF", "Original": "BF09BA17", "BankAt": 3},
+				{"Address": "0x0E87F7", "Original": "A917", "BankAt": 1}
+			]
+		}
+	]
+}

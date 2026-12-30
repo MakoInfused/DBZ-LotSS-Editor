@@ -6,11 +6,14 @@
              xmlns:core="clr-namespace:HexTools.Core;assembly=HexTools.Core">
     <hex:RecordPage x:Name="Records" ItemSource="SpriteEditor.Portraits" CanEditList="True">
         <TabControl x:Name="Tabs">
-            <TabItem Header="Tiles">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Tiles" ToolTip="The two portraits with their tiles, to export and import them" />
+                </TabItem.Header>
         <WrapPanel>
             <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
                 <StackPanel>
-                    <hex:HexField Header="Preview palette" Width="340" HorizontalAlignment="Left">
+                    <hex:HexField Header="Preview palette" ToolTip="The colors to show and export this portrait with. Which ones the game uses is set for every battler and item. Your choice is saved in the list of the editor." Width="340" HorizontalAlignment="Left">
                         <hex:ChoiceBox x:Name="PaletteChoice1" />
                     </hex:HexField>
                     <hex:HexImage x:Name="Portrait1" Header="Portrait 1" Zoom="6" HorizontalAlignment="Left" MinWidth="340">
@@ -23,7 +26,7 @@
             </Border>
             <Border Style="{DynamicResource Hex.Card}" Margin="0,0,16,16">
                 <StackPanel>
-                    <hex:HexField Header="Preview palette" Width="340" HorizontalAlignment="Left">
+                    <hex:HexField Header="Preview palette" ToolTip="The colors to show and export this portrait with. Which ones the game uses is set for every battler and item. Your choice is saved in the list of the editor." Width="340" HorizontalAlignment="Left">
                         <hex:ChoiceBox x:Name="PaletteChoice2" />
                     </hex:HexField>
                     <hex:HexImage x:Name="Portrait2" Header="Portrait 2" Zoom="6" HorizontalAlignment="Left" MinWidth="340">
@@ -36,9 +39,18 @@
             </Border>
         </WrapPanel>
             </TabItem>
-            <TabItem Header="Assembly"><Border Style="{DynamicResource Hex.Card}"><local:AssemblyView x:Name="Assembly" /></Border></TabItem>
-            <TabItem Header="Spritesheet"><Border Style="{DynamicResource Hex.Card}"><local:SheetView x:Name="Sheet" /></Border></TabItem>
-            <TabItem Header="Pose"><Border Style="{DynamicResource Hex.Card}"><local:PoseView x:Name="PoseViewer" /></Border></TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Assembly" ToolTip="The pieces a pose is put together from, and where they are" />
+                </TabItem.Header><Border Style="{DynamicResource Hex.Card}"><local:AssemblyView x:Name="Assembly" /></Border></TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Spritesheet" ToolTip="All poses in one picture, to export, edit and import them" />
+                </TabItem.Header><Border Style="{DynamicResource Hex.Card}"><local:SheetView x:Name="Sheet" /></Border></TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Pose" ToolTip="One finished pose in its real size and place" />
+                </TabItem.Header><Border Style="{DynamicResource Hex.Card}"><local:PoseView x:Name="PoseViewer" /></Border></TabItem>
         </TabControl>
     </hex:RecordPage>
 </UserControl>

@@ -9,12 +9,12 @@
 		"CardSetupValueProfileCount": 5,
 		"CardSetupValueProfileLength": 32,
 		"TurnProfileLabels": [
-			"0: single turn (100%)",
-			"1: single turn (100%, alternate)",
-			"2: single or double turn (50% each)",
-			"3: double turn (100%)",
-			"4: single/double/triple turn (25%/25%/50%)",
-			"5: single or double turn (50% each)"
+			"0: Single turn (100%)",
+			"1: Single turn (100%, alternate)",
+			"2: Single or double turn (50% each)",
+			"3: Double turn (100%)",
+			"4: Single/double/triple turn (25%/25%/50%)",
+			"5: Single or double turn (50% each)"
 		]
 	}
 }

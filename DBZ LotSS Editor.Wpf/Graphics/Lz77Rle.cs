@@ -81,6 +81,17 @@ namespace DBZ_LotSS_Editor
             return output;
         }
 
+        /// <summary>Decompresses data which is not made of tiles, such as a map.</summary>
+        public static byte[] DecompressData(byte[] data, int offset)
+        {
+            if (offset < 0 || offset + 2 > data.Length) return null;
+            int size = data[offset] | data[offset + 1] << 8;
+            return TryDecompressBlock(data, offset + 2, size, out _);
+        }
+
+        /// <summary>Compresses data which is not made of tiles. The length has to be a multiple of 16.</summary>
+        public static byte[] CompressData(byte[] data) => Compress(Interleave(data));
+
         public static byte[] Compress(byte[] tiles)
         {
             if (tiles.Length > 0x7FFF) throw new ArgumentException("A block cannot be larger than 32 KB.");

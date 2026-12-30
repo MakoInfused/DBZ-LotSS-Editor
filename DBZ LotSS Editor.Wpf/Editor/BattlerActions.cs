@@ -20,8 +20,8 @@ namespace DBZ_LotSS_Editor
     }
 
     /// <summary>
-    /// How often a battler acts in one turn. A battler has a turn profile (how many turns), and its action list can
-    /// contain selectors ($38 to $3E) which add actions depending on the attack value of the drawn card.
+    /// How often a battler acts in one turn. A battler has a turn profile (how many turns), and its list of skills can
+    /// contain selectors (numbers 38 to 3E) which add actions depending on the attack value of the drawn card.
     /// </summary>
     public sealed class BattlerActions
     {
@@ -36,11 +36,14 @@ namespace DBZ_LotSS_Editor
 
         public static IReadOnlyList<string> SelectorProfiles { get; } = new[]
         {
-            "0: broad/default", "1: low/conservative", "2: high/aggressive", "3: uniform", "4: split low/high"
+            "0: Balanced, mostly middle cards", "1: Careful, only low cards", "2: Aggressive, mostly high cards", "3: Random, all cards equally", "4: Extreme, low or high cards"
         };
 
         public IReadOnlyList<string> TurnProfiles => Enumerable.Range(0, _layout.TurnProfileCount)
             .Select(i => i < (_layout.TurnProfileLabels?.Count ?? 0) ? _layout.TurnProfileLabels[i] : $"{i}: profile {i}").ToList();
+
+        /// <summary>The name of a skill which changes with the card.</summary>
+        public static string NameSelector(int skill) => $"“{SkillSlots.NameSkill(skill)}”";
 
         private int At(string offset) => _rom.HeaderSize + HexConvert.ToInt(offset);
 
@@ -95,7 +98,7 @@ namespace DBZ_LotSS_Editor
         {
             if (battler < 0 || !_rom.IsOpen) return "";
             var actions = ReadActions(battler);
-            if (actions.Count == 0) return "This battler has no action list.";
+            if (actions.Count == 0) return "This battler has no list of skills.";
 
             int profile = ReadSelectorProfile(battler);
             var rules = new List<string>();
@@ -103,10 +106,9 @@ namespace DBZ_LotSS_Editor
             {
                 if (actions[i] < 0x38 || actions[i] > 0x3E) continue;
                 int slots = actions.Skip(i + 1).TakeWhile(a => a == 0xFF).Count();
-                rules.Add($"Extra action rule {actions[i] - 0x37}: {Odds(actions[i], profile)} " +
-                    $"Uses {slots} follow-up slot{(slots == 1 ? "" : "s")}. (Selector ${actions[i]:X2}, odds profile {profile})");
+                rules.Add($"{NameSelector(actions[i])} in slot {i + 1}: {Odds(actions[i], profile)} Uses the values of the next {(slots == 1 ? "slot" : $"{slots} slots")}.");
             }
-            return rules.Count == 0 ? "None of its actions can give extra actions." : string.Join(Environment.NewLine, rules);
+            return rules.Count == 0 ? "None of its skills changes with the card." : string.Join(Environment.NewLine, rules);
         }
 
         private string Odds(int action, int profile)
@@ -132,19 +134,11 @@ namespace DBZ_LotSS_Editor
     /// <summary>The level tables of the playable characters do not all have the same layout.</summary>
     public sealed class LevelTableRules : ITableRules
     {
-        //                                          Goku   Gohan  Picc.  Kril.  Tien   Yamcha Chiao. Vegeta Nail   Tsum.  Mai-ma Dende  Emi
-        private static readonly int[] StartRows = { 1,     5,     1,     8,     8,     8,     8,     25,    25,    15,    15,    1,     1 };
-        private static readonly int[] MoreRows = { 1,     0,     1,     0,     0,     0,     0,     1,     0,     0,     0,     0,     0 };
-        private static readonly bool[] Totals = { false, false, false, true,  true,  true,  true,  false, false, false, false, false, false };
-        private static readonly bool[] Disabled = { false, false, false, false, false, false, false, false, true,  true,  true,  false, true };
+        public bool IsDisabled(int record) => LevelTables.ReadLevels(record) == 0;
+        public int ExtraRows(int record) => LevelTables.ReadLength(record) - LevelTables.ReadLevels(record);
+        public int FirstRow(int record) => LevelTables.Start(record) - 1;
 
-        private static T Get<T>(T[] values, int record, T other) => record >= 0 && record < values.Length ? values[record] : other;
-
-        public bool IsDisabled(int record) => Get(Disabled, record, true);
-        public int ExtraRows(int record) => Get(MoreRows, record, 0);
-        public int FirstRow(int record) => Get(StartRows, record, 1) - 1;
-
-        // Everything up to the level a character joins with is stored as a total for some, only that level for others.
-        public bool IsTotal(int record, int row) => Get(Totals, record, false) ? row <= FirstRow(record) : row == FirstRow(record);
+        // The transformation has its own values.
+        public bool IsTotal(int record, int row) => LevelTables.HasTransformedRow(record) && row == LevelTables.ReadLength(record) - 1 || LevelTables.IsWhole(record, row);
     }
 }

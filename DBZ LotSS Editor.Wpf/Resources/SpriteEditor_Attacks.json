@@ -1,0 +1,31 @@
+{
+    "List": [
+        { "Palette": "0x080A5D", "Size": 72, "Offset": "0x0757B5", "Name": "Rocks" },
+        { "Palette": "0x0807FD", "Size": 144, "Offset": "0x073AC3", "Name": "Explosions on water and land" },
+        { "Palette": "0x0809FD", "Size": 56, "Offset": "0x0721F0", "Name": "Glowing balls" },
+        { "Palette": "0x080A7D", "Size": 96, "Offset": "0x075DC6", "Name": "Flying rocks and pieces" },
+        { "Palette": "0x0803BD", "Size": 192, "Offset": "0x0726EB", "Name": "Rays" },
+        { "Palette": "0x0805BD", "Size": 96, "Offset": "0x0731E3", "Name": "Swirls" },
+        { "Palette": "0x0809FD", "Size": 16, "Offset": "0x073A2C", "Name": "Speed lines and light" },
+        { "Palette": "0x0809FD", "Size": 80, "Offset": "0x070000", "Name": "Beams from the side" },
+        { "Palette": "0x0809FD", "Size": 24, "Offset": "0x066F10", "Name": "Small balls in the hand" },
+        { "Palette": "0x0809FD", "Size": 48, "Offset": "0x066194", "Name": "Balls" },
+        { "Palette": "0x0809FD", "Size": 32, "Offset": "0x0664A0", "Name": "Discs" },
+        { "Palette": "0x0809FD", "Size": 56, "Offset": "0x0666D4", "Name": "Sparks and flames" },
+        { "Palette": "0x08089D", "Size": 96, "Offset": "0x07197D", "Name": "Auras" },
+        { "Palette": "0x0809FD", "Size": 128, "Offset": "0x0764F2", "Name": "Beams 1 and pillars" },
+        { "Palette": "0x0809FD", "Size": 120, "Offset": "0x076E45", "Name": "Beams 2 and bursts" },
+        { "Palette": "0x0809FD", "Size": 120, "Offset": "0x07ED9A", "Name": "Beams 3 and blades" },
+        { "Palette": "0x0809FD", "Size": 24, "Offset": "0x07F820", "Name": "Low beam" },
+        { "Palette": "0x0809FD", "Size": 224, "Offset": "0x07457C", "Name": "Beams towards the viewer" },
+        { "Palette": "0x046E00", "Size": 120, "Offset": "0x0711F0", "Name": "Yellow explosions" },
+        { "Palette": "0x0809FD", "Size": 48, "Offset": "0x07067E", "Name": "Great ape: armored torso" },
+        { "Palette": "0x0809FD", "Size": 40, "Offset": "0x070C93", "Name": "Great ape: torso" },
+        { "Palette": "0x080ABD", "Size": 72, "Offset": "0x065B00", "Name": "Transformation" },
+        { "Palette": "0x0809FD", "Size": 16, "Offset": "0x07EC79", "Name": "Shiny lettering (unused)" },
+        { "Palette": "0x0809FD", "Size": 152, "Offset": "0x07D730", "Name": "Great ape: heads 1" },
+        { "Palette": "0x0809FD", "Size": 256, "Offset": "0x07DEED", "Name": "Great ape: heads 2" },
+        { "Palette": "0x0809FD", "Size": 40, "Offset": "0x070A1C", "Name": "Great ape: armored arm" },
+        { "Palette": "0x0809FD", "Size": 48, "Offset": "0x070EED", "Name": "Great ape: arm" }
+    ]
+}

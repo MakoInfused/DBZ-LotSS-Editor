@@ -68,7 +68,7 @@ namespace DBZ_LotSS_Editor
     {
         private static int GroupTable => GameLayout.Get("BattlerPoses.Groups");
         private const int GroupCount = 0x40;
-        private const int BattlerCount = 0x21;
+        internal const int BattlerCount = 0x21;
 
         // This pose of all battlers is loaded at the start of a battle, to a place with half of the size.
         private const int SmallSlot = 0x17, SmallSlotTiles = 64;
@@ -414,15 +414,6 @@ namespace DBZ_LotSS_Editor
                     return;
                 }
 
-                // With expanded storage nothing is put into the original area, where free space may only look like it. There the whole list moves.
-                if (!ExpandedStorage.IsEnabled(RomDocument.Current) && all.All(s => !pointers.Contains(s.PiecesPointer) || IsOwn(s)))
-                {
-                    var before = (byte[])Data.Clone();
-                    int count = ReadSlots(Data, Header, slot.Group).Count();
-                    // The end of a list is where its first pieces are, so those cannot go away.
-                    if (MoveInBank(slot.PiecesPointer, bytes, pointers) && ReadSlots(Data, Header, slot.Group).Count() == count) return;
-                    Buffer.BlockCopy(before, 0, Data, 0, before.Length);
-                }
                 MoveLists(slot, bytes, pointers, groups);
             }
 
@@ -459,7 +450,7 @@ namespace DBZ_LotSS_Editor
 
                     int size = count * 2 + content.Count;
                     int target = Reserve("Assembly", list.Key, size);
-                    if (target < 0) throw new InvalidOperationException($"The new assembly of pose {slot.Index:D2} does not fit in its place, and moving the list needs {size:N0} bytes of free space. "
+                    if (target < 0) throw new InvalidOperationException($"The new assembly of pose {slot.Index:D2} does not fit in its place, and moving the list needs {size:N0} bytes in the expanded storage. "
                             + ExpandedStorage.Advice(RomDocument.Current));
                     int start = HexConvert.PcToSnes(target);
                     Write(target, offsets.SelectMany(o => HexConvert.WriteNumber(start + o & 0xFFFF, 2, Endian.Little)).Concat(content).ToArray());

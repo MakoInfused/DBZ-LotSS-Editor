@@ -6,13 +6,13 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="AcceptButton" Content="Save" MinWidth="88" IsDefault="True" Style="{DynamicResource Hex.AccentButton}" />
-                <Button Content="Cancel" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
+                <Button x:Name="AcceptButton" ToolTip="Saves these settings (Enter)" Content="Save" MinWidth="88" IsDefault="True" Style="{DynamicResource Hex.AccentButton}" />
+                <Button Content="Cancel" ToolTip="Closes this window without changing anything (Esc)" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
             </StackPanel>
         </Border>
         <StackPanel Margin="24,20">
             <TextBlock Text="Appearance" Style="{DynamicResource Hex.Section}" />
-            <hex:HexField Header="Theme" Width="240" HorizontalAlignment="Left">
+            <hex:HexField Header="Theme" ToolTip="Light or dark colors for the editor" Width="240" HorizontalAlignment="Left">
                 <ComboBox x:Name="Theme" SelectedValuePath="Tag">
                     <ComboBoxItem Content="Same as Windows" Tag="System" />
                     <ComboBoxItem Content="Light" Tag="Light" />
@@ -20,18 +20,17 @@
                 </ComboBox>
             </hex:HexField>
             <TextBlock Text="When the editor starts" Style="{DynamicResource Hex.Section}" Margin="0,8,0,6" />
-            <CheckBox x:Name="ReopenLastFile" Content="Open the last ROM again" />
-            <CheckBox x:Name="ReopenLastPage" Content="Go back to the last page" />
+            <CheckBox x:Name="ReopenLastFile" ToolTip="Opens the same file when the program starts" Content="Open the last ROM again" />
+            <CheckBox x:Name="ReopenLastPage" ToolTip="Shows the page you were on when the program starts" Content="Go back to the last page" />
             <TextBlock Text="Safety" Style="{DynamicResource Hex.Section}" Margin="0,18,0,6" />
-            <CheckBox x:Name="CreateBackups" Content="Keep a backup of the old file when saving" />
+            <CheckBox x:Name="CreateBackups" ToolTip="Copies the file before it is overwritten, so that you can go back" Content="Keep a backup of the old file when saving" />
             <StackPanel Orientation="Horizontal" Margin="26,4,0,8" IsEnabled="{Binding IsChecked, ElementName=CreateBackups}">
                 <TextBlock Text="Number of backups" VerticalAlignment="Center" Margin="0,0,12,0" />
-                <hex:NumberBox x:Name="MaximumBackups" Minimum="1" Maximum="25" Width="90" />
+                <hex:NumberBox x:Name="MaximumBackups" ToolTip="How many backups are kept. The oldest one is deleted when there are more." Minimum="1" Maximum="25" Width="90" />
             </StackPanel>
-            <CheckBox x:Name="SkipWarnings" Content="Do not ask before enabling experimental data" />
-            <hex:HexField Header="When an imported portrait is too large" Width="300" HorizontalAlignment="Left" Margin="0,12,0,0">
+            <hex:HexField Header="When an imported portrait is too large" ToolTip="What happens when an import does not fit in the place of the old graphics" Width="300" HorizontalAlignment="Left" Margin="0,12,0,0">
                 <ComboBox x:Name="DataManagement" SelectedValuePath="Tag">
-                    <ComboBoxItem Content="Suggest free space to move it to" Tag="Automatic" />
+                    <ComboBoxItem Content="Suggest a place to move it to" Tag="Automatic" />
                     <ComboBoxItem Content="Let me pick where to move it" Tag="Manual" />
                 </ComboBox>
             </hex:HexField>

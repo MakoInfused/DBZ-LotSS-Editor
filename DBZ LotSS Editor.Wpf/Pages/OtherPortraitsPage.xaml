@@ -1,0 +1,32 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.OtherPortraitsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
+             hex:FieldHost.Page="Other Portraits">
+    <hex:RecordPage x:Name="Records" ItemSource="OtherPortraits">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="These portraits belong to no battler and no item. The game only shows them in dialogues and scenes." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                <hex:ItemPicture x:Name="PortraitPreview" ToolTip="The portrait as the game shows it" Source="{Binding ElementName=PortraitSprite}" Zoom="2" Width="64" Height="64" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <WrapPanel>
+                    <hex:HexScope Offset="{local:Address OtherPortraits.Portrait}" Stride="3">
+                        <hex:HexField Header="Portrait" ToolTip="The picture beside a dialogue. Every entry of the list holds two portraits." Width="340">
+                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                        </hex:HexField>
+                    </hex:HexScope>
+                    <hex:HexScope Offset="{local:Address OtherPortraits.Half}" BitStride="1">
+                        <hex:HexField Header="Index" ToolTip="Which of the two portraits of the entry is shown: the first one, or the second one when this is on." Width="140">
+                            <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Order="1" Content="Alternate" />
+                        </hex:HexField>
+                    </hex:HexScope>
+                    <hex:HexScope Offset="{local:Address OtherPortraits.Palette}" Stride="2">
+                        <hex:HexField Header="Palette" ToolTip="The 16 colors of the portrait. The pencil opens them. Other portraits can use the same colors." Width="340">
+                            <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
+                        </hex:HexField>
+                    </hex:HexScope>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

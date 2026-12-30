@@ -4,20 +4,45 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Groups">
-    <hex:RecordPage ItemSource="Groups">
+    <hex:RecordPage x:Name="Records" ItemSource="Groups">
+      <StackPanel>
         <Border Style="{DynamicResource Hex.Card}">
             <StackPanel>
                 <TextBlock Text="Battlers" Style="{DynamicResource Hex.Section}" />
                 <hex:HexScope Stride="5">
                     <StackPanel>
-                        <hex:HexField Header="Battler 1" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 2" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 3" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 4" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        <hex:HexField Header="Battler 5" Width="360" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        <DockPanel>
+                            <hex:ItemPicture Source="{Binding ElementName=Battler1}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
+                            <hex:HexField Header="Battler 1" ToolTip="Stands to the left of the middle" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </DockPanel>
+                        <DockPanel>
+                            <hex:ItemPicture Source="{Binding ElementName=Battler2}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
+                            <hex:HexField Header="Battler 2" ToolTip="Stands to the right of the middle" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </DockPanel>
+                        <DockPanel>
+                            <hex:ItemPicture Source="{Binding ElementName=Battler3}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
+                            <hex:HexField Header="Battler 3" ToolTip="Stands in the middle, in front of the others. An enemy which fights alone is here." Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </DockPanel>
+                        <DockPanel>
+                            <hex:ItemPicture Source="{Binding ElementName=Battler4}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
+                            <hex:HexField Header="Battler 4" ToolTip="Stands on the far left" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </DockPanel>
+                        <DockPanel>
+                            <hex:ItemPicture Source="{Binding ElementName=Battler5}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
+                            <hex:HexField Header="Battler 5" ToolTip="Stands on the far right" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                        </DockPanel>
                     </StackPanel>
                 </hex:HexScope>
             </StackPanel>
         </Border>
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <TextBlock Text="Battle" Style="{DynamicResource Hex.Section}" />
+                <hex:HexField Header="Music" Width="400" HorizontalAlignment="Left" ToolTip="What plays when somebody fights against this group. The original game has the same music for all battles of a kind, so own music needs the expanded storage. New songs can be added under Audio: Music.">
+                    <hex:ChoiceBox x:Name="Music" />
+                </hex:HexField>
+            </StackPanel>
+        </Border>
+      </StackPanel>
     </hex:RecordPage>
 </UserControl>

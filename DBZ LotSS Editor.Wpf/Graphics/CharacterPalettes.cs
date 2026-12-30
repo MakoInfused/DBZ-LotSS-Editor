@@ -220,12 +220,14 @@ namespace DBZ_LotSS_Editor
         {
             foreach (var frame in Frames(work.Data, work.Header, item).Where(f => f.Value == from).ToList())
             {
-                CharacterPoses.ReadPieces(work.Data, work.Header, frame.Key, out int length, out _);
-                var bytes = work.Data.Skip(work.Header + frame.Key).Take(length).ToArray();
+                // The frame before can have moved all of them.
+                int place = CharacterPoses.Locate(work.Data, work.Header, frame.Key);
+                CharacterPoses.ReadPieces(work.Data, work.Header, place, out int length, out _);
+                var bytes = work.Data.Skip(work.Header + place).Take(length).ToArray();
                 for (int at = 3; at < length; at += 4) bytes[at] = (byte)(bytes[at] & ~0x0E | to << 1);
 
                 // Another entry can have the same frame, which has to stay.
-                var pointers = CharacterPoses.Pointers(work.Data, work.Header, frame.Key);
+                var pointers = CharacterPoses.Pointers(work.Data, work.Header, place);
                 var mine = pointers.Where(p => CharacterPoses.Contains(item, p)).ToArray();
                 bool isShared = pointers.Any(p => File.List.Any(i => i != item && CharacterPoses.Contains(i, p)));
                 int same = CharacterPoses.FramePointers().Where(p => File.List.Any(i => i != item && CharacterPoses.Contains(i, p)))
@@ -233,12 +235,11 @@ namespace DBZ_LotSS_Editor
                 if (same > 0 && mine.Length == pointers.Length)
                 {
                     // Back to the frame which was shared before.
-                    foreach (int pointer in mine) work.Write(pointer, HexConvert.WriteNumber(HexConvert.PcToSnes(same) & 0xFFFF, 2, Endian.Little));
-                    work.Write(frame.Key, Enumerable.Repeat(work.Data[work.Header + frame.Key + length], length).ToArray());
+                    foreach (int pointer in mine) PieceBanks.Point(work, PieceBanks.Characters, pointer, same);
+                    work.Write(place, Enumerable.Repeat(work.Data[work.Header + place + length], length).ToArray());
                 }
-                else if (!isShared) work.Write(frame.Key, bytes);
-                else if (!work.MoveInBank(At("FramePointersEnd"), bytes, mine))
-                    throw new InvalidOperationException("The frames of all characters have to be in one bank, which has no free space left.");
+                else if (!isShared) work.Write(place, bytes);
+                else CharacterPoses.StoreFrame(work, null, bytes, mine);
             }
         }
 

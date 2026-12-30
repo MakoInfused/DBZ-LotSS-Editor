@@ -1,0 +1,21 @@
+{
+	"Count": 15,
+	"Scenes": "0x0E85F1",
+	"Horizon": 344,
+	"FrontRows": 21,
+	"MaximumTiles": 512,
+	"FrontTiles": "0x08C000",
+	"OtherFrontTiles": {"0x0A": "0x08D691", "0x0B": "0x07779E"},
+	"BackTiles": "0x08CC45",
+	"WithoutBack": ["0x0B"],
+	"OwnTiles": "0x168",
+	"Routine": {
+		"DataLength": 464,
+		"Code": "BF55951DC22029FF000A85000A186500850098186500AAE220BF6A0100F00C8585C220BF6801008583E2206BA0000022D00100A000808486A97F8588A9808D152122EDC5002207C7006BA045CC8483A9118585C220A304AAE220A0030022D001006B",
+		"AddressesAt": [26, 36, 48, 94],
+		"Patches": [
+			{"Address": "0x029937", "Original": "A0008020ED96", "Changed": "22000000EAEA", "AddressAt": 1, "Target": "0x1FC"},
+			{"Address": "0x02993D", "Original": "A045CC8483A9118585A000A0", "Changed": "22000000A000A0EAEAEAEAEA", "AddressAt": 1, "Target": "0x21A"}
+		]
+	}
+}

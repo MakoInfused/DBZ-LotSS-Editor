@@ -23,7 +23,6 @@ namespace DBZ_LotSS_Editor
         public bool ReopenLastPage { get; set; } = true;
         public bool CreateBackups { get; set; }
         public int MaximumBackups { get; set; } = 5;
-        public bool SkipExperimentalWarnings { get; set; }
         public string LastPage { get; set; }
         public double WindowWidth { get; set; } = 1200;
         public double WindowHeight { get; set; } = 800;

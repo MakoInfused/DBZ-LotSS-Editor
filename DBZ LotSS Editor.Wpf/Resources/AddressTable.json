@@ -7,6 +7,22 @@
 	"Modules": [
 		{ "Id": 0, "Key": "Unknown", "Name": "Not known" },
 		{ "Id": 1, "Key": "Program", "Name": "Program and its data" },
+		{ "Id": 2, "Key": "SkillScripts", "Name": "Scripts of the skills and actions" },
+		{ "Id": 3, "Key": "ItemCommands", "Name": "Commands of the items and the routine for them" },
+		{ "Id": 4, "Key": "MapBackgroundRoutine", "Name": "Routine, screens and colors of the map backgrounds" },
+		{ "Id": 5, "Key": "LevelTables", "Name": "Level tables of the characters" },
+		{ "Id": 6, "Key": "AudioRoutine", "Name": "Routine for the music and the sounds, with the sets of the game" },
+		{ "Id": 7, "Key": "HiddenSprites", "Name": "Routine and list for battlers without a sprite" },
+		{ "Id": 8, "Key": "BattleBackgroundRoutine", "Name": "Routine for own battle backgrounds, with the original places" },
+		{ "Id": 9, "Key": "MapColorRoutine", "Name": "Routine and moving colors of maps with their own palettes" },
+		{ "Id": 10, "Key": "Guests", "Name": "Routine for guests in a battle" },
+		{ "Id": 11, "Key": "SkillCommands", "Name": "Routine for more commands in the scripts of the skills" },
+		{ "Id": 12, "Key": "ItemSwaps", "Name": "Routine and list for items which turn into another one" },
+		{ "Id": 13, "Key": "SkillBoosts", "Name": "Routine and list for effects which were added to skills" },
+		{ "Id": 14, "Key": "CharacterPieces", "Name": "Assembly of the map characters" },
+		{ "Id": 15, "Key": "FlyerPieces", "Name": "Assembly of the flyers" },
+		{ "Id": 16, "Key": "GreatApePieces", "Name": "Assembly of the great apes" },
+		{ "Id": 17, "Key": "MusicChoice", "Name": "Routine and lists for own music of maps and groups" },
 		{ "Id": 150, "Key": "TextBanks", "Name": "Banks with texts and their pointers" },
 		{ "Id": 151, "Key": "TextEditor.Characters", "Name": "Character names" },
 		{ "Id": 152, "Key": "TextEditor.Battlers", "Name": "Battler names" },
@@ -19,6 +35,10 @@
 		{ "Id": 172, "Key": "SpriteEditor.Portraits", "Name": "Portraits" },
 		{ "Id": 173, "Key": "SpriteEditor.Battlers", "Name": "Battlers" },
 		{ "Id": 174, "Key": "SpriteEditor.Flyers", "Name": "Flyers" },
-		{ "Id": 175, "Key": "GreatApes", "Name": "Great apes" }
+		{ "Id": 175, "Key": "GreatApes", "Name": "Great apes" },
+		{ "Id": 176, "Key": "SpriteEditor.Attacks", "Name": "Animations: backgrounds and effects of attacks" },
+		{ "Id": 177, "Key": "MapBackgrounds", "Name": "Tiles, blocks and screens of the map backgrounds" },
+		{ "Id": 178, "Key": "BattleBackgrounds", "Name": "Tiles, maps and colors of the battle backgrounds" },
+		{ "Id": 220, "Key": "Audio", "Name": "Music and sounds" }
 	]
 }

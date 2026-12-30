@@ -5,7 +5,7 @@
     <StackPanel>
         <StackPanel x:Name="Editor">
             <WrapPanel>
-                <hex:HexField Header="Pose" Width="320"><ComboBox x:Name="PoseChoice" /></hex:HexField>
+                <hex:HexField Header="Pose" ToolTip="Which pose is shown" Width="320"><ComboBox x:Name="PoseChoice" /></hex:HexField>
                 <Button x:Name="RenameButton" Content="Rename…" VerticalAlignment="Bottom" Margin="0,0,0,14" ToolTip="Changes the name in the list of the editor. The game has no names for these." />
             </WrapPanel>
             <TextBlock x:Name="Note" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
@@ -18,16 +18,16 @@
                 </Border>
                 <StackPanel Width="316" Margin="0,0,0,12">
                     <Border BorderBrush="{DynamicResource Hex.Border}" BorderThickness="1" CornerRadius="5">
-                        <ListBox x:Name="Pieces" Height="230" Padding="2" />
+                        <ListBox x:Name="Pieces" ToolTip="All pieces of the pose. The ones further down are drawn in front." Height="230" Padding="2" />
                     </Border>
                     <StackPanel x:Name="PieceButtons" Orientation="Horizontal" Margin="0,8,0,12">
                         <Button x:Name="AddButton" Content="Add" ToolTip="Adds a copy of the selected piece" />
-                        <Button x:Name="RemoveButton" Content="Remove" Margin="8,0,0,0" />
+                        <Button x:Name="RemoveButton" ToolTip="Takes the selected piece out of the pose" Content="Remove" Margin="8,0,0,0" />
                         <Button x:Name="BackButton" Content="Back" Margin="8,0,0,0" ToolTip="Draws the piece earlier, behind others" />
                         <Button x:Name="FrontButton" Content="Front" Margin="8,0,0,0" ToolTip="Draws the piece later, in front of others" />
                     </StackPanel>
                     <StackPanel x:Name="PieceEditor">
-                        <hex:HexField Header="Tile" Width="300">
+                        <hex:HexField Header="Tile" ToolTip="Which part of the graphics this piece shows" Width="300">
                             <ComboBox x:Name="TileChoice" MaxDropDownHeight="420">
                                 <ComboBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ComboBox.ItemsPanel>
                                 <ComboBox.ItemTemplate>
@@ -41,14 +41,14 @@
                             </ComboBox>
                         </hex:HexField>
                         <WrapPanel>
-                            <hex:HexField Header="X"><hex:NumberBox x:Name="PieceX" Minimum="-128" Maximum="144" /></hex:HexField>
-                            <hex:HexField Header="Y"><hex:NumberBox x:Name="PieceY" Minimum="-128" Maximum="160" /></hex:HexField>
+                            <hex:HexField Header="X" ToolTip="How many pixels to the right of the center of the pose. Negative numbers are to the left."><hex:NumberBox x:Name="PieceX" Minimum="-128" Maximum="144" /></hex:HexField>
+                            <hex:HexField Header="Y" ToolTip="How many pixels below the center of the pose. Negative numbers are above."><hex:NumberBox x:Name="PieceY" Minimum="-128" Maximum="160" /></hex:HexField>
                         </WrapPanel>
-                        <hex:HexField x:Name="PaletteField" Header="Colors" Width="300">
+                        <hex:HexField x:Name="PaletteField" ToolTip="Which group of colors this piece uses" Header="Colors" Width="300">
                             <ComboBox x:Name="PaletteChoice" />
                         </hex:HexField>
-                        <CheckBox x:Name="FlipX" Content="Mirror left and right" />
-                        <CheckBox x:Name="FlipY" Content="Mirror top and bottom" />
+                        <CheckBox x:Name="FlipX" ToolTip="Turns this piece around, so that left becomes right" Content="Mirror left and right" />
+                        <CheckBox x:Name="FlipY" ToolTip="Turns this piece upside down" Content="Mirror top and bottom" />
                     </StackPanel>
                 </StackPanel>
             </WrapPanel>

@@ -1,0 +1,14 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.BattleActionsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Actions">
+    <hex:RecordPage x:Name="Records" ItemSource="BattleActions" IsContentScrolled="False">
+        <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0">
+            <DockPanel>
+                <TextBlock x:Name="Description" DockPanel.Dock="Top" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <hex:ScriptEditor x:Name="Script" ChangeName="Action Script" />
+            </DockPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

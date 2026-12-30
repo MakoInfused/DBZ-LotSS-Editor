@@ -31,7 +31,7 @@ namespace DBZ_LotSS_Editor.Pages
             var tabs = new PoseTabs(Tabs, Assembly, Sheet, PoseViewer)
             {
                 Create = () => new PortraitPoses(Records.RecordOffset, count => Dialog.Confirm(this, "Move portraits?",
-                    "The new portraits no longer fit in their place. They can be moved to free space, and everything that uses them will be updated.", "Move")),
+                    "The new portraits no longer fit in their place. They can be moved to the expanded storage, and everything that uses them will be updated.", "Move")),
                 CreateAssembly = () => new PortraitLayouts(Portrait1.Picture.Sheet == null ? new byte[1024] : TileCodec.Encode(Portrait1.Picture.Sheet, 1024, TileEncoding.Planar4Bpp),
                     Portrait1.Picture.Palette)
             };
@@ -81,27 +81,29 @@ namespace DBZ_LotSS_Editor.Pages
             return names.Length == 2 ? names[half].Trim() : $"{Records.RecordName} {half + 1}";
         }
 
-        /// <summary>Moves the portraits to free space when the new ones are too large for the old place.</summary>
+        /// <summary>Moves the portraits when the new ones are too large for the old place.</summary>
         private void Resolve(HexImage image, ImageConflictEventArgs e)
         {
             e.Handled = true;
             var rom = RomDocument.Current;
             var conflict = e.Conflict;
-            var places = ExpandedStorage.FindSpace(rom.Data, rom.HeaderSize, conflict.Data.Length);
+            bool isManual = AppSettings.Current.DataManagement == DataManagement.Manual;
+            // Only the user can decide to put something into the original area.
+            var places = isManual && !ExpandedStorage.IsEnabled(rom) ? ExpandedStorage.FindOriginal(rom.Data, rom.HeaderSize, conflict.Data.Length) : ExpandedStorage.FindSpace(rom.Data, rom.HeaderSize, conflict.Data.Length);
             string size = $"The new image needs {conflict.Data.Length:N0} bytes, but the original has only {conflict.OriginalLength:N0}.";
             if (places.Count == 0)
             {
-                Dialog.Error(this, "The image was not imported", $"{size} There is no free space it could be moved to. {ExpandedStorage.Advice(rom)}");
+                Dialog.Error(this, "The image was not imported", $"{size} {ExpandedStorage.Advice(rom)}");
                 return;
             }
 
             MemoryChunk target = places[0];
-            if (AppSettings.Current.DataManagement == DataManagement.Manual)
+            if (isManual)
             {
                 target = Tools.ChoiceWindow.Pick(this, "Move the image", $"{size} Where should it go?", places);
                 if (target == null) return;
             }
-            else if (!Dialog.Confirm(this, "Move the image?", $"{size} It can be moved to {(ExpandedStorage.IsEnabled(rom) ? "the expanded storage" : "free space")} at {HexConvert.ToAddress(target.Address)}, and everything that uses it will be updated.", "Move"))
+            else if (!Dialog.Confirm(this, "Move the image?", $"{size} It can be moved to the expanded storage at {HexConvert.ToAddress(target.Address)}, and everything that uses it will be updated.", "Move"))
                 return;
 
             try

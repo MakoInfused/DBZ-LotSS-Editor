@@ -1,0 +1,35 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.BackgroundsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Map Pictures">
+    <hex:RecordPage x:Name="Records" ItemSource="Backgrounds">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button x:Name="ResetButton" Content="Use the original" Margin="0,0,8,0" ToolTip="Removes the picture which belongs to this map only, and shows the one of the game again" />
+                        <Button x:Name="ImportButton" Content="Import…" ToolTip="Reads an edited picture of the whole map. Only this map changes, even though the game shares its tiles with others." />
+                        <Button x:Name="ExportButton" Content="Export…" Margin="8,0,0,0" ToolTip="Saves the whole map as one picture which can be edited and imported again" />
+                    </StackPanel>
+                    <TextBlock x:Name="Info" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+                </DockPanel>
+                <WrapPanel>
+                    <hex:HexField Header="Colors" Width="340" ToolTip="The palettes of this map. The pencil opens them.">
+                        <hex:ChoiceBox x:Name="Colors" IsFixed="True" />
+                    </hex:HexField>
+                    <hex:HexField Header="Size of the picture" Width="180" ToolTip="Only for this page. It does not change the exported picture.">
+                        <ComboBox x:Name="Zoom">
+                            <ComboBoxItem Content="Whole map" />
+                            <ComboBoxItem Content="100%" />
+                            <ComboBoxItem Content="200%" />
+                        </ComboBox>
+                    </hex:HexField>
+                </WrapPanel>
+                <ScrollViewer x:Name="Viewer" MaxHeight="620" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Image x:Name="Picture" Stretch="Fill" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip="The map without the characters and objects on it" />
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

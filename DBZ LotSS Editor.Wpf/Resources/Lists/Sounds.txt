@@ -1,0 +1,68 @@
+Menu: Move
+Menu: Confirm
+Menu: Cancel
+Maps 04
+Maps 05: Falling swish
+Maps 06
+Maps 07
+Maps 08: Scouter Reading
+Maps 09: Blip
+Maps 0A
+Menu: Error
+Maps 0C
+Maps 0D
+Maps 0E
+Maps 0F: Bell
+Maps 10
+Maps 11: Throbbing
+Maps 12
+Battles 01: Move in Menu
+Battles 02: Confirm in Menu
+Battles 03: Paralysis hum
+Battles 04: Rising whoosh
+Battles 05: Change of the body
+Battles 06: Tap
+Battles 07: Steady rushing
+Battles 08: Hard hit
+Battles 09: High hiss
+Battles 0A: Falling swish
+Battles 0B: Aura
+Battles 0C: Knock
+Battles 0D: Swish, then rising tone
+Battles 0E: Dash
+Battles 0F: High rattle
+Battles 10: Throbbing
+Battles 11: Deep rumble
+Battles 12: Flying energy
+Battles 13: Unused
+Battles 14: Blow with an echo
+Battles 15: Blast, fading
+Battles 16: Long chime
+Battles 17: Unused
+Battles 18: Big explosion
+Battles 19: Unused
+Battles 1A: Unused
+Battles 1B: Charging
+Battles 1C: Heavy punch
+Battles 1D: Clatter
+Battles 1E: Impact with a long ring
+Battles 1F: Thud
+Battles 20: Double hit
+Battles 21: Hit after a pause
+Battles 22: Bouncing tones
+Battles 23: Blip
+Battles 24: Blip (same as 23)
+Battles 25: Beep
+Battles 26: Low bumps
+Battles 27: Low bumps (same as 26)
+Battles 28: Unused
+Battles 29: Rising hiss
+Battles 2A: Falling zap
+Battles 2B: Click
+Battles 2C: Bell
+Battles 2D: Long deep rumble
+Battles 2E: Beam, wavering
+Battles 2F: Huge impact
+Battles 30: Deep boom
+Battles 31: Beam, fired
+Battles 32: Sizzling

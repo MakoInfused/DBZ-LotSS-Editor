@@ -48,10 +48,22 @@ namespace DBZ_LotSS_Editor
             int index = Enumerable.Range(0, Count).Cast<int?>().FirstOrDefault(i => Graphics(data, header, GraphicsPointer(data, header, i.Value)) == item.Address) ?? -1;
             if (index < 0) return;
             _block = header + item.Address + 2 > data.Length ? null : Lz77Rle.Decompress(data, header + item.Address, 1, true).FirstOrDefault();
-            _map = Maps & ~0x7FFF | U16(data, header + Maps + index * 2) & 0x7FFF;
+            _map = Map(data, header, index);
             var pieces = _block == null ? null : Decode(data, header + _map, out _mapLength);
             if (pieces == null) return;
             _pose = new Pose { Name = "Flyer", Tiles = _block.Data, Pieces = pieces, Palette = palette, PaletteSource = paletteSource, IsGrid = true };
+        }
+
+        /// <summary>The picture of a flyer by its number in the game, or null. Several numbers can have the same picture with other colors.</summary>
+        public static Pose Read(int index, Rgb[] palette)
+        {
+            var rom = RomDocument.Current;
+            byte[] data = rom.Data;
+            int header = rom.HeaderSize, address = index < 0 || index >= Count ? -1 : Graphics(data, header, GraphicsPointer(data, header, index));
+            if (address < 0 || !rom.CanRead(header + address, 2)) return null;
+            var block = Lz77Rle.Decompress(data, header + address, 1, true).FirstOrDefault();
+            var pieces = block == null ? null : Decode(data, header + Map(data, header, index), out _);
+            return pieces == null ? null : new Pose { Name = "Flyer", Tiles = block.Data, Pieces = pieces, Palette = palette, IsGrid = true };
         }
 
         public IReadOnlyList<Pose> Poses => new[] { _pose };
@@ -62,6 +74,10 @@ namespace DBZ_LotSS_Editor
         private static int GraphicsTable => GameLayout.Get("Flyers.Graphics");
         private static int Maps => GameLayout.Get("Flyers.Maps");
         private static int Count => GameLayout.Get("Flyers.Count");
+
+        /// <summary>The maps can be in a bank of the expanded storage.</summary>
+        private static int Locate(byte[] data, int header, int address) => PieceBanks.Locate(PieceBanks.Flyers, data, header, address);
+        private static int Map(byte[] data, int header, int index) => Locate(data, header, Maps) & ~0x7FFF | U16(data, header + Locate(data, header, Maps) + index * 2) & 0x7FFF;
 
         private static int U16(byte[] data, int offset) => offset >= 0 && offset + 1 < data.Length ? data[offset] | data[offset + 1] << 8 : 0;
 
@@ -159,9 +175,10 @@ namespace DBZ_LotSS_Editor
                 return;
             }
             int old = 0x8000 | _map & 0x7FFF;
-            var pointers = Enumerable.Range(0, Count).Select(i => Maps + i * 2).Where(at => U16(work.Data, work.Header + at) == old).ToArray();
-            if (!work.MoveInBank(Maps, bytes, pointers))
-                throw new InvalidOperationException($"The assembly needs {bytes.Length} bytes, but there are only {_mapLength} and its bank has no free space.");
+            var pointers = Enumerable.Range(0, Count).Select(i => Maps + i * 2).Where(at => U16(work.Data, work.Header + Locate(work.Data, work.Header, at)) == old).ToArray();
+            var used = Enumerable.Range(0, Count).Select(i => Map(work.Data, work.Header, i)).Distinct()
+                .Select(a => Decode(work.Data, work.Header + a, out int length) == null ? null : new MemoryChunk(a, length)).Where(c => c != null).ToList();
+            PieceBanks.Store(work, PieceBanks.Flyers, new MemoryChunk(_map, _mapLength), bytes, pointers, used);
         }
 
         public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)

@@ -4,36 +4,56 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Skills">
-    <hex:RecordPage x:Name="Records" ItemSource="Skills">
-        <StackPanel>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Skill" Style="{DynamicResource Hex.Section}" />
-                    <WrapPanel>
-                        <local:TextTableScope Offset="{local:Address Skills.Name}" Stride="2">
-                            <hex:HexField Header="Name" Width="340">
-                                <hex:HexComboBox x:Name="SkillName" ItemSource="TextEditor.Skills" Length="2" />
-                            </hex:HexField>
-                        </local:TextTableScope>
-                        <hex:HexScope Stride="1">
-                            <hex:HexField Header="Ki"><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Skills.Ki}" Length="1" /></hex:HexField>
-                        </hex:HexScope>
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-            <Border x:Name="ScriptCard" Style="{DynamicResource Hex.Card}">
-                <hex:ExperimentalPanel Header="Script">
-                    <StackPanel>
-                        <hex:HexScope Stride="2">
-                            <hex:HexField Header="Pointer (bank $1E)" HorizontalAlignment="Left">
-                                <hex:HexNumberBox x:Name="ScriptPointer" Offset="{local:Address Skills.ScriptPointer}" Length="2" HexDigits="4" />
-                            </hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexTextBox x:Name="Script" IsHex="True" LengthMode="Terminated" Terminator="35FF" TextWrapping="Wrap" FontFamily="Consolas"
-                                        VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MinHeight="120" MaxHeight="360" />
+    <hex:RecordPage x:Name="Records" ItemSource="Skills" IsContentScrolled="False">
+        <TabControl x:Name="Tabs">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="General" ToolTip="Name, KI, and how strong the skill is for every battler" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Skill" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <local:TextTableScope Offset="{local:Address Skills.Name}" Stride="2">
+                                        <hex:HexField Header="Name" ToolTip="Which text of the ROM is the name. The pencil opens the text itself, to change what it says." Width="340">
+                                            <hex:HexComboBox x:Name="SkillName" ItemSource="TextEditor.Skills" Length="2" />
+                                        </hex:HexField>
+                                    </local:TextTableScope>
+                                    <hex:HexScope Stride="1">
+                                        <hex:HexField Header="Ki" ToolTip="How much KI it needs. A fighter with less cannot use it."><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Skills.Ki}" Length="1" /></hex:HexField>
+                                    </hex:HexScope>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="EffectCard" Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Effects" Style="{DynamicResource Hex.Section}" />
+                                <TextBlock x:Name="NoEffect" Text="This skill does nothing besides its damage." Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
+                                <StackPanel x:Name="Effects" />
+                                <Button x:Name="AddEffect" Content="Add effect…" ToolTip="Lets the skill do more, such as raising the battle power or stunning the target. The first change adds a small routine to the expanded storage." HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Strength" Style="{DynamicResource Hex.Section}" />
+                                <TextBlock x:Name="StrengthHint" Style="{DynamicResource Hex.Hint}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                                <Button x:Name="SetAll" ToolTip="Enters the same strength and accuracy for all battlers which have this skill" Content="Set for all battlers…" HorizontalAlignment="Left" Margin="0,0,0,14" />
+                                <Grid x:Name="Strengths" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </hex:ExperimentalPanel>
-            </Border>
-        </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Script" ToolTip="What happens step by step when the skill is used" />
+                </TabItem.Header>
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0">
+                    <hex:ScriptEditor x:Name="Script" ChangeName="Skill Script" />
+                </Border>
+            </TabItem>
+        </TabControl>
     </hex:RecordPage>
 </UserControl>

@@ -31,7 +31,7 @@
         { "Palette1": "0x04D5A0", "Palette2": "0x04D520", "Offset": "0x0B5CAD", "Name": "Grandpa Gohan | Yajirobe" },
         { "Palette1": "0x04D680", "Palette2": "0x04D840", "Offset": "0x0B6090", "Name": "Bubbles | Escape" },
         { "Palette1": "0x04D7A0", "Palette2": "0x04D780", "Offset": "0x0B63EA", "Name": "Scouter A | Scouter B" },
-        { "Palette1": "0x04D6C0", "Palette2": "0x04D6C0", "Offset": "0x0B667C", "Name": "Launch Brunette | Launch Blonde" },
+        { "Palette1": "0x04D6C0", "Palette2": "0x04D6C0", "Offset": "0x0B667C", "Name": "Launch Blonde | Launch Brunette" },
         { "Palette1": "0x04D820", "Palette2": "0x04D660", "Offset": "0x0B6A80", "Name": "Moon & Tail | Porunga" },
         { "Palette1": "0x04D880", "Palette2": "0x04D6E0", "Offset": "0x0B6E4E", "Name": "Namekian Frog | Dragon Ball Radar" },
         { "Palette1": "0x04D860", "Palette2": "0x04E500", "Offset": "0x0B71E8", "Name": "Kame Turtle | Upset Kid Gohan" },

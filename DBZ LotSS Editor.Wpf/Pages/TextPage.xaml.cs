@@ -22,15 +22,16 @@ namespace DBZ_LotSS_Editor.Pages
                 TextValue = Message.TextBox;
                 TextValue.Terminator = "FFFF";
                 Table.Child = Message;
-                Hint.Text = "Ctrl+Enter or leaving the box saves, Escape goes back. A longer text is moved to free space. The game does not make its windows larger for it, so look at the preview.";
+                Hint.Text = "Ctrl+Enter or leaving the box saves, Escape goes back. A longer text needs the expanded storage. The game does not make its windows larger for it, so look at the preview.";
             }
             else
             {
                 TextValue = new HexTextBox { LengthMode = TextLengthMode.LengthPrefix, MinWidth = 420, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
                 Table.Child = TextValue;
-                Hint.Text = "Enter saves, Escape goes back. A longer name is moved to free space, but it may not fit into every window of the game.";
+                Hint.Text = "Enter saves, Escape goes back. A longer name needs the expanded storage, and it may not fit into every window of the game.";
             }
             TextValue.Field.Name = "Text";
+            TextValue.ToolTip = isMessage ? "What the game shows. The buttons below enter codes for names, line breaks and portraits." : "The name as the game shows it";
             var field = (TextField)TextValue.Field;
             field.MaximumLength = TextStorage.MaximumLength(definition);
             field.Relocate = text => TextStorage.Move(Records.ItemSource, field.Address - RomDocument.Current.HeaderSize, text, field);

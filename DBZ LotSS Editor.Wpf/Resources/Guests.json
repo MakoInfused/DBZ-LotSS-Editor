@@ -1,0 +1,19 @@
+{
+	"Routine": {
+		"DataLength": 1,
+		"Code": "B91C0BC90DF005B9010BC94A6BA600B91C0BC90DD009B9010B85035C4BBC015C0BBC0122BE9A01B91C0BC90DD0056400A000F56BA00000B9000B102422010000D01EB9180B30195A2257C2017AC220A51099140BE220A51299160BA98099180B22F18A00C0200190CE6BB91C0BC90DD002186BB9000BC9C06BA0000022010000D008A90099000B991C0B22F18A00C0200190E96B",
+		"AddressesAt": [61, 125],
+		"Patches": [
+			{"Address": "0x00BB2F", "Original": "22BE9A01", "Changed": "22000000", "AddressAt": 1, "Target": "0x24"},
+			{"Address": "0x018243", "Original": "A907228082", "Changed": "220000006B", "AddressAt": 1, "Target": "0x35"},
+			{"Address": "0x028FBF", "Original": "B9010BC94A", "Changed": "22000000EA", "AddressAt": 1, "Target": "0x01"},
+			{"Address": "0x0368CF", "Original": "A20000BD010BC94A", "Changed": "220000008014EAEA", "AddressAt": 1, "Target": "0x7A"},
+			{"Address": "0x00FE81", "Original": "B9000BC9C0", "Changed": "22000000EA", "AddressAt": 1, "Target": "0x6B"},
+			{"Address": "0x00A989", "Original": "220BBC01", "Changed": "22000000", "AddressAt": 1, "Target": "0x10"},
+			{"Address": "0x00AA56", "Original": "220BBC01", "Changed": "22000000", "AddressAt": 1, "Target": "0x10"},
+			{"Address": "0x00B0B3", "Original": "220BBC01", "Changed": "22000000", "AddressAt": 1, "Target": "0x10"},
+			{"Address": "0x00B3B2", "Original": "220BBC01", "Changed": "22000000", "AddressAt": 1, "Target": "0x10"},
+			{"Address": "0x0095DF", "Original": "2209BC01", "Changed": "22000000", "AddressAt": 1, "Target": "0x0E"}
+		]
+	}
+}

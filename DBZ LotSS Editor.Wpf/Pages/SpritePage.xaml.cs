@@ -18,7 +18,9 @@ namespace DBZ_LotSS_Editor.Pages
         /// <summary>Characters and objects on the maps.</summary>
         Characters,
         /// <summary>One large picture for every character.</summary>
-        Flyers
+        Flyers,
+        /// <summary>Backgrounds, beams and effects. Many of them share one set of tiles.</summary>
+        Attacks
     }
 
     /// <summary>Edits one of the sprite sheet lists.</summary>
@@ -33,6 +35,8 @@ namespace DBZ_LotSS_Editor.Pages
             InitializeComponent();
             FieldHost.SetPage(this, title);
             Records.ItemSource = definition;
+            // The great apes are also in the table of these graphics, but the battlers have them as a whole.
+            if (kind == SpriteKind.Attacks) Records.IsShown = i => !AttackGraphics.IsBattler(i);
             Sprite.ExportName = Sheet.ExportName = () => ExportNames.Create(definition, Records);
             _file = (DefinitionFile<SpriteItem>)DefinitionCatalog.Get(definition);
             // The sheets of the battlers are made of several compressed blocks. The poses tell which ones, since others can follow right behind.
@@ -50,6 +54,14 @@ namespace DBZ_LotSS_Editor.Pages
             if (kind == SpriteKind.Characters) Sprite.Picture.FindBlocks = address => new[] { address };
             Sprite.Picture.Protection = (address, length) => GameText.HasPatchCode(RomDocument.Current, address, length)
                 ? "The English patch has its own code in these graphics. Changing them here would break all text in the game. Use the Spritesheet tab, which stores the pose in another place." : null;
+            if (kind == SpriteKind.Attacks)
+            {
+                // The places of the tiles are stored in many different ways and cannot be changed.
+                ((TabItem)Tabs.Items[1]).Visibility = Visibility.Collapsed;
+                SharedTiles.Visibility = Visibility.Visible;
+                SharedTiles.Text = "The pictures of a set are made of the same tiles, so a change can show in several of them. Many beams flicker: the game switches between the first three groups of colors of the palette.";
+                Sprite.Picture.FindBlocks = address => new[] { address };
+            }
             if (kind == SpriteKind.System) Sprite.Picture.Encoding = TileEncoding.Planar2Bpp;
 
             var palette = new PreviewPalette(PaletteChoice, Sprite, () => Selected?.PaletteList == null ? palettes : "PaletteEditor." + Selected.PaletteList, bank, () => kind == SpriteKind.Characters ? CharacterPalettes.Preview(Selected, Selected?.Palette) : Selected?.Palette, value => Store(item => item.Palette = value));
@@ -57,6 +69,7 @@ namespace DBZ_LotSS_Editor.Pages
             {
                 // Whole rows of 8 x 8 tiles.
                 Sprite.SheetHeight = Math.Max(8, ((Selected?.Size ?? 8) + 7) / 8 * 8);
+                if (kind == SpriteKind.Attacks) Sprite.Picture.Encoding = AttackGraphics.IsForSprites(Records.SelectedIndex) ? TileEncoding.Planar4Bpp : TileEncoding.Planar2Bpp;
                 Sprite.Picture.Compression = Selected?.Compressed == false ? null : Lz77Rle.Format;
                 palette.Show();
             };
@@ -74,6 +87,8 @@ namespace DBZ_LotSS_Editor.Pages
                 {
                     if (kind == SpriteKind.Battlers && IsGreatApe)
                         return Named(new GreatApePoses(Records.SelectedIndex == GreatApePoses.ArmoredGreatApe, Records.RecordName));
+                    if (kind == SpriteKind.Attacks)
+                        return Named(new AttackPoses(Records.SelectedIndex, Sprite.Picture.PaletteOffset, text => Dialog.Confirm(this, "Import pictures", text, "Import")));
                     return kind == SpriteKind.Battlers
                         ? Named(new BattlerPoses(Records.SelectedIndex, Records.RecordName, GameText.ReadPalette(RomDocument.Current, Sprite.Picture.PaletteOffset),
                             Sprite.Picture.PaletteOffset == 0 ? null : BattlerPoses.FindPalette(Records.SelectedIndex, Sprite.Picture.PaletteOffset)))
@@ -98,7 +113,7 @@ namespace DBZ_LotSS_Editor.Pages
             int shown = -1;
             Records.RecordLoaded += (s, e) =>
             {
-                FrameSettings.Visibility = kind != SpriteKind.Battlers && FindGameFrames() == null ? Visibility.Visible : Visibility.Collapsed;
+                FrameSettings.Visibility = kind != SpriteKind.Battlers && kind != SpriteKind.Attacks && FindGameFrames() == null ? Visibility.Visible : Visibility.Collapsed;
                 ShowFrameSettings();
                 // The same entry is loaded again after undo, which should not jump to the first pose.
                 if (shown == Records.SelectedIndex) tabs.Reload();

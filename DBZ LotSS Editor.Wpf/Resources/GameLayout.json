@@ -13,7 +13,7 @@
 		"Health": "0x013216",
 		"Ki": "0x01321B",
 		"Defense": "0x01321D",
-		"Rage": "0x01321E",
+		"Speed": "0x01321E",
 		"FavoriteCard": "0x013214",
 		"SkillBank": "0x010000",
 		"SkillPointers": "0x0137D2",
@@ -31,7 +31,7 @@
 	"Skills": {
 		"Name": "0x012EA6",
 		"Ki": "0x01884B",
-		"ScriptPointer": "0x0F003E"
+		"FirstScript": "0x1F"
 	},
 	"Items": {
 		"Name": "0x0130D9",
@@ -41,16 +41,39 @@
 		"Portrait": "0x0124EF",
 		"PortraitPalette": "0x012356",
 		"PortraitHalf": "0x012589",
-		"ScriptPointer": "0x00DC1E"
+		"SwapItem": "0x008C67",
+		"SwapChance": "0x008C7D",
+		"SwapBranch": "0x008C7E",
+		"SwapTo": "0x008C81"
+	},
+	"OtherPortraits": {
+		"Portrait": "0x012567",
+		"Palette": "0x0123A6",
+		"Half": "0x01258E"
 	},
 	"Shops": {
 		"WareBank": "0x010000",
 		"WarePointers": "0x019851"
 	},
+	"BattleMessages": {
+		"TextPointers": "0x038F82",
+		"TextBank": "0x038000",
+		"Count": "0x152",
+		"LayoutCodes": "0xFD",
+		"PortraitCode": "0xF4"
+	},
+	"Conversations": {
+		"Pointers": "0x038000",
+		"Count": "0x170",
+		"TextTables": "0x038F16",
+		"KindOfDialogues": "0x02",
+		"KindOfBattle": "0x01"
+	},
 	"Dialogues": {
 		"TextPointers": "0x030000"
 	},
 	"Groups": {
+		"First": "0x013F0B",
 		"Battler1": "0x013F0C",
 		"Battler2": "0x013F0D",
 		"Battler3": "0x013F0B",
@@ -59,16 +82,35 @@
 	},
 	"Maps": {
 		"MapBank": "0x010000",
-		"MapPointers": "0x0156EA"
+		"MapPointers": "0x0156EA",
+		"Zones": "0x0154A4",
+		"Rates": "0x01562A",
+		"Leader": "0x010484"
 	},
 	"Global": {
 		"RomSize": "0x007FD7",
 		"StorageRegister": "0x3F0000",
 		"DebugMenu1": "0x00180D",
 		"DebugMenu2": "0x016232",
+		"RandomBattlePower": "0x00F7F2",
 		"Party1": "0x01EA96",
 		"Party2": "0x01EAA2",
 		"PartySize": "0x01EAAE"
+	},
+	"Cards": {
+		"Stamps": "0x015A16",
+		"FirstAttack": "0x10",
+		"FirstDefense": "0x18",
+		"FirstSymbol": "0x20",
+		"LastSymbol": "0x43",
+		"EmptyCard": "0x27",
+		"CardBack": "0x29",
+		"Attributes": "0x2C",
+		"SymbolColumn": "0x01",
+		"SymbolRow": "0x02",
+		"DefenseColumn": "0x02",
+		"DefenseRow": "0x04",
+		"Palettes": "0x045D44"
 	},
 	"MapCharacters": {
 		"PaletteBank": "0x080000",

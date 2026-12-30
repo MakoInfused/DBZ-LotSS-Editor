@@ -173,7 +173,7 @@ KI: 100 (2 bytes)
 1E 04 00 00 00
 
 Tsumuri 0135FE:
-Rage: 3 (1 byte)
+Speed: 3 (1 byte)
 Level: 15 (1 byte)
 HP: 
 

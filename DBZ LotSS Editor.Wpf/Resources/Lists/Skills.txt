@@ -26,7 +26,7 @@ Spirit Ball (Large)
 Dodon Ray
 Paralysis
 Sayonara Ten-San
-Galic Gun
+Explosive Wave
 Final Crash
 Power Ball
 Paralyze Beam
@@ -35,7 +35,7 @@ Angry Headbutt
 Time Freeze
 Explosion (Frieza)
 Split Form (3)
-Power Up (KI)
+Power Up (Defense)
 Eraser Cannon
 Explosion (Recoome)
 Mach Attack
@@ -57,7 +57,7 @@ Quad Destructo
 Energy Barrage
 Energy Blast
 Light Grenade
-Enery Blast x4
+Energy Blast x4
 Split Form (4)
 Spirit Ball
 Multi-Blast

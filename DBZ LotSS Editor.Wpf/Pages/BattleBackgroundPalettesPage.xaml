@@ -1,0 +1,31 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.BattleBackgroundPalettesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Battle Background Palettes">
+    <hex:RecordPage x:Name="Records" ItemSource="BattleBackgroundPalettes">
+        <Border Style="{DynamicResource Hex.Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,12" HorizontalAlignment="Left">
+                    <Button x:Name="Own" Content="Give it its own colors" VerticalAlignment="Center" ToolTip="Makes a copy of the palettes, so that the other backgrounds do not change together with this one" />
+                    <ContentControl x:Name="Users" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False" />
+                </DockPanel>
+                <WrapPanel>
+                    <hex:HexScope x:Name="FrontPlace">
+                        <StackPanel Margin="0,0,32,16">
+                            <TextBlock Text="Front" Style="{DynamicResource Hex.Section}" />
+                            <hex:HexPalette x:Name="Front" Colors="32" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </hex:HexScope>
+                    <hex:HexScope x:Name="BackPlace">
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="Back" Style="{DynamicResource Hex.Section}" />
+                            <hex:HexPalette x:Name="Back" Colors="32" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </hex:HexScope>
+                </WrapPanel>
+                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Each picture has 8 palettes with 4 colors, two in every row. The first color of each palette is transparent and never shown, except the very first one of the front: this is the color behind everything, such as the sky." />
+            </StackPanel>
+        </Border>
+    </hex:RecordPage>
+</UserControl>

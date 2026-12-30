@@ -16,43 +16,43 @@
         <Border DockPanel.Dock="Top" Background="{DynamicResource Hex.Sidebar}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,0,0,1" Padding="6,4">
             <Menu>
                 <MenuItem Header="_File">
-                    <MenuItem Header="_Open…" Command="ApplicationCommands.Open" />
-                    <MenuItem x:Name="RecentMenu" Header="_Recent" />
-                    <MenuItem Header="Re_load" Command="{x:Static local:EditorCommands.Reload}" />
-                    <MenuItem Header="_Close" Command="ApplicationCommands.Close" />
+                    <MenuItem Header="_Open…" ToolTip="Opens a file of the game" Command="ApplicationCommands.Open" />
+                    <MenuItem x:Name="RecentMenu" ToolTip="Files which were open before" Header="_Recent" />
+                    <MenuItem Header="Re_load" ToolTip="Reads the file again. Changes which were not saved are lost." Command="{x:Static local:EditorCommands.Reload}" />
+                    <MenuItem Header="_Close" ToolTip="Closes the file, but not the program" Command="ApplicationCommands.Close" />
                     <Separator />
-                    <MenuItem Header="_Save" Command="ApplicationCommands.Save" />
-                    <MenuItem Header="Save _as…" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Alt+S" />
+                    <MenuItem Header="_Save" ToolTip="Writes all changes to the file" Command="ApplicationCommands.Save" />
+                    <MenuItem Header="Save _as…" ToolTip="Writes the changes to a new file and leaves the old one as it is" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Alt+S" />
                     <Separator />
-                    <MenuItem Header="Show in _folder" Command="{x:Static local:EditorCommands.ShowFile}" />
-                    <MenuItem Header="Show _definition files" Command="{x:Static local:EditorCommands.ShowDefinitions}" />
+                    <MenuItem Header="Show in _folder" ToolTip="Shows the open file in Windows" Command="{x:Static local:EditorCommands.ShowFile}" />
+                    <MenuItem Header="Show _definition files" ToolTip="Opens the folder with the lists and addresses the editor uses. They are text files which can be changed." Command="{x:Static local:EditorCommands.ShowDefinitions}" />
                     <Separator />
-                    <MenuItem x:Name="ExitMenu" Header="E_xit" InputGestureText="Alt+F4" />
+                    <MenuItem x:Name="ExitMenu" ToolTip="Closes the program" Header="E_xit" InputGestureText="Alt+F4" />
                 </MenuItem>
                 <MenuItem Header="_Edit">
-                    <MenuItem Header="_Undo" Command="{x:Static local:EditorCommands.Undo}" />
-                    <MenuItem Header="_Redo" Command="{x:Static local:EditorCommands.Redo}" />
+                    <MenuItem Header="_Undo" ToolTip="Takes the last change back" Command="{x:Static local:EditorCommands.Undo}" />
+                    <MenuItem Header="_Redo" ToolTip="Makes a change again after it was taken back" Command="{x:Static local:EditorCommands.Redo}" />
                     <Separator />
-                    <MenuItem Header="Cu_t" Command="ApplicationCommands.Cut" />
-                    <MenuItem Header="_Copy" Command="ApplicationCommands.Copy" />
-                    <MenuItem Header="_Paste" Command="ApplicationCommands.Paste" />
-                    <MenuItem Header="Select _all" Command="ApplicationCommands.SelectAll" />
+                    <MenuItem Header="Cu_t" ToolTip="Moves the selected text to the clipboard" Command="ApplicationCommands.Cut" />
+                    <MenuItem Header="_Copy" ToolTip="Copies the selected text to the clipboard" Command="ApplicationCommands.Copy" />
+                    <MenuItem Header="_Paste" ToolTip="Enters the text of the clipboard" Command="ApplicationCommands.Paste" />
+                    <MenuItem Header="Select _all" ToolTip="Selects everything in this field" Command="ApplicationCommands.SelectAll" />
                 </MenuItem>
                 <MenuItem Header="_Tools">
-                    <MenuItem Header="_Font table…" Command="{x:Static local:EditorCommands.FontTable}" />
-                    <MenuItem Header="_Data editor…" Command="{x:Static local:EditorCommands.DataEditor}" />
-                    <MenuItem Header="_Graphics viewer…" Command="{x:Static local:EditorCommands.Graphics}" />
-                    <MenuItem Header="_History…" Command="{x:Static local:EditorCommands.History}" />
+                    <MenuItem Header="_Font table…" ToolTip="Which byte stands for which letter in the texts of the ROM" Command="{x:Static local:EditorCommands.FontTable}" />
+                    <MenuItem Header="_Data editor…" ToolTip="Shows and changes the bytes of the ROM directly" Command="{x:Static local:EditorCommands.DataEditor}" />
+                    <MenuItem Header="_Graphics viewer…" ToolTip="Searches the ROM for graphics" Command="{x:Static local:EditorCommands.Graphics}" />
+                    <MenuItem Header="_History…" ToolTip="All changes since the file was opened" Command="{x:Static local:EditorCommands.History}" />
                     <Separator />
-                    <MenuItem Header="_Preferences…" Command="{x:Static local:EditorCommands.Preferences}" />
+                    <MenuItem Header="_Preferences…" ToolTip="Settings of the editor" Command="{x:Static local:EditorCommands.Preferences}" />
                 </MenuItem>
                 <MenuItem x:Name="ThemeMenu" Header="T_heme">
-                    <MenuItem Header="Same as _Windows" Tag="System" />
-                    <MenuItem Header="_Light" Tag="Light" />
-                    <MenuItem Header="_Dark" Tag="Dark" />
+                    <MenuItem Header="Same as _Windows" ToolTip="Light or dark, like the rest of Windows" Tag="System" />
+                    <MenuItem Header="_Light" ToolTip="Dark text on a light background" Tag="Light" />
+                    <MenuItem Header="_Dark" ToolTip="Light text on a dark background" Tag="Dark" />
                 </MenuItem>
                 <MenuItem Header="_Help">
-                    <MenuItem Header="_About…" Command="{x:Static local:EditorCommands.About}" />
+                    <MenuItem Header="_About…" ToolTip="Version and authors" Command="{x:Static local:EditorCommands.About}" />
                 </MenuItem>
             </Menu>
         </Border>
@@ -73,7 +73,7 @@
             <Border Background="{DynamicResource Hex.Sidebar}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,0,1,0">
                 <ListBox x:Name="Navigation" Padding="4,8">
                     <ListBox.ItemTemplate>
-                        <DataTemplate><TextBlock Text="{Binding Title}" /></DataTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Title}" ToolTip="{Binding Description}" /></DataTemplate>
                     </ListBox.ItemTemplate>
                     <ListBox.GroupStyle>
                         <GroupStyle>

@@ -13,7 +13,7 @@ namespace DBZ_LotSS_Editor
         private static int PortraitHalves => GameLayout.Get("Portraits.Halves");
 
         /// <summary>All battlers, followed by all items.</summary>
-        public static int PortraitCount => DefinitionCatalog.Find("Battlers").Items.Count + DefinitionCatalog.Find("Items").Items.Count;
+        public static int PortraitCount => new[] { "Battlers", "Items", "OtherPortraits" }.Sum(list => DefinitionCatalog.Find(list).Items.Count);
 
         /// <summary>The window of the dialogues, as it is in this ROM.</summary>
         public static MessageStyle Dialogue(RomDocument rom) => Window(rom, "Dialogue", ReadPortrait);
@@ -74,18 +74,42 @@ namespace DBZ_LotSS_Editor
         public static bool HasPatchCode(RomDocument rom, int address, int length) =>
             address < FontPatchCopy + 16 && address + length > FontPatchCopy - 0x1C && FindEnglishFont(rom).HasValue;
 
-        private static byte[] ReadFont(RomDocument rom)
+        private static int FindFont(RomDocument rom, out bool compressed)
         {
-            int length = FontTiles * 16;
             // The list decides. Without an entry there, use what the game would.
             var entry = (DefinitionCatalog.Get("SpriteEditor.System") as DefinitionFile<SpriteItem>)?.List.FirstOrDefault(i => i.TextFont == true);
             int? english = entry == null ? FindEnglishFont(rom) : null;
-            int address = rom.HeaderSize + (entry?.Address ?? english ?? Font);
-            bool compressed = entry == null ? !english.HasValue : entry.Compressed != false;
+            compressed = entry == null ? !english.HasValue : entry.Compressed != false;
+            return rom.HeaderSize + (entry?.Address ?? english ?? Font);
+        }
+
+        /// <summary>The tiles of the menu: the font, the borders and the cards.</summary>
+        public static byte[] ReadFont(RomDocument rom)
+        {
+            int length = FontTiles * 16, address = FindFont(rom, out bool compressed);
             if (!rom.CanRead(address, 2)) return new byte[0];
             return compressed
                 ? Lz77Rle.Decompress(rom.Data, address, length, true).SelectMany(b => b.Data).ToArray()
                 : rom.Read(address, Math.Min(length, rom.Length - address));
+        }
+
+        /// <summary>Saves changed tiles of the menu. Throws <see cref="InvalidOperationException"/> when there is no room for them.</summary>
+        public static void WriteFont(IChangeSource source, byte[] tiles)
+        {
+            var rom = RomDocument.Current;
+            int address = FindFont(rom, out bool compressed);
+            if (!compressed)
+            {
+                rom.Write(source, address, tiles);
+                return;
+            }
+            var packed = Lz77Rle.Compress(tiles);
+            int room = CharacterSheets.Block(rom.Data, rom.HeaderSize, address - rom.HeaderSize)?.CompressedLength ?? 0;
+            // Behind the block is some space which nothing uses.
+            while (rom.CanRead(address + room, 1) && rom.Data[address + room] == 0xFF) room++;
+            if (packed.Length > room)
+                throw new InvalidOperationException($"The menu graphics are compressed, and with this picture they need {packed.Length:N0} bytes. There is only room for {room:N0}. Pictures with larger areas of one color need less.");
+            rom.Write(source, address, packed);
         }
 
         /// <summary>Follows the tables which the game uses for the portrait codes.</summary>

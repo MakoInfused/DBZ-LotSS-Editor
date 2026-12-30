@@ -4,76 +4,96 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Items">
-    <hex:RecordPage x:Name="Records" ItemSource="Items">
-        <StackPanel>
-            <Border x:Name="ItemCard" Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Item" Style="{DynamicResource Hex.Section}" />
-                    <WrapPanel>
-                        <local:TextTableScope Offset="{local:Address Items.Name}" Stride="2">
-                            <hex:HexField Header="Name" Width="340">
-                                <hex:HexComboBox x:Name="ItemName" ItemSource="TextEditor.Skills,TextEditor.Items" Length="2" />
-                            </hex:HexField>
-                        </local:TextTableScope>
-                        <local:TextTableScope Offset="{local:Address Items.Description}" Stride="2">
-                            <hex:HexField Header="Description" Width="340">
-                                <hex:HexComboBox x:Name="Description" ItemSource="TextEditor.Descriptions" Length="2" />
-                            </hex:HexField>
-                        </local:TextTableScope>
-                    </WrapPanel>
-                    <hex:HexScope Stride="1">
-                        <StackPanel>
-                            <WrapPanel>
-                                <hex:HexField Header="Zenie"><hex:HexNumberBox x:Name="Zenie" Offset="{local:Address Items.Zenie}" Length="1" Maximum="254" /></hex:HexField>
-                                <hex:HexField Header="Shop">
-                                    <hex:HexCheckBox x:Name="Priceless" Content="Priceless">
-                                        <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Items.Zenie}" On="0xFF" /></hex:HexCheckBox.Patches>
-                                    </hex:HexCheckBox>
-                                </hex:HexField>
-                            </WrapPanel>
-                            <TextBlock Text="Effects" Style="{DynamicResource Hex.Label}" />
-                            <hex:HexFlags x:Name="Effects" Offset="{local:Address Items.Effects}" Columns="2" HorizontalAlignment="Left"
-                                          Labels="Usable in Battle|Usable on Field|Usable by Event|Display Cards Window|Display Allies Window|Can't Drop or Sell|Check HP/KI/Cards Not Max|Never Usable"
-                                          Hints="||||||Refuses the item before a window opens, if the allies (HP and KI) or the cards (attack, defense and symbol) are already at max.&#10;&#10;Be careful adding this to other items. The game looks at the last ally or card first, and refuses the item if that one is at max, even when others aren't. With this on Kami, Goku can't be healed while the last ally is at full health. Shenron has an exception in the game's code, so he works properly.|" />
-                        </StackPanel>
-                    </hex:HexScope>
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />
-                    <WrapPanel>
-                        <hex:HexScope Offset="{local:Address Items.Portrait}" Stride="3">
-                            <hex:HexField Header="Portrait" Width="340">
-                                <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
-                            </hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexScope Offset="{local:Address Items.PortraitPalette}" Stride="2">
-                            <hex:HexField Header="Palette" Width="340">
-                                <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
-                            </hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexScope Offset="{local:Address Items.PortraitHalf}" BitStride="1">
-                            <hex:HexField Header="Index" Width="140">
-                                <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Order="1" Content="Alternate" />
-                            </hex:HexField>
-                        </hex:HexScope>
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-            <Border x:Name="ScriptCard" Style="{DynamicResource Hex.Card}">
-                <hex:ExperimentalPanel Header="Script">
-                    <StackPanel>
-                        <hex:HexScope Stride="2">
-                            <hex:HexField Header="Pointer (bank $01)" HorizontalAlignment="Left">
-                                <hex:HexNumberBox x:Name="ScriptPointer" Offset="{local:Address Items.ScriptPointer}" Length="2" HexDigits="4" />
-                            </hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexTextBox x:Name="Script" IsHex="True" LengthMode="Terminated" Terminator="AD3C" TextWrapping="Wrap" FontFamily="Consolas"
-                                        VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MinHeight="120" MaxHeight="360" />
+    <hex:RecordPage x:Name="Records" ItemSource="Items" IsContentScrolled="False">
+        <TabControl x:Name="Tabs">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="General" ToolTip="Name, price, where the item can be used, and its portrait" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Item" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <local:TextTableScope Offset="{local:Address Items.Name}" Stride="2">
+                                        <hex:HexField Header="Name" ToolTip="Which text of the ROM is the name. The pencil opens the text itself, to change what it says." Width="340">
+                                            <hex:HexComboBox x:Name="ItemName" ItemSource="TextEditor.Skills,TextEditor.Items" Length="2" />
+                                        </hex:HexField>
+                                    </local:TextTableScope>
+                                    <local:TextTableScope Offset="{local:Address Items.Description}" Stride="2">
+                                        <hex:HexField Header="Description" ToolTip="Which text is shown below the list of items. The pencil opens the text itself." Width="340">
+                                            <hex:HexComboBox x:Name="Description" ItemSource="TextEditor.Descriptions" Length="2" />
+                                        </hex:HexField>
+                                    </local:TextTableScope>
+                                </WrapPanel>
+                                <hex:HexScope Stride="1">
+                                    <StackPanel>
+                                        <WrapPanel>
+                                            <hex:HexField Header="Zenie" ToolTip="What the item costs in a shop, and what a shop pays for it"><hex:HexNumberBox x:Name="Zenie" Offset="{local:Address Items.Zenie}" Length="1" Maximum="254" /></hex:HexField>
+                                            <hex:HexField Header="Shop" ToolTip="Shops show a sign instead of a price when this is on">
+                                                <hex:HexCheckBox x:Name="Priceless" ToolTip="Shops show a sign instead of a price" Content="Priceless">
+                                                    <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Items.Zenie}" On="0xFF" /></hex:HexCheckBox.Patches>
+                                                </hex:HexCheckBox>
+                                            </hex:HexField>
+                                        </WrapPanel>
+                                        <TextBlock Text="Effects" Style="{DynamicResource Hex.Label}" />
+                                        <hex:HexFlags x:Name="Effects" Offset="{local:Address Items.Effects}" Columns="2" HorizontalAlignment="Left"
+                                                      Labels="Usable in Battle|Usable on Field|Usable by Event|Display Cards Window|Display Allies Window|Can't Drop or Sell|Check HP/KI/Cards Not Max|Never Usable"
+                                                      Hints="Can be chosen in the battle menu|Can be chosen in the menu on the map|Is meant for events of the story. What exactly the game does with it is not known.|Lets the player choose one of the cards for it|Lets the player choose one of the allies for it|Can't be dropped, and shops don't buy it|Refuses the item before a window opens, if the allies (HP and KI) or the cards (attack, defense and symbol) are already at max.&#10;&#10;Be careful adding this to other items. The game looks at the last ally or card first, and refuses the item if that one is at max, even when others aren't. With this on Kami, Goku can't be healed while the last ally is at full health. Shenron has an exception in the game's code, so he works properly.|Can be in the list of items, but choosing it does nothing" />
+                                    </StackPanel>
+                                </hex:HexScope>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="SwapCard" Style="{DynamicResource Hex.Card}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="Turns into another item" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField Header="Chance" ToolTip="How often the game takes the other item when this one is used" Width="140"><ComboBox x:Name="SwapChance" /></hex:HexField>
+                                    <hex:HexField Header="Item" ToolTip="Which item runs instead. When it needs an ally or a card, that is chosen after the change." Width="340">
+                                        <hex:ChoiceBox x:Name="SwapTo" />
+                                    </hex:HexField>
+                                </WrapPanel>
+                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="In the original game, only Launch does this: when she sneezes, the other one only shows a text and is used up. Choose “Never” to turn it off. The first other item with this adds a small routine to the expanded storage." />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />
+                                <hex:ItemPicture x:Name="PortraitPreview" ToolTip="The picture as the game shows it" Source="{Binding ElementName=PortraitSprite}" Zoom="2" Width="64" Height="64" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                                <WrapPanel>
+                                    <hex:HexScope Offset="{local:Address Items.Portrait}" Stride="3">
+                                        <hex:HexField Header="Portrait" ToolTip="The picture of the item card. Every entry of the list holds two portraits." Width="340">
+                                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                                        </hex:HexField>
+                                    </hex:HexScope>
+                                    <hex:HexScope Offset="{local:Address Items.PortraitHalf}" BitStride="1">
+                                        <hex:HexField Header="Index" ToolTip="Which of the two portraits of the entry is shown: the first one, or the second one when this is on." Width="140">
+                                            <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Order="1" Content="Alternate" />
+                                        </hex:HexField>
+                                    </hex:HexScope>
+                                    <hex:HexScope Offset="{local:Address Items.PortraitPalette}" Stride="2">
+                                        <hex:HexField Header="Palette" ToolTip="The 16 colors of the portrait. The pencil opens them. Other portraits can use the same colors." Width="340">
+                                            <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
+                                        </hex:HexField>
+                                    </hex:HexScope>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </hex:ExperimentalPanel>
-            </Border>
-        </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Script" ToolTip="What the item does when it is used" />
+                </TabItem.Header>
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0">
+                    <Grid>
+                        <hex:ScriptEditor x:Name="Script" ChangeName="Item Script" />
+                        <TextBlock x:Name="NoScript" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </TabItem>
+        </TabControl>
     </hex:RecordPage>
 </UserControl>

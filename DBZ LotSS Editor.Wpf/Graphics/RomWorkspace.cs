@@ -21,24 +21,13 @@ namespace DBZ_LotSS_Editor
 
         public void Write(int address, byte[] bytes) => Buffer.BlockCopy(bytes, 0, Data, Header + address, bytes.Length);
 
-        /// <summary>Puts data into free space of the bank it was in, behind the table of its pointers. These have no bank of their own.</summary>
-        public bool MoveInBank(int table, byte[] bytes, int[] pointers)
-        {
-            int bank = table & ~0x7FFF;
-            var target = Relocation.Candidates(Data, Header, bytes.Length, bank).FirstOrDefault(c => (c.Address & ~0x7FFF) == bank && c.Address > table);
-            if (target == null) return false;
-            Write(target.Address, bytes);
-            foreach (int pointer in pointers) Write(pointer, HexConvert.WriteNumber(HexConvert.PcToSnes(target.Address) & 0xFFFF, 2, Endian.Little));
-            return true;
-        }
-
-        /// <summary>Puts compressed graphics into free space, or the expanded storage, and changes their 24 bit pointers.</summary>
+        /// <summary>Puts compressed graphics into the expanded storage and changes their 24 bit pointers.</summary>
         /// <param name="module">What it is, for the table of the moved addresses.</param>
         /// <param name="from">Where the graphics are until now.</param>
         public void MoveGraphics(string module, int from, byte[] packed, int[] pointers, string name)
         {
             int target = Reserve(module, from, packed.Length);
-            if (target < 0) throw new InvalidOperationException($"{name} needs {packed.Length:N0} bytes of free space. " + ExpandedStorage.Advice(_rom));
+            if (target < 0) throw new InvalidOperationException($"{name} needs {packed.Length:N0} bytes in the expanded storage. " + ExpandedStorage.Advice(_rom));
             MoveGraphics(packed, pointers, target);
         }
 
@@ -107,6 +96,28 @@ namespace DBZ_LotSS_Editor
             return -1;
         }
 
+        /// <summary>Keeps empty banks which follow each other. What is left of the last one stays free.</summary>
+        /// <param name="limit">Everything has to be in front of this address.</param>
+        public int ReserveBanks(string module, int from, int length, int limit)
+        {
+            const int size = 0x8000;
+            if (!ExpandedStorage.IsEnabled(_rom)) return -1;
+            var table = ReadTable(true);
+            if (table == null) return -1;
+            var used = table.Blocks.ToList();
+            for (int start = limit - (length + size - 1) / size * size; start >= AddressBook.Layout.End; start -= size)
+            {
+                if (used.Any(b => b.Address < start + length && b.Address + b.Length > start)) continue;
+                int same = 0;
+                while (same < length && (Data[Header + start + same] == 0 || Data[Header + start + same] == 0xFF)) same++;
+                if (same < length) continue;
+                Write(start, new byte[length]);
+                Keep(table, module, from, start, length);
+                return start;
+            }
+            return -1;
+        }
+
         /// <summary>How long data at this address can be. A block keeps its space when something shorter is stored in it.</summary>
         public int Room(int address, int length) => Math.Max(length, ReadTable(false)?.Find(address)?.Length ?? 0);
 
@@ -123,6 +134,17 @@ namespace DBZ_LotSS_Editor
             if (length <= 0 || IsUsed(address, length)) return;
             Write(address, new byte[length]);
             if (block == null) return;
+            table.Remove(address);
+            Save(table);
+        }
+
+        /// <summary>Gives a block back which only one thing had, so nobody has to look for other pointers to it.</summary>
+        public void Free(int address)
+        {
+            var table = ReadTable(false);
+            var block = table?.Find(address);
+            if (block == null) return;
+            Write(address, new byte[block.Length]);
             table.Remove(address);
             Save(table);
         }
@@ -147,12 +169,18 @@ namespace DBZ_LotSS_Editor
 
         public void Commit(IChangeSource source) => _rom.Group(source, rom =>
         {
+            // Many small changes take much longer than a few larger ones.
+            const int gap = 32;
             for (int i = 0; i < Data.Length; i++)
             {
                 if (Data[i] == rom.Data[i]) continue;
-                int start = i;
-                while (i < Data.Length && Data[i] != rom.Data[i]) i++;
-                rom.Write(source, start, Data.Skip(start).Take(i - start).ToArray());
+                int start = i, end = i + 1;
+                for (i++; i < Data.Length && i < end + gap; i++)
+                    if (Data[i] != rom.Data[i]) end = i + 1;
+                var bytes = new byte[end - start];
+                Buffer.BlockCopy(Data, start, bytes, 0, bytes.Length);
+                rom.Write(source, start, bytes);
+                i = end;
             }
         });
     }

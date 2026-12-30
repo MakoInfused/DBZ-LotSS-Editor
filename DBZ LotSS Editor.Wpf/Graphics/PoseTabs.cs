@@ -20,6 +20,7 @@ namespace DBZ_LotSS_Editor
         private int _pose;
 
         /// <param name="tabs">Tiles, Assembly, Spritesheet and Pose, in this order.</param>
+        /// <param name="view">Null when the first tab shows the poses. Then <see cref="OpenPose"/> has to be set.</param>
         public PoseTabs(TabControl tabs, AssemblyView assembly, SheetView sheet, PoseView view)
         {
             _tabs = tabs;
@@ -28,15 +29,16 @@ namespace DBZ_LotSS_Editor
             _view = view;
             tabs.SelectionChanged += (s, e) => { if (e.OriginalSource == tabs) Show(); };
             assembly.PoseSelected += (s, e) => { if (CreateAssembly == null) _pose = assembly.SelectedPose; };
-            view.PoseSelected += (s, e) => _pose = view.SelectedPose;
+            if (view != null) view.PoseSelected += (s, e) => _pose = view.SelectedPose;
             sheet.PoseSelected += (s, index) =>
             {
                 _pose = index;
-                tabs.SelectedIndex = 3;
+                if (OpenPose != null) OpenPose(index);
+                else tabs.SelectedIndex = 3;
             };
             assembly.RenameRequested += (s, index) => Rename(_assemblySource, index);
             sheet.RenameRequested += (s, index) => Rename(_source, index);
-            view.RenameRequested += (s, index) => Rename(_source, index);
+            if (view != null) view.RenameRequested += (s, index) => Rename(_source, index);
             tabs.IsVisibleChanged += (s, e) => { if (tabs.IsVisible) Show(); };
             // Undo and redo load the whole page again. The page lives as long as the program.
             RomDocument.Current.Changed += (s, e) =>
@@ -51,6 +53,9 @@ namespace DBZ_LotSS_Editor
         /// <summary>Set when the assembly is not that of the poses.</summary>
         public Func<IPoseSource> CreateAssembly { get; set; }
         public bool CanAddPieces { get; set; }
+
+        /// <summary>Shows a pose which was chosen on the Spritesheet tab in another place than the Pose tab.</summary>
+        public Action<int> OpenPose { get; set; }
 
         /// <summary>Finds the pose to start with after another entry was selected. The first one when this is not set.</summary>
         public Func<IPoseSource, int> FirstPose { get; set; }
@@ -77,7 +82,7 @@ namespace DBZ_LotSS_Editor
                 _assembly.Show(_assemblySource, CreateAssembly == null ? Math.Max(0, _pose) : Math.Max(0, _assembly.SelectedPose), CanAddPieces);
             }
             else if (_tabs.SelectedIndex == 2) _sheet.Show(Source);
-            else if (_tabs.SelectedIndex == 3)
+            else if (_tabs.SelectedIndex == 3 && _view != null)
             {
                 var source = Source;
                 _view.Show(source, _pose);

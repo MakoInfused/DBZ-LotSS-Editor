@@ -44,8 +44,10 @@ namespace DBZ_LotSS_Editor
             StartHost.Content = _start;
             BindCommands();
             BuildNavigation();
-            EditLink.Describe = list => _pages.FirstOrDefault(p => p.List == list) is EditorPage page ? $"{page.Section}: {page.Title}" : null;
+            EditLink.Describe = list => _pages.FirstOrDefault(p => p.List == (list == MapLeaders.ListName ? MapLeaders.Sprites : list)) is EditorPage page ? $"{page.Section}: {page.Title}" : null;
             EditLink.Open = Follow;
+            ListPictures.Connect();
+            ListDetails.Connect();
             BuildThemeMenu();
 
             Rom.Reset += (s, e) => ShowRom();
@@ -323,11 +325,19 @@ namespace DBZ_LotSS_Editor
         /// <summary>Shows the page where an item of a list can be edited.</summary>
         private void Follow(string list, int index)
         {
+            if (list == MapLeaders.ListName)
+            {
+                index = MapLeaders.FindSprite(index);
+                if (index < 0) return;
+                list = MapLeaders.Sprites;
+            }
             var page = _pages.FirstOrDefault(p => p.List == list);
             if (page == null || !Rom.IsOpen) return;
             CommitEdits();
             if (Navigation.SelectedItem is EditorPage current) _back.Push(new KeyValuePair<EditorPage, int>(current, FindRecords(current)?.SelectedIndex ?? -1));
             Show(page, index);
+            // The strength of a skill is different for every battler, so the one it was opened for is shown.
+            if (page.View is SkillsPage skills) skills.ShowFor(_back.Count > 0 && _back.Peek().Key.List == "Battlers" ? _back.Peek().Value : -1);
         }
 
         private void GoBack()

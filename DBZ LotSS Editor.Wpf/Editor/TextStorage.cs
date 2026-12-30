@@ -138,31 +138,19 @@ namespace DBZ_LotSS_Editor
             if ((address & -BankSize) != current)
                 throw new InvalidOperationException("This text is not in the bank where the game looks for the texts of this list, so it cannot be moved.");
 
-            int target;
-            if (ExpandedStorage.IsEnabled(rom))
-            {
-                // Without the table nothing would know about the new place. This also refuses the one of a newer version.
-                work.ReadTable(true);
-                if (current == bank.Original) current = MoveBank(work, bank);
-                target = FindPlace(work, bank, current, place, bytes.Length);
-                if (target < 0) throw new InvalidOperationException($"This needs {bytes.Length:N0} bytes, but the bank for these texts is full. Make other texts of it shorter.");
-                // The old place is empty now, except for what belongs to other texts.
-                foreach (var chunk in SpaceRegister.Remove(new[] { new MemoryChunk(place, Length(work, bank, current + place)) }, Used(work, bank, current, place)))
-                    work.Write(current + chunk.Address, new byte[chunk.Length]);
-                work.Write(current + target, bytes);
-                foreach (int pointer in Pointers(work, bank, current, place)) work.Write(pointer, HexConvert.WriteNumber(target | 0x8000, 2, Endian.Little));
-                Record(work, bank, list, current, place, target, bytes.Length);
-            }
-            else
-            {
-                int last = bank.Tables.Max(t => t.Address + t.Count * 2);
-                var free = Relocation.Candidates(work.Data, work.Header, bytes.Length, last).FirstOrDefault(c => (c.Address & -BankSize) == current)
-                    ?? throw new InvalidOperationException($"This needs {bytes.Length:N0} bytes. There is no free space in the bank of these texts. " + ExpandedStorage.Advice(rom));
-                target = free.Address - current;
-                work.Write(free.Address, bytes);
-                foreach (int pointer in Pointers(work, bank, current, place)) work.Write(pointer, HexConvert.WriteNumber(target | 0x8000, 2, Endian.Little));
-            }
+            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException($"This needs {bytes.Length:N0} bytes, which is more than its place has. Longer texts go to the expanded storage. {ExpandedStorage.Advice(rom)}");
 
+            // Without the table nothing would know about the new place. This also refuses the one of a newer version.
+            work.ReadTable(true);
+            if (current == bank.Original) current = MoveBank(work, bank);
+            int target = FindPlace(work, bank, current, place, bytes.Length);
+            if (target < 0) throw new InvalidOperationException($"This needs {bytes.Length:N0} bytes, but the bank for these texts is full. Make other texts of it shorter.");
+            // The old place is empty now, except for what belongs to other texts.
+            foreach (var chunk in SpaceRegister.Remove(new[] { new MemoryChunk(place, Length(work, bank, current + place)) }, Used(work, bank, current, place)))
+                work.Write(current + chunk.Address, new byte[chunk.Length]);
+            work.Write(current + target, bytes);
+            foreach (int pointer in Pointers(work, bank, current, place)) work.Write(pointer, HexConvert.WriteNumber(target | 0x8000, 2, Endian.Little));
+            Record(work, bank, list, current, place, target, bytes.Length);
             work.Commit(source);
         }
 

@@ -4,7 +4,7 @@
     <StackPanel Width="520" VerticalAlignment="Center" HorizontalAlignment="Center">
         <TextBlock Text="Open a ROM to start editing" Style="{DynamicResource Hex.Heading}" FontSize="24" />
         <TextBlock Text="Choose a .smc or .sfc file, or drop one onto this window." Style="{DynamicResource Hex.Hint}" Margin="0,6,0,20" />
-        <Button x:Name="OpenButton" Content="Open ROM…" Style="{DynamicResource Hex.AccentButton}" HorizontalAlignment="Left" Command="ApplicationCommands.Open" />
+        <Button x:Name="OpenButton" ToolTip="Opens a file of the game (Ctrl+O). Nothing is changed in it until you save." Content="Open ROM…" Style="{DynamicResource Hex.AccentButton}" HorizontalAlignment="Left" Command="ApplicationCommands.Open" />
         <StackPanel x:Name="RecentPanel" Margin="0,28,0,0">
             <TextBlock Text="Recent files" Style="{DynamicResource Hex.Label}" />
             <ItemsControl x:Name="RecentList">

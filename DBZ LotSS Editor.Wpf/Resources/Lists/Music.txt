@@ -1,0 +1,22 @@
+Title: Opening Theme
+Maps: Danger Approaches
+Maps: Earth
+Maps: Rooms on Earth
+Cutscenes 1
+Cutscenes 2
+Maps: Caves
+Cutscenes 3
+Maps: King Kai's Planet and Spaceship
+Maps: Rooms on Namek
+Cutscenes 4
+Maps: Namek
+Maps: Start of a Battle
+Ending: Secret Ending Theme
+Battles: Battle
+Battles: Victory
+Battles: Level Up
+Cutscenes: In a Battle
+Training: Battle Theme
+Battles: Special Battle
+Training: Sparring and Ki Minigame
+Ending: Credits Theme

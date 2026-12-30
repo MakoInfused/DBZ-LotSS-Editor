@@ -9,9 +9,9 @@
             <StackPanel>
                 <TextBlock Text="Wares" Style="{DynamicResource Hex.Section}" />
                 <hex:HexScope Offset="{local:Address Shops.WareBank}" Stride="2" PointerTable="{local:Address Shops.WarePointers}" PointerFormat="SnesLoRom">
-                    <hex:HexTable x:Name="Wares" NumberHeader="Slot" CountMode="Terminated" MaxHeight="600">
+                    <hex:HexTable x:Name="Wares" NumberHeader="Slot" NumberHint="The place in the list of the shop, from the top" CountMode="Terminated" MaxHeight="600">
                         <hex:HexTable.Fields>
-                            <hex:HexTableColumn Header="Item" Width="*" Length="1" ItemSource="Items" />
+                            <hex:HexTableColumn Header="Item" ToolTip="What the shop sells. The price is on the page of the item, which the pencil opens." Width="*" Length="1" ItemSource="Items" />
                         </hex:HexTable.Fields>
                     </hex:HexTable>
                 </hex:HexScope>

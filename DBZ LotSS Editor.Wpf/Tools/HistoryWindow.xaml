@@ -6,24 +6,36 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Close" MinWidth="88" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
-                <Button x:Name="CopyButton" Content="Copy selected" HorizontalAlignment="Left" />
+                <Button DockPanel.Dock="Right" Content="Close" ToolTip="Closes this window (Esc)" MinWidth="88" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
+                <Button x:Name="CopyButton" ToolTip="Copies the selected changes as text" Content="Copy selected" HorizontalAlignment="Left" />
             </DockPanel>
         </Border>
         <DockPanel Margin="20">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                <CheckBox x:Name="OldestFirst" DockPanel.Dock="Right" Content="Oldest first" Margin="16,0,0,0" VerticalAlignment="Center" />
+                <CheckBox x:Name="OldestFirst" ToolTip="Turns the order of the list around" DockPanel.Dock="Right" Content="Oldest first" Margin="16,0,0,0" VerticalAlignment="Center" />
                 <TextBox x:Name="Filter" ToolTip="Show only changes which contain this text" />
             </DockPanel>
             <Grid>
                 <DataGrid x:Name="Changes" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" CanUserResizeRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Time" Binding="{Binding Time, StringFormat=T}" />
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Where" Binding="{Binding Owner}" Width="*" />
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Field" Binding="{Binding Name}" Width="*" />
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Offset" Binding="{Binding OffsetText}" />
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Before" Binding="{Binding BeforeText}" Width="*" />
-                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="After" Binding="{Binding AfterText}" Width="*" />
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Time" Binding="{Binding Time, StringFormat=T}">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="When it was changed" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Where" Binding="{Binding Owner}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The page and the entry" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Field" Binding="{Binding Name}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="What was changed" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Offset" Binding="{Binding OffsetText}">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Where it is in the file" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Before" Binding="{Binding BeforeText}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The bytes before the change" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                        <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="After" Binding="{Binding AfterText}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The bytes after the change" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
                     </DataGrid.Columns>
                 </DataGrid>
                 <TextBlock x:Name="Empty" Text="There are no changes yet." Style="{DynamicResource Hex.Hint}" HorizontalAlignment="Center" VerticalAlignment="Center" />

@@ -86,6 +86,22 @@ The numbers from the roadmap are the first of a group. The ones behind it are fo
 |---|---|---|---|
 | 0 | Unknown | Blocks which are used by something not known | Not known |
 | 1 | Data | Program code and its tables | Where the program jumps to it |
+| 2 | Data | The bank with the scripts of the skills and actions, and their pointer tables | Start of the original bank |
+| 3 | Data | The bank with changed items, see `scripts.md` | The small jump to it |
+| 4 | Data | The bank with the routine for own map backgrounds, see `map-backgrounds.md` | The first place where the game calls it |
+| 5 | Data | The bank with the level tables and what the characters can do, see `characters.md` | The table |
+| 6 | Data | Four banks with the routine for imported music and the two sound sets, see `audio.md` | The first sound set |
+| 7 | Data | List and routine for battlers without a sprite, see `battler-forms.md` | The first place where the game calls it |
+| 8 | Data | Routine for own backgrounds in battles, see `battle-backgrounds.md` | The first place where the game calls it |
+| 9 | Data | Moving colors of maps with own colors, and the routine for them, see `map-backgrounds.md` | The place where the game calls it |
+| 10 | Data | Routine for guests in a battle, see `scripts.md` | The first place where the game calls it |
+| 11 | Data | Routine for more commands in the scripts of the skills, see `scripts.md` | The place where the game calls it |
+| 12 | Data | List and routine for items which turn into another one, see `scripts.md` | The place where the game calls it |
+| 13 | Data | List and routine for effects which were added to skills, see `scripts.md` | The place where the game calls it |
+| 14 | Data | Assembly of the map characters, a whole bank, see below | Start of the original bank |
+| 15 | Data | Assembly of the flyers, a whole bank | Start of the original bank |
+| 16 | Data | Assembly of the great apes, a whole bank | Start of the original bank |
+| 17 | Data | Lists and routine for own music of maps and groups, see `audio.md` | The first place where the game calls it |
 | 150 | Text | Whole banks with texts and their pointers | Start of the original bank |
 | 151 | Text | Character names | The text |
 | 152 | Text | Battler names | The text |
@@ -99,8 +115,11 @@ The numbers from the roadmap are the first of a group. The ones behind it are fo
 | 173 | Sprite | Battlers, one entry for each pose which was moved | Graphics |
 | 174 | Sprite | Flyers | Graphics |
 | 175 | Sprite | Backgrounds of the great apes | Graphics |
+| 176 | Sprite | Backgrounds and effects of attacks | Graphics |
+| 177 | Sprite | Tiles, blocks and screens of map backgrounds | The shared ones |
+| 178 | Sprite | Tiles, maps and colors of the backgrounds in battles | The tiles, the map or the colors |
 | 200 | Palette | Reserved. Palettes are changed in their place and never moved | |
-| 220 | Audio | Reserved | |
+| 220 | Audio | Imported songs and sounds, see `audio.md` | Where the program has the address of the sound set |
 
 The numbers and the addresses of the table are in `Resources/AddressTable.json`.
 
@@ -160,6 +179,16 @@ A name which is used by several lists, such as a character who is also a battler
 | 0x030000 | Dialogues |
 | 0x038000 | Descriptions, battle messages, cinematic texts |
 
+### Assemblies with a bank of their own
+
+The lists of pieces of the map characters, the flyers and the great apes have pointers with 2 bytes, and the program has the bank as a number. The first list which
+gets longer than its place moves all of its kind to an empty bank, at the same place in the bank. The rest of that bank is `FF` and is used for longer lists.
+`PieceBanks.json` has the places of the program.
+
+* **Flyers and great apes:** only the number of the bank changes. The pointers in the new bank count, the original ones are not used anymore.
+* **Map characters:** about 20 places of the program draw them, but always with `00:849C`, `00:85CF` or `00:85EF`. A small routine at C155 of the new bank changes the bank
+  from 02 to the new one there. The program reads the pointers in the original bank, so they are changed in both.
+
 ## Where the game looks
 
 The table is for editors. The game does not read it. It uses its own pointers, which the editor changes at the same time:
@@ -199,11 +228,12 @@ All of this is one step for undo.
 
 ## Without a table
 
-* **ROMs which are not expanded:** things can only be moved into free space of the original game. They are found with the pointers.
+* **ROMs which are not expanded:** nothing new is stored in them, except what the user puts somewhere by hand. Older versions of the editor moved things into places of the original game which looked empty, such as the rows for Vegeta's levels 1 to 16. Those are found with the pointers.
 * **ROMs from version 0.80.0:** that version put data at 0x100000 and had only a list of the used space at 0x3F0000. It wrote the new
   addresses into the JSON files, so another copy of the editor could not find them. When such a ROM is opened, the editor finds
   everything with the pointers and offers to add the table. Whatever is between 0x100000 and 0x107FFF is moved behind it. For battler
-  poses the original address is often not known then. The list at 0x3F0000 is removed.
+  poses the original address is often not known then. The list at 0x3F0000 is removed. Addresses which that version wrote into the
+  JSON files are replaced with the original ones, also when the data was moved again since then.
 * **ROMs with other data at 0x100000:** the editor does not overwrite what it does not know. It works without the table and finds
   everything with the pointers.
 

@@ -126,10 +126,18 @@ namespace DBZ_LotSS_Editor
             {
                 var file = DefinitionCatalog.Get(key);
                 file.FindMoved = address => _moved.TryGetValue(file.TableOffset + address, out int moved) ? moved - file.TableOffset : (int?)null;
+                file.IsOutdated = (original, address) => IsOutdated(file.TableOffset + original, file.TableOffset + address);
             }
             rom.Reset += (s, e) => Update(rom);
             rom.Changed += (s, e) => Update(rom);
         }
+
+        /// <summary>
+        /// Version 0.80.0 wrote new addresses into the lists. They are wrong when the data was moved again, for example out of the way of the table,
+        /// and in every other ROM. Texts were also moved inside their bank. The game has pointers to the original addresses, so these always lead to the right place.
+        /// </summary>
+        private static bool IsOutdated(int original, int address) =>
+            _originals.TryGetValue(original, out var known) && (address >= ExpandedStorage.NormalSize || known.IsText && _moved.ContainsKey(original));
 
         private static IEnumerable<string> Lists => _modules.Select(m => m.Key).Where(k => DefinitionCatalog.Find(k) is IDefinitionFile);
 
@@ -196,6 +204,12 @@ namespace DBZ_LotSS_Editor
         public static byte[] EmptyTable => new AddressTable().ToBytes(Layout);
 
         public static void Add(AddressTable table, string module, int from, int original, MemoryChunk block) => table.Add(Id(module), from, original, block);
+
+        /// <summary>The address of the only block of a module, or -1.</summary>
+        public static int FindBlock(AddressTable table, string module) => table.Modules.Where(m => m.Key == Id(module)).SelectMany(m => m.Value).SelectMany(e => e.Blocks).Select(b => b.Address).DefaultIfEmpty(-1).First();
+
+        /// <summary>Where the only entry of a module was in the original game, or -1.</summary>
+        public static int FindOriginal(AddressTable table, string module) => table.Modules.Where(m => m.Key == Id(module)).SelectMany(m => m.Value).Select(e => e.Original).Where(o => o != AddressEntry.Unknown).DefaultIfEmpty(-1).First();
 
         public static bool Has(AddressTable table, string module, int address) => table.Modules.Any(m => m.Key == Id(module) && m.Value.Any(e => e.Blocks.Any(b => b.Address == address)));
         public static void Remove(AddressTable table, string module, int address) => table.Remove(address, Id(module));
@@ -266,11 +280,14 @@ namespace DBZ_LotSS_Editor
             var register = SpaceRegister.Read(data, header, ExpandedStorage.Register);
             var blocks = CharacterSheets.FindStored(data, header)
                 .Concat(FindStored(data, header, "SpriteEditor.Portraits", PortraitPoses.GraphicsPointers))
+                .Concat(FindStored(data, header, AttackGraphics.ListName, AttackGraphics.GraphicsPointers))
                 .Concat(FindStored(data, header, "SpriteEditor.Flyers", FlyerPoses.GraphicsPointers(data, header)))
                 .Concat(FindStored(data, header, "SpriteEditor.Battlers", BattlerPoses.GraphicsPointers(data, header)))
                 .Concat(BattlerPoses.FindStoredLists(data, header))
                 .Concat(FindStored(data, header, "GreatApes", GreatApePoses.BackgroundPointers(data, header)))
                 .Concat(TextStorage.FindStored(data, header))
+                .Concat(SkillScripts.FindStored(data, header))
+                .Concat(PieceBanks.FindStored(data, header))
                 .Where(b => b.Address >= ExpandedStorage.NormalSize && b.Length > 0).GroupBy(b => b.Address).Select(g => g.First()).ToList();
             // A block can have more space than it needs.
             foreach (var block in blocks) block.Length = Math.Max(block.Length, register.FirstOrDefault(r => r.Address == block.Address)?.Length ?? 0);

@@ -6,8 +6,8 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="AcceptButton" Content="OK" MinWidth="88" IsDefault="True" Style="{DynamicResource Hex.AccentButton}" />
-                <Button Content="Cancel" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
+                <Button x:Name="AcceptButton" ToolTip="Uses the selected place (Enter)" Content="OK" MinWidth="88" IsDefault="True" Style="{DynamicResource Hex.AccentButton}" />
+                <Button Content="Cancel" ToolTip="Closes this window without changing anything (Esc)" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
             </StackPanel>
         </Border>
         <DockPanel Margin="24,20">

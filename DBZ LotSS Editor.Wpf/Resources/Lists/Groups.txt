@@ -3,78 +3,78 @@ Earth 1 Medium A
 Earth 1 Hard A
 Earth 1 Medium B
 Earth 1 Hard B
-Earth 1 Boss B
+Earth 1 Boss A
 Otherworld Boss C
 Earth 1 Boss B
-Index08
-Index09
-Index10
-Index11
-Index12
-Index13
-Index14
-Index15
-Index16
-Index17
+Earth 1 First Battle
+Earth 2 Random A
+Earth 1 Random A
+Earth 1 Random B
+Earth 1 Random C
+Earth 1 Cave Random A
+Earth 1 Event
+House Ambush A
+House Ambush B
+Earth 2 Random B
 Earth 2 Boss A
 Earth 2 Boss B
 Earth 2 Boss C
 Earth 2 Boss D
-Index22
-Index23
-Index24
-Index25
+Earth 2 Random C (Never Chosen)
+Unused A
+Unused B
+Earth 2 Random D
 Otherworld Boss A
 Otherworld Boss B
 Unused
 Earth 2 Training
-Index30
-Index31
-Index32
-Index33
-Index34
-Index35
+Namek 1 Random A
+Namek 1 Cave Random A
+Namek 1 Random B
+Namek 1 Cave Random B (Never Chosen)
+Namek 1 Random C (Never Chosen)
+Namek 1 Cave Random C (Never Chosen)
 Namek Boss A
 Namek Boss B
 Namek Training A
-Index39
-Index40
-Index41
-Index42
-Index43
-Index44
-Index45
-Index46
-Index47
-Index48
-Index49
-Index50
-Index51
-Index52
-Index53
-Index54
-Index55
+Namek 1 Random D
+Namek 1 Random E
+Namek 1 Cave Random D
+Namek 1 Random F
+Namek 2 Random A
+Namek 2 Random B (Never Chosen)
+Namek 2 Random C (Never Chosen)
+Namek 2 Cave Random A
+Namek 3 Cave Random A
+Namek 2 Cave Random B (Never Chosen)
+Namek 2 Cave Random C
+Unused C
+Namek 2 Cave Random D (Never Chosen)
+Namek 3 Random A
+Namek 2 Cave Random E (Never Chosen)
+Namek 3 Random B
+Namek 3 Random C (Never Chosen)
 Namek Boss C
 Namek Boss D
-Index58
-Index59
-Index60
-Index61
-Index62
-Index63
-Index64
-Index65
-Index66
-Index67
-Index68
-Index69
-Index70
-Index71
-Index72
-Index73
-Index74
-Index75
-Index76
+Namek 2 Cave Random F
+Namek 2 Cave Random G
+Namek 2 Random D
+Namek 2 Random E
+Namek 3 Cave Random B
+Namek 3 Random D
+Namek 3 Random E
+Namek 3 Random F
+Namek 3 Random G
+Unused D
+Namek 4 Random A
+Unused E
+Namek 5 Event B
+Namek 5 Random A
+Namek 5 Event C
+Namek 4 Random B
+Unused F
+Namek 5 Event A
+Namek 4 Random C (Never Chosen)
 Namek Boss E
 Namek Boss F
 Namek Boss G1
@@ -88,7 +88,7 @@ Namek Final Boss B
 Namek Boss I
 Namek Boss J
 Namek Boss M1
-Index90
+Unused (Emi)
 Ship Training A
 Ship Training B
 Ship Training C
@@ -99,14 +99,14 @@ Ship Training G
 Ship Training H
 Ship Training I
 Ship Training J
-Index101
-Index102
-Index103
+Namek 2 Cave Random H
+Namek 2 Cave Random I
+Namek 2 Cave Random J
 Namek Boss G3
 Namek Boss G4
-Index106
-Index107
-Index108
+Unused (Raditz)
+Unused (Goku)
+Namek 3 Event A
 Namek Training B
 Namek Final Boss A
 Namek Secret Boss

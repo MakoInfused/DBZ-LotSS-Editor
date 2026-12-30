@@ -1,0 +1,25 @@
+{
+	"Maps": 128,
+	"Groups": 256,
+	"Routine": {
+		"DataLength": 384,
+		"Code": "0848C210DAAFA1017E3012A900EBAFA0017E297FAABF000000F0028303FA68285CA185040848C210DAA900EBAFA30E7EAABF800000F0E6830380E2",
+		"AddressesAt": [22, 50],
+		"Patches": [
+			{"Address": "0x000D93", "Original": "22A18504", "Changed": "22000000", "AddressAt": 1, "Target": "0x180"},
+			{"Address": "0x00105D", "Original": "22A18504", "Changed": "22000000", "AddressAt": 1, "Target": "0x1A4"}
+		]
+	},
+	"MapKinds": {"Flags": "0x01641B", "Usual": "0x000D92", "Kinds": [{"Bit": 7, "Song": "0x000D99"}, {"Bit": 4, "Song": "0x000DA9"}, {"Bit": 3, "Song": "0x000DA5"}, {"Bit": 1, "Song": "0x000D9D"}, {"Bit": 0, "Song": "0x000DA1"}]},
+	"Places": [
+		{"Name": "Maps: Earth", "IsBattle": false, "Address": "0x000D92", "Song": "0x03"},
+		{"Name": "Maps: Namek", "IsBattle": false, "Address": "0x000DA1", "Song": "0x0C"},
+		{"Name": "Maps: King Kai's planet and the spaceship", "IsBattle": false, "Address": "0x000D9D", "Song": "0x09"},
+		{"Name": "Maps: Caves", "IsBattle": false, "Address": "0x000D99", "Song": "0x07"},
+		{"Name": "Rooms on Earth", "IsBattle": false, "Address": "0x000D75", "Song": "0x04"},
+		{"Name": "Rooms on Namek", "IsBattle": false, "Address": "0x000D79", "Song": "0x0A"},
+		{"Name": "Battle", "IsBattle": true, "Address": "0x00105C", "Song": "0x01"},
+		{"Name": "Special battle", "IsBattle": true, "Address": "0x00104D", "Song": "0x06"},
+		{"Name": "Gravity training and sparring", "IsBattle": true, "Address": "0x001058", "Song": "0x07"}
+	]
+}

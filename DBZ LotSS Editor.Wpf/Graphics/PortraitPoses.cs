@@ -22,16 +22,16 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <param name="address">The entry to show.</param>
-        /// <param name="confirmMoves">Asks whether this many entries may be moved to free space.</param>
+        /// <param name="confirmMoves">Asks whether this many entries may be moved.</param>
         public PortraitPoses(int address, Func<int, bool> confirmMoves)
         {
             _confirmMoves = confirmMoves;
             var rom = RomDocument.Current;
             foreach (var item in Definitions.Portraits.List)
             {
-                if (item.Address != address || _entries.Count > 0 || !rom.CanRead(rom.HeaderSize + item.Address, 2)) continue;
-                var block = Lz77Rle.Decompress(rom.Data, rom.HeaderSize + item.Address, SheetTiles * SpriteAssembly.BytesPerTile, true).FirstOrDefault();
-                if (block == null || block.Data.Length < SheetTiles * SpriteAssembly.BytesPerTile) continue;
+                if (item.Address != address || _entries.Count > 0) continue;
+                var block = Read(rom, item.Address);
+                if (block == null) continue;
                 _entries.Add(new Entry { Address = item.Address, Block = block });
                 var names = (item.Name ?? "").Split('|');
                 for (int half = 0; half < 2; half++)
@@ -47,6 +47,16 @@ namespace DBZ_LotSS_Editor
             }
             if (_poses.Count == 0) Remark = "There are no portraits at this address.";
         }
+
+        private static CompressedBlock Read(RomDocument rom, int address)
+        {
+            const int size = SheetTiles * SpriteAssembly.BytesPerTile;
+            var block = address >= 0 && rom.CanRead(rom.HeaderSize + address, 2) ? Lz77Rle.Decompress(rom.Data, rom.HeaderSize + address, size, true).FirstOrDefault() : null;
+            return block?.Data.Length >= size ? block : null;
+        }
+
+        /// <summary>The tiles of both portraits at an address, or null when there are none.</summary>
+        public static byte[] ReadTiles(int address) => Read(RomDocument.Current, address)?.Data;
 
         private static PosePalette FindPalette(PortraitItem item, int half)
         {
@@ -101,7 +111,7 @@ namespace DBZ_LotSS_Editor
             foreach (var write in large)
             {
                 int target = work.Reserve(Module, write.Key.Address, write.Value.Length);
-                if (target < 0) throw new InvalidOperationException("There is not enough free space for the new portraits. " + ExpandedStorage.Advice(rom));
+                if (target < 0) throw new InvalidOperationException("The new portraits do not fit in their place. " + ExpandedStorage.Advice(rom));
                 Move(work, write.Key.Address, write.Key.Block.CompressedLength, write.Value, target);
             }
             work.Commit(Source);

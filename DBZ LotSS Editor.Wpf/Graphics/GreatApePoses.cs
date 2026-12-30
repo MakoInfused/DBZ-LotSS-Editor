@@ -83,9 +83,23 @@ namespace DBZ_LotSS_Editor
             return screen;
         }
 
+        /// <summary>The ape without a background, or null when its parts were not found.</summary>
+        public ColorImage Draw()
+        {
+            if (_parts.Count == 0) return null;
+            Part head = _parts[0], torso = _parts[HeadCount];
+            var bounds = head.Bounds.Union(torso.Bounds);
+            var image = new ColorImage(bounds.Width, bounds.Height);
+            foreach (var part in new[] { head, torso }) image.Draw(part.Render(bounds), part.Palette, 0, 0);
+            return image;
+        }
+
         #region Reading
 
         private static int U16(byte[] data, int offset) => offset >= 0 && offset + 1 < data.Length ? data[offset] | data[offset + 1] << 8 : 0;
+
+        /// <summary>The pieces can be in a bank of the expanded storage. The pointers always have their original place here.</summary>
+        private static int Locate(byte[] data, int header, int address) => PieceBanks.Locate(PieceBanks.GreatApes, data, header, address);
 
         /// <summary>Returns an empty list when a part is missing.</summary>
         private static List<Part> ReadParts(byte[] data, int header, bool armored)
@@ -117,9 +131,9 @@ namespace DBZ_LotSS_Editor
         private static Part ReadHead(byte[] data, int header, int index)
         {
             var block = ReadBlock(data, header, GameLayout.Get(index < 3 ? "GreatApes.HeadGraphics1" : "GreatApes.HeadGraphics2"));
-            int pointer = ProfileTable + (FirstProfile + index) * 2, address = U16(data, header + pointer);
+            int pointer = ProfileTable + (FirstProfile + index) * 2, address = U16(data, header + Locate(data, header, pointer));
             if (block == null || address < 0x8000) return null;
-            address = ProfileTable & ~0x7FFF | address & 0x7FFF;
+            address = Locate(data, header, ProfileTable) & ~0x7FFF | address & 0x7FFF;
             int at = header + address + 1;
             var pieces = new List<SpritePiece>();
             while (pieces.Count < 128 && at + 4 < data.Length && data[at] != 0x80)
@@ -146,12 +160,12 @@ namespace DBZ_LotSS_Editor
         private static Part ReadBackground(byte[] data, int header, int variant)
         {
             int graphicsPointer = GraphicsTable + data[header + ActionTable + FirstAction + variant] * 3;
-            int graphics = U16(data, header + graphicsPointer), pointer = MapTable + variant * 2, address = U16(data, header + pointer);
+            int graphics = U16(data, header + graphicsPointer), pointer = MapTable + variant * 2, address = U16(data, header + Locate(data, header, pointer));
             if (graphics < 0x8000 || address < 0x8000) return null;
             var block = ReadBlock(data, header, HexConvert.SnesToPc(data[header + graphicsPointer + 2] << 16 | graphics));
             if (block == null) return null;
 
-            address = MapTable & ~0x7FFF | address & 0x7FFF;
+            address = Locate(data, header, MapTable) & ~0x7FFF | address & 0x7FFF;
             int at = header + address, position = U16(data, at);
             var pieces = new List<SpritePiece>();
             for (at += 2; ; at += 2)
@@ -239,15 +253,15 @@ namespace DBZ_LotSS_Editor
             var bytes = Encode(part, pieces, large);
             if (bytes.Length <= part.Length)
             {
-                work.Write(part.Address, bytes);
+                work.Write(Locate(work.Data, work.Header, part.Address), bytes);
                 return;
             }
             // Whatever has the same pieces keeps having them.
             int table = part.IsBackground ? MapTable : ProfileTable + FirstProfile * 2, count = part.IsBackground ? 4 : LastProfile - FirstProfile + 1;
             var pointers = Enumerable.Range(0, count).Select(i => table + i * 2)
-                .Where(at => U16(work.Data, work.Header + at) == U16(work.Data, work.Header + part.Pointer)).ToArray();
-            if (!work.MoveInBank(part.Pointer, bytes, pointers))
-                throw new InvalidOperationException($"The assembly of {part.Name} needs {bytes.Length} bytes, but there are only {part.Length} and its bank has no free space.");
+                .Where(at => U16(work.Data, work.Header + Locate(work.Data, work.Header, at)) == U16(work.Data, work.Header + Locate(work.Data, work.Header, part.Pointer))).ToArray();
+            var used = new[] { false, true }.SelectMany(a => ReadParts(work.Data, work.Header, a)).Cast<Part>().Select(p => new MemoryChunk(p.Address, p.Length)).ToList();
+            PieceBanks.Store(work, PieceBanks.GreatApes, new MemoryChunk(part.Address, part.Length), bytes, pointers, used);
         }
 
         public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)

@@ -7,6 +7,6 @@
 		{ "Offset": "0x045D64", "Name": "Scouter Font" },
 		{ "Offset": "0x045D6C", "Name": "Item Cost" },
 		{ "Offset": "0x045D74", "Name": "Card Symbol Super" },
-		{ "Offset": "0x045D7C", "Name": "Unknown" }
+		{ "Offset": "0x045D7C", "Name": "Screen Fill" }
 	]
 }

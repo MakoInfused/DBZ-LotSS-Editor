@@ -1,0 +1,29 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.BackgroundPalettesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Map Palettes">
+    <hex:RecordPage x:Name="Records" ItemSource="BackgroundPalettes">
+        <StackPanel>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12" HorizontalAlignment="Left">
+                        <CheckBox x:Name="Own" Content="Own colors" VerticalAlignment="Center" ToolTip="Gives this map a copy of its palettes, which no other map has. Switch it off to share the colors again." />
+                        <ContentControl x:Name="Users" Margin="24,0,0,0" VerticalAlignment="Center" Focusable="False" />
+                    </DockPanel>
+                    <hex:HexScope x:Name="Place">
+                        <WrapPanel x:Name="Palettes" />
+                    </hex:HexScope>
+                    <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="The first color of each palette is never shown." />
+                </StackPanel>
+            </Border>
+            <Border x:Name="StepsCard" Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock x:Name="StepsTitle" Style="{DynamicResource Hex.Section}" />
+                    <TextBlock x:Name="StepsHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <WrapPanel x:Name="StepPalettes" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>

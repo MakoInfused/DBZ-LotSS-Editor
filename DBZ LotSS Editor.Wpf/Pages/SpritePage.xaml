@@ -6,24 +6,30 @@
     <hex:RecordPage x:Name="Records" CanEditList="True">
         <Border Style="{DynamicResource Hex.Card}">
             <StackPanel>
-            <hex:HexField Header="Preview palette" Width="360" HorizontalAlignment="Left">
+            <hex:HexField Header="Preview palette" ToolTip="The colors to show and export the graphics with. It does not change the game. Your choice is saved in the list of the editor." Width="360" HorizontalAlignment="Left">
                 <hex:ChoiceBox x:Name="PaletteChoice" />
             </hex:HexField>
             <TabControl x:Name="Tabs">
-            <TabItem Header="Tiles">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Tiles" ToolTip="The graphics as they are in the ROM, in squares of 8 x 8 pixels" />
+                </TabItem.Header>
                 <StackPanel>
                     <hex:HexImage x:Name="Sprite" Header="Tiles" Zoom="3" />
                     <TextBlock x:Name="SharedTiles" Style="{DynamicResource Hex.Hint}" />
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Assembly">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Assembly" ToolTip="The pieces a pose is put together from, and where they are" />
+                </TabItem.Header>
                 <StackPanel>
                     <StackPanel x:Name="FrameSettings">
                         <TextBlock Text="Frames" Style="{DynamicResource Hex.Section}" />
                         <WrapPanel>
-                            <hex:HexField Header="Width in tiles"><hex:NumberBox x:Name="FrameWidth" Minimum="1" Maximum="16" /></hex:HexField>
-                            <hex:HexField Header="Height in tiles"><hex:NumberBox x:Name="FrameHeight" Minimum="1" Maximum="16" /></hex:HexField>
-                            <hex:HexField Header="Tiles of a frame" Width="260">
+                            <hex:HexField Header="Width in tiles" ToolTip="How wide one picture is, in tiles of 8 pixels"><hex:NumberBox x:Name="FrameWidth" Minimum="1" Maximum="16" /></hex:HexField>
+                            <hex:HexField Header="Height in tiles" ToolTip="How high one picture is, in tiles of 8 pixels"><hex:NumberBox x:Name="FrameHeight" Minimum="1" Maximum="16" /></hex:HexField>
+                            <hex:HexField Header="Tiles of a frame" ToolTip="How the tiles of one picture are stored in the ROM" Width="260">
                                 <ComboBox x:Name="FrameOrder">
                                     <ComboBoxItem Content="Next to each other on the sheet" />
                                     <ComboBoxItem Content="One after the other" />
@@ -35,8 +41,14 @@
                     <local:AssemblyView x:Name="Assembly" />
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Spritesheet"><local:SheetView x:Name="Sheet" /></TabItem>
-            <TabItem Header="Pose"><local:PoseView x:Name="PoseViewer" /></TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Spritesheet" ToolTip="All poses in one picture, to export, edit and import them" />
+                </TabItem.Header><local:SheetView x:Name="Sheet" /></TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Pose" ToolTip="One finished pose in its real size and place" />
+                </TabItem.Header><local:PoseView x:Name="PoseViewer" /></TabItem>
             </TabControl>
             </StackPanel>
         </Border>

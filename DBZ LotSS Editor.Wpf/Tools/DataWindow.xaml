@@ -8,23 +8,23 @@
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="AcceptButton" Content="Apply" MinWidth="88" Style="{DynamicResource Hex.AccentButton}" />
-                    <Button Content="Cancel" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
+                    <Button x:Name="AcceptButton" ToolTip="Writes the changed bytes. They are one step which can be undone." Content="Apply" MinWidth="88" Style="{DynamicResource Hex.AccentButton}" />
+                    <Button Content="Cancel" ToolTip="Closes this window without changing anything (Esc)" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
                 </StackPanel>
                 <TextBlock x:Name="Message" Style="{DynamicResource Hex.Hint}" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
         <WrapPanel DockPanel.Dock="Top" Margin="20,16,20,4">
             <TextBox x:Name="SearchText" Width="220" ToolTip="Text or hex bytes to look for (Ctrl+F)" />
-            <ComboBox x:Name="SearchMode" Width="110" Margin="8,0,0,0" SelectedIndex="0">
+            <ComboBox x:Name="SearchMode" ToolTip="What you enter for the search: bytes such as A9 0F, text of the game, or normal text" Width="110" Margin="8,0,0,0" SelectedIndex="0">
                 <ComboBoxItem Content="Hex" />
                 <ComboBoxItem Content="Game text" />
                 <ComboBoxItem Content="ASCII" />
             </ComboBox>
-            <Button x:Name="PreviousButton" Content="Previous" Margin="8,0,0,0" ToolTip="Shift+F3" />
-            <Button x:Name="NextButton" Content="Next" Margin="8,0,0,0" ToolTip="F3" />
-            <Button x:Name="GoToButton" Content="Go to…" Margin="8,0,0,0" ToolTip="Ctrl+G" />
-            <CheckBox x:Name="UseFontTable" Content="Show game text" IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center" />
+            <Button x:Name="PreviousButton" Content="Previous" Margin="8,0,0,0" ToolTip="Finds the place before this one (Shift+F3)" />
+            <Button x:Name="NextButton" Content="Next" Margin="8,0,0,0" ToolTip="Finds the next place (F3)" />
+            <Button x:Name="GoToButton" Content="Go to…" Margin="8,0,0,0" ToolTip="Shows a certain address (Ctrl+G)" />
+            <CheckBox x:Name="UseFontTable" ToolTip="Shows the letters of the game beside the bytes, from the font table. Otherwise normal text." Content="Show game text" IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center" />
         </WrapPanel>
         <hexa:HexEditor x:Name="Editor" Margin="20,8,20,16" />
     </DockPanel>

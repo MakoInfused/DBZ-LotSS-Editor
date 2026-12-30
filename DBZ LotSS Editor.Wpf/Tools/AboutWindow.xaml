@@ -5,7 +5,7 @@
         Title="About" Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
-            <Button Content="OK" MinWidth="88" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
+            <Button Content="OK" ToolTip="Closes this window (Esc)" MinWidth="88" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
         </Border>
         <StackPanel Margin="24,20">
             <TextBlock x:Name="Product" Style="{DynamicResource Hex.Heading}" TextWrapping="Wrap" />

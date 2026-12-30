@@ -1,0 +1,15 @@
+Namek: Plain
+Namek 3: Cave
+Namek: Shore
+Namek 2: Cave A and C
+Namek: Rocks
+Namek 1: Cave
+Namek: Water
+Earth
+Red Cave (Unused)
+Earth: Water
+King Kai's Planet
+Goku's Spaceship
+Green Cave (Unused)
+Earth 1: Cave, Namek 2: Cave B
+Blue Cave (Unused)

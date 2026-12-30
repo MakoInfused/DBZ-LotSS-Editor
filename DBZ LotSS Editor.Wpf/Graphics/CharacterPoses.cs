@@ -224,8 +224,7 @@ namespace DBZ_LotSS_Editor
             if (bytes.Length <= frame.Length) work.Write(frame.Address, bytes);
             else
             {
-                if (!work.MoveInBank(At("FramePointersEnd"), bytes, Pointers(work.Data, work.Header, frame.Address)))
-                    throw new InvalidOperationException($"This frame needs {bytes.Length} bytes, but there are only {frame.Length} and its bank has no free space.");
+                StoreFrame(work, new MemoryChunk(frame.Address, frame.Length), bytes, Pointers(work.Data, work.Header, frame.Address));
             }
             work.Commit(new ChangeSource(pose.Name, _owner));
         }
@@ -512,7 +511,7 @@ namespace DBZ_LotSS_Editor
                 }
 
             foreach (var chunk in space) work.Write(chunk.Address, Enumerable.Repeat((byte)0xFF, chunk.Length).ToArray());
-            // Large ones first, because they are harder to place. The free space is only looked for when this one is given away.
+            // Large ones first, because they are harder to place. The bank in the expanded storage is only used when this one is given away.
             var rest = new List<KeyValuePair<byte[], int[]>>();
             foreach (var write in writes.OrderByDescending(w => w.Key.Length))
             {
@@ -520,15 +519,14 @@ namespace DBZ_LotSS_Editor
                 if (chunk != null)
                 {
                     work.Write(chunk.Address, write.Key);
-                    foreach (int pointer in write.Value) work.Write(pointer, HexConvert.WriteNumber(HexConvert.PcToSnes(chunk.Address) & 0xFFFF, 2, Endian.Little));
+                    foreach (int pointer in write.Value) PieceBanks.Point(work, PieceBanks.Characters, pointer, chunk.Address);
                     space.Remove(chunk);
                     if (chunk.Length > write.Key.Length) space.Add(new MemoryChunk(chunk.Address + write.Key.Length, chunk.Length - write.Key.Length));
                 }
                 else rest.Add(write);
             }
             foreach (var write in rest)
-                if (!work.MoveInBank(At("FramePointersEnd"), write.Key, write.Value))
-                    throw new InvalidOperationException($"The new assembly needs {writes.Sum(w => w.Key.Length):N0} bytes. The frames of all characters have to be in one bank, which has no free space left.");
+                StoreFrame(work, null, write.Key, write.Value);
 
             void Add(int address, int length, byte[] bytes, int[] pointers, bool isShared)
             {
@@ -550,9 +548,19 @@ namespace DBZ_LotSS_Editor
         internal static IEnumerable<int> FramePointers() =>
             Enumerable.Range(0, (At("FramePointersEnd") - At("FramePointers")) / 2).Select(i => At("FramePointers") + i * 2);
 
-        internal static int FrameAddress(byte[] data, int header, int pointer) => Bank(pointer) | U16(data, header + pointer) & 0x7FFF;
+        /// <summary>The frames can be in a bank of the expanded storage. Pointers always have their original place here.</summary>
+        internal static int Locate(byte[] data, int header, int address) => PieceBanks.Locate(PieceBanks.Characters, data, header, address);
 
-        internal static int[] Pointers(byte[] data, int header, int address) => FramePointers().Where(p => FrameAddress(data, header, p) == address && U16(data, header + p) >= 0x8000).ToArray();
+        internal static int FrameAddress(byte[] data, int header, int pointer) => Bank(Locate(data, header, pointer)) | U16(data, header + Locate(data, header, pointer)) & 0x7FFF;
+
+        internal static void StoreFrame(RomWorkspace work, MemoryChunk old, byte[] bytes, int[] pointers)
+        {
+            IEnumerable<MemoryChunk> All() => FramePointers().Select(p => FrameAddress(work.Data, work.Header, p)).Distinct()
+                .Select(a => ReadPieces(work.Data, work.Header, a, out int length, out _) == null ? null : new MemoryChunk(a, length)).Where(c => c != null).ToList();
+            PieceBanks.Store(work, PieceBanks.Characters, old, bytes, pointers, All());
+        }
+
+        internal static int[] Pointers(byte[] data, int header, int address) => FramePointers().Where(p => FrameAddress(data, header, p) == address && U16(data, header + Locate(data, header, p)) >= 0x8000).ToArray();
 
         internal static bool Contains(SpriteItem item, int pointer) =>
             item.Frames?.Any(l => pointer >= HexConvert.ToInt(l.Offset) && pointer < HexConvert.ToInt(l.Offset) + l.Count * 2) == true;

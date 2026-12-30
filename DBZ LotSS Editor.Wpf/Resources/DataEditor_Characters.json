@@ -1,17 +1,17 @@
 {
 	"List": [
-		{ "Offset": "0x014155", "Name": "Goku", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014365", "Name": "Gohan", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014575", "Name": "Piccolo", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014785", "Name": "Krillin", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014995", "Name": "Tien", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014BA5", "Name": "Yamcha", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014DB5", "Name": "Chiaotzu", "CanLevel": true, "CanBattle": true, "CanTransform": true },
-		{ "Offset": "0x014FC5", "Name": "Vegeta", "CanLevel": true, "CanBattle": true, "CanTransform": false },
-		{ "Offset": "0x0135F0", "Name": "Nail", "CanLevel": false, "CanBattle": true, "CanTransform": false },
-		{ "Offset": "0x0135FE", "Name": "Tsumari", "CanLevel": false, "CanBattle": true, "CanTransform": false },
-		{ "Offset": "0x01360C", "Name": "Mai-ma", "CanLevel": false, "CanBattle": true, "CanTransform": false },
-		{ "Offset": "0x0151D5", "Name": "Dende", "CanLevel": true, "CanBattle": true, "CanTransform": false },
-		{ "Offset": "0x014155", "Name": "Emi", "CanLevel": false, "CanBattle": false, "CanTransform": false }
+		{ "Offset": "0x014155", "Name": "Goku", "MapSprites": ["0x0781F7", "0x07B171"] },
+		{ "Offset": "0x014365", "Name": "Gohan", "MapSprites": ["0x0789F7", "0x07B2CE"] },
+		{ "Offset": "0x014575", "Name": "Piccolo", "MapSprites": ["0x078F7E"] },
+		{ "Offset": "0x014785", "Name": "Krillin", "MapSprites": ["0x079F59"] },
+		{ "Offset": "0x014995", "Name": "Tien", "MapSprites": ["0x07A3B9"] },
+		{ "Offset": "0x014BA5", "Name": "Yamcha", "MapSprites": ["0x07A241", "0x07A3B9"] },
+		{ "Offset": "0x014DB5", "Name": "Chiaotzu", "MapSprites": ["0x07A3B9"] },
+		{ "Offset": "0x014FC5", "Name": "Vegeta", "MapSprites": ["0x07B8E1", "0x07CB48"] },
+		{ "Offset": "0x0135F0", "Name": "Nail", "MapSprites": ["0x07BCD6"] },
+		{ "Offset": "0x0135FE", "Name": "Tsumari", "MapSprites": ["0x07BCD6"] },
+		{ "Offset": "0x01360C", "Name": "Mai-ma", "MapSprites": ["0x07BCD6"] },
+		{ "Offset": "0x0151D5", "Name": "Dende", "MapSprites": ["0x07BCD6"] },
+		{ "Offset": "0x0136AC", "Name": "Emi" }
 	]
 }

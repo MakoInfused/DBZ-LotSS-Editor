@@ -7,24 +7,28 @@
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="AcceptButton" Content="Save" MinWidth="88" Style="{DynamicResource Hex.AccentButton}" />
-                    <Button Content="Cancel" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
+                    <Button x:Name="AcceptButton" ToolTip="Uses this table from now on and saves it" Content="Save" MinWidth="88" Style="{DynamicResource Hex.AccentButton}" />
+                    <Button Content="Cancel" ToolTip="Closes this window without changing anything (Esc)" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
                 </StackPanel>
                 <TextBlock x:Name="Problem" Foreground="{DynamicResource Hex.Error}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
             </DockPanel>
         </Border>
         <DockPanel Margin="20">
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                <Button x:Name="AddButton" Content="Add" Margin="0,0,8,0" />
-                <Button x:Name="RemoveButton" Content="Remove" Margin="0,0,8,0" />
-                <Button x:Name="ImportButton" Content="Import…" Margin="0,0,8,0" />
-                <Button x:Name="ExportButton" Content="Export…" Margin="0,0,8,0" />
-                <Button x:Name="ResetButton" Content="Reset to default" />
+                <Button x:Name="AddButton" ToolTip="Adds a code" Content="Add" Margin="0,0,8,0" />
+                <Button x:Name="RemoveButton" ToolTip="Deletes the selected codes" Content="Remove" Margin="0,0,8,0" />
+                <Button x:Name="ImportButton" ToolTip="Reads a table from a .tbl file" Content="Import…" Margin="0,0,8,0" />
+                <Button x:Name="ExportButton" ToolTip="Saves this table as a .tbl file" Content="Export…" Margin="0,0,8,0" />
+                <Button x:Name="ResetButton" ToolTip="Brings back the table the editor came with" Content="Reset to default" />
             </WrapPanel>
             <DataGrid x:Name="Entries" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" CanUserResizeRows="False" FontFamily="Consolas">
                 <DataGrid.Columns>
-                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Code" Width="110" Binding="{Binding Code}" />
-                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Text" Width="*" Binding="{Binding Text}" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Code" Width="110" Binding="{Binding Code}">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The byte or bytes in the ROM" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Text" Width="*" Binding="{Binding Text}">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The letters it stands for" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

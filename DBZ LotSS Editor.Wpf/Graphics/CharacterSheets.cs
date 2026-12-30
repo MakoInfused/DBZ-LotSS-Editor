@@ -145,10 +145,8 @@ namespace DBZ_LotSS_Editor
                 return target;
             }
 
-            if (!work.MoveInBank(Bank(address), packed, sheets.Select(i => At("Sheets") + i * EntrySize).ToArray()))
-                throw new InvalidOperationException($"The compressed graphics need {packed.Length:N0} bytes, but there are only {length:N0} and their bank has no free space. "
-                    + (isExpanded ? "They cannot go to the expanded storage, because another change to the game is where it loads them." : ExpandedStorage.Advice(rom)));
-            return Address(work.Data, work.Header, sheets[0]);
+            throw new InvalidOperationException($"The compressed graphics need {packed.Length:N0} bytes, but there are only {length:N0}. "
+                + (isExpanded ? "They cannot go to the expanded storage, because another change to the game is where it loads them." : ExpandedStorage.Advice(rom)));
         }
 
         /// <summary>Changes the two places of the program. Returns false when something else is there than expected.</summary>

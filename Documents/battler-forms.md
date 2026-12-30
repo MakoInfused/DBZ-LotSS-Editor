@@ -27,7 +27,7 @@ The game does not decide by the sprite who is a great ape. It looks at the **kin
 | Battler | Kind |
 |---|---|
 | 0x10 Gohan (Oozaru), 0x4C Golden Oozaru, 0x4D Gohan (Oozaru) | 0x89 |
-| 0x11 Vegeta (Oozaru), 0x4F Vegeta (Oozaru) | 0x8F |
+| 0x11 Vegeta (Oozaru), 0x4F Golden Armored (Oozaru) | 0x8F |
 
 In one place these five numbers are fixed in the program, at 0x00F663. It is used for the overview.
 When a battler becomes a great ape or stops being one, the editor replaces this by a shorter routine which reads the kind.
@@ -39,3 +39,22 @@ It gives the same result for the original battlers. If other code is there alrea
   The page of the battlers shows a warning with the groups.
 * The colors of the great apes are fixed, whatever battle palette is set. They are under Palettes, Great Apes.
 * Events of the story still use the battler numbers. When the moon turns Gohan into a great ape, he becomes battler 0x10.
+
+## Battlers without a sprite
+
+The original game has no value for this. The battlers 55 to 5F (gravity) have the sprite of Goku in their data, and in a normal battle they are
+drawn like that, with wrong colors. They are only used in the gravity training: a kind of battle (bit 7 of `$01D6`) which the story starts with a
+command of its own, and which never draws the enemy.
+
+*No sprite in battle* on the page Database: Battlers adds a block of the expanded storage (module 7 in the address table) with a list of 128 bytes,
+one for each battler, and a routine behind it. The game calls it where it draws a battler (`05:9B21`) and his shadow (`05:C216`).
+`HiddenSprites.json` has the routine and both places. In the gravity training the enemy stays invisible, because the game loads nothing for him there.
+
+## Battlers of the same character
+
+| Battler | When |
+| --- | --- |
+| 39 | Goku after the training with King Kai |
+| 3A | Goku while he uses the Kaioken. The game sets it with the skill, and goes back to 39 when it is over |
+| 3D, 41, 44 - 46 | Piccolo, Krillin, Tien, Yamcha and Chiaotzu after the training with King Kai (`03:D203`, table at `0x1D249`) |
+| 42, 43, 47 - 49 | Gohan, Krillin, Tien, Yamcha and Chiaotzu with their unlocked potential (`03:CFC8`, table at `0x1CFFC`) |

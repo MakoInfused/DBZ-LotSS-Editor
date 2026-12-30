@@ -11,9 +11,8 @@ namespace DBZ_LotSS_Editor
 {
     public sealed class CharacterItem : DefinitionItem
     {
-        [JsonProperty(Order = 3)] public bool CanLevel { get; set; }
-        [JsonProperty(Order = 4)] public bool CanBattle { get; set; }
-        [JsonProperty(Order = 5)] public bool CanTransform { get; set; }
+        /// <summary>The addresses of the sprites which show this character on the maps, like in the list of these sprites. The game has no such table.</summary>
+        [JsonProperty(Order = 6, NullValueHandling = NullValueHandling.Ignore)] public List<string> MapSprites { get; set; }
     }
 
     /// <summary>A part of a table of pointers to frames, which show the tiles of a sheet.</summary>
@@ -129,17 +128,53 @@ namespace DBZ_LotSS_Editor
             problem = TextStorage.Load(Path.Combine(Folder, TextStorage.FileName), Resource(TextStorage.FileName));
             if (problem != null) Errors.Add(problem);
 
-            foreach (string name in new[] { "Battlers", "Skills", "Items", "Shops", "Dialogues", "Groups", "Maps" })
+            foreach (string name in new[] { "Battlers", "Skills", "Items", "Shops", "Dialogues", "Groups", "Maps", MapLeaders.ListName, "CardSymbols", "OtherPortraits" })
                 DefinitionCatalog.Register(name, new StaticItemSource(ReadLines(name + ".txt")));
+
+            DefinitionCatalog.Register(SoundSets.MusicList, new AudioList(false, Path.Combine(Folder, "AudioEditor_Music.json"), ReadLines(SoundSets.MusicList + ".txt")));
+            DefinitionCatalog.Register(SoundSets.SoundList, new AudioList(true, Path.Combine(Folder, "AudioEditor_Sounds.json"), ReadLines(SoundSets.SoundList + ".txt")));
+
+            // The rooms come behind the maps, like in the game.
+            foreach (string name in new[] { MapBackgrounds.ListName, Pages.BackgroundPalettesPage.ListName })
+                DefinitionCatalog.Register(name, new StaticItemSource(ReadLines("Maps.txt").Concat(ReadLines("Interiors.txt"))));
+
+            foreach (string name in new[] { BattleBackgrounds.ListName, Pages.BattleBackgroundPalettesPage.ListName })
+                DefinitionCatalog.Register(name, new StaticItemSource(ReadLines("BattleBackgrounds.txt")));
+
+            // Everything a card is made of. The symbols go first, so that they have the same numbers as in their own list.
+            DefinitionCatalog.Register(CardPoses.ListName, new StaticItemSource(ReadLines(CardPoses.Symbols + ".txt").Concat(ReadLines("CardParts.txt"))));
 
             Characters = File<CharacterItem>("DataEditor", "Characters");
             Portraits = File<PortraitItem>("SpriteEditor", "Portraits");
-            foreach (string name in new[] { "System", "Characters", "Battlers", "Flyers" }) File<SpriteItem>("SpriteEditor", name);
-            foreach (string name in new[] { "System", "Characters", "Portraits", "Battlers", "GreatApes", "Flyers" }) File<DefinitionItem>("PaletteEditor", name);
+            foreach (string name in new[] { "System", "Characters", "Battlers", "Flyers", "Attacks" }) File<SpriteItem>("SpriteEditor", name);
+            foreach (string name in new[] { "System", "Characters", "Portraits", "Battlers", "GreatApes", "Flyers", "Attacks" }) File<DefinitionItem>("PaletteEditor", name);
             foreach (string name in new[] { "Characters", "Battlers", "Skills", "Items", "Dialogues", "Descriptions" }) File<DefinitionItem>("TextEditor", name);
             File<PlayerPaletteItem>("PaletteEditor", "Players");
+            problem = SkillScripts.Load(Path.Combine(Folder, SkillScripts.FileName), Resource(SkillScripts.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = ItemScripts.Load(Path.Combine(Folder, ItemScripts.FileName), Resource(ItemScripts.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = AttackGraphics.Load(Path.Combine(Folder, AttackGraphics.FileName), Resource(AttackGraphics.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = SkillSlots.Load(Path.Combine(Folder, SkillSlots.FileName), Resource(SkillSlots.FileName));
+            if (problem != null) Errors.Add(problem);
 
             problem = BattlerForms.Load(Path.Combine(Folder, BattlerForms.FileName), Resource(BattlerForms.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = HiddenSprites.Load(Path.Combine(Folder, HiddenSprites.FileName), Resource(HiddenSprites.FileName));
+            if (problem != null) Errors.Add(problem);
+            Errors.AddRange(CommandRoutine.All.Select(r => r.Load(Path.Combine(Folder, r.FileName), Resource(r.FileName))).Where(p => p != null));
+            problem = BattleBackgrounds.Load(Path.Combine(Folder, BattleBackgrounds.FileName), Resource(BattleBackgrounds.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = MapBackgrounds.Load(Path.Combine(Folder, MapBackgrounds.FileName), Resource(MapBackgrounds.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = PieceBanks.Load(Path.Combine(Folder, PieceBanks.FileName), Resource(PieceBanks.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = LevelTables.Load(Path.Combine(Folder, LevelTables.FileName), Resource(LevelTables.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = MusicChoice.Load(Path.Combine(Folder, MusicChoice.FileName), Resource(MusicChoice.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = SoundSets.Load(Path.Combine(Folder, SoundSets.FileName), Resource(SoundSets.FileName));
             if (problem != null) Errors.Add(problem);
             Errors.AddRange(AddressBook.Load(Folder, Resource));
             BattlerActions = LoadBattlerActions();

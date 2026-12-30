@@ -17,7 +17,6 @@ namespace DBZ_LotSS_Editor.Tools
             ReopenLastPage.IsChecked = settings.ReopenLastPage;
             CreateBackups.IsChecked = settings.CreateBackups;
             MaximumBackups.Value = settings.MaximumBackups;
-            SkipWarnings.IsChecked = settings.SkipExperimentalWarnings;
             DataManagement.SelectedValue = settings.DataManagement.ToString();
             AcceptButton.Click += (s, e) => Accept();
         }
@@ -31,10 +30,8 @@ namespace DBZ_LotSS_Editor.Tools
             settings.ReopenLastPage = ReopenLastPage.IsChecked == true;
             settings.CreateBackups = CreateBackups.IsChecked == true;
             settings.MaximumBackups = (int)MaximumBackups.Value;
-            settings.SkipExperimentalWarnings = SkipWarnings.IsChecked == true;
             settings.DataManagement = (DataManagement)Enum.Parse(typeof(DataManagement), (string)DataManagement.SelectedValue);
             settings.Save();
-            ExperimentalPanel.SkipWarnings = settings.SkipExperimentalWarnings;
             ThemeManager.Apply(settings.Theme);
             DialogResult = true;
         }

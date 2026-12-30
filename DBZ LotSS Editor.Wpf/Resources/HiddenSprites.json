@@ -1,0 +1,12 @@
+{
+	"HiddenInGame": ["0x55", "0x56", "0x57", "0x58", "0x59", "0x5A", "0x5B", "0x5C", "0x5D", "0x5E", "0x5F"],
+	"Routine": {
+		"DataLength": 128,
+		"Code": "DAC06014B00AC04014F00CA20114800AADC2142901F0F4A24114A900EBBD0000297FAABF000000FAC9006BB92000300A22800000D004B921006B6868686B22800000F003A9006BB92900297F6B",
+		"AddressesAt": [36, 49, 63],
+		"Patches": [
+			{"Address": "0x029B21", "Original": "B920003010B92100", "Changed": "22000000EAEAEAEA", "AddressAt": 1, "Target": "0xAB"},
+			{"Address": "0x02C216", "Original": "B92900297FF055", "Changed": "22000000EAF055", "AddressAt": 1, "Target": "0xBE"}
+		]
+	}
+}

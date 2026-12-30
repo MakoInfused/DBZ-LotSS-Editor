@@ -4,40 +4,92 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Global">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel MaxWidth="900" HorizontalAlignment="Left" MinWidth="560">
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Options" Style="{DynamicResource Hex.Section}" />
-                    <hex:HexCheckBox x:Name="ExpandStorage" Content="Expand storage to 4 MB"
-                                      ToolTip="Makes the ROM four times as large. While this is on, graphics which no longer fit in their old place are always moved to the new area from 0x100000 on. Without it, they go to parts of the original area which only look unused.">
-                        <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.RomSize}" On="0x0C" Off="0x0A" /></hex:HexCheckBox.Patches>
-                    </hex:HexCheckBox>
-                    <hex:HexCheckBox x:Name="DebugMenu" Content="Debug menu">
-                        <hex:HexCheckBox.Patches>
-                            <hex:HexPatch Offset="{local:Address Global.DebugMenu1}" Length="2" On="0xA90A" Off="0xA90F" />
-                            <hex:HexPatch Offset="{local:Address Global.DebugMenu2}" On="0x07" Off="0x05" />
-                        </hex:HexCheckBox.Patches>
-                    </hex:HexCheckBox>
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Starting party" Style="{DynamicResource Hex.Section}" />
-                    <hex:HexScope Offset="{local:Address Global.Party1}">
-                        <WrapPanel>
-                            <hex:HexField Header="Member 1" Width="340"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level1" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
-                        </WrapPanel>
-                    </hex:HexScope>
-                    <hex:HexScope Offset="{local:Address Global.Party2}">
-                        <WrapPanel>
-                            <hex:HexField Header="Member 2" Width="340"><hex:HexComboBox x:Name="Character2" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            <hex:HexField Header="Level"><hex:HexNumberBox x:Name="Level2" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
-                        </WrapPanel>
-                    </hex:HexScope>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+    <TabControl x:Name="Tabs">
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Options" ToolTip="The size of the ROM, commands for items and the debug menu" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <hex:HexCheckBox x:Name="ExpandStorage" Content="Expand storage to 4 MB"
+                                          ToolTip="Makes the ROM four times as large. While this is on, graphics which no longer fit in their old place are always moved to the new area from 0x100000 on. Without it, the editor refuses changes which need more space than there was.">
+                            <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.RomSize}" On="0x0C" Off="0x0A" /></hex:HexCheckBox.Patches>
+                        </hex:HexCheckBox>
+                        <CheckBox x:Name="ItemCommands" Content="Item commands" ToolTipService.ShowOnDisabled="True"
+                                  ToolTip="Lets you convert items to commands, which can be added, removed and changed on the Items page. Adds a small routine to the ROM for that, which needs the expanded storage. Items which are not converted keep their original code." />
+                        <hex:HexCheckBox x:Name="DebugMenu" ToolTip="Shows the hidden test menu of the developers when a new game is started" Content="Debug menu">
+                            <hex:HexCheckBox.Patches>
+                                <hex:HexPatch Offset="{local:Address Global.DebugMenu1}" Length="2" On="0xA90A" Off="0xA90F" />
+                                <hex:HexPatch Offset="{local:Address Global.DebugMenu2}" On="0x07" Off="0x05" />
+                            </hex:HexCheckBox.Patches>
+                        </hex:HexCheckBox>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Party" ToolTip="Who is in the party when a new game starts" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Starting party" Style="{DynamicResource Hex.Section}" />
+                        <hex:HexScope Offset="{local:Address Global.Party1}">
+                            <WrapPanel>
+                                <hex:HexField Header="Member 1" ToolTip="Who is in the party when a new game starts" Width="340"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                <hex:HexField Header="Level" ToolTip="The level of this character when a new game starts. See the remark below about high levels."><hex:HexNumberBox x:Name="Level1" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
+                            </WrapPanel>
+                        </hex:HexScope>
+                        <hex:HexScope Offset="{local:Address Global.Party2}">
+                            <WrapPanel>
+                                <hex:HexField Header="Member 2" ToolTip="Who is in the party when a new game starts" Width="340"><hex:HexComboBox x:Name="Character2" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                <hex:HexField Header="Level" ToolTip="The level of this character when a new game starts. See the remark below about high levels."><hex:HexNumberBox x:Name="Level2" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
+                            </WrapPanel>
+                        </hex:HexScope>
+                        <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Above level 1, or level 8 for Krillin, Tien, Yamcha and Chiaotzu, the game does not add up the levels before: the character starts with too little battle power and KI, only what this one level adds. HP and Speed are right." />
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Battles" ToolTip="The random battle power of the enemies" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Random battle power of enemies" Style="{DynamicResource Hex.Section}" />
+                        <TextBlock Text="The last digit of the battle power of a battler chooses one of these amounts. The game adds or subtracts it at random when the battler is an enemy. All battlers share them." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <hex:HexScope Offset="{local:Address Global.RandomBattlePower}">
+                            <WrapPanel>
+                                <hex:HexField Header="Ends with 0 or 8" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower0" Offset="0x00" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 1 or 9" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower1" Offset="0x02" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 2" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower2" Offset="0x04" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 3" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower3" Offset="0x06" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 4" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower4" Offset="0x08" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 5" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower5" Offset="0x0A" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 6" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower6" Offset="0x0C" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                <hex:HexField Header="Ends with 7" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower7" Offset="0x0E" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                            </WrapPanel>
+                        </hex:HexScope>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Music" ToolTip="Which song plays on the maps and in battles" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Which song plays on each kind of map and in each kind of battle. A single map can have its own music under Database: Maps, and a group of enemies under Database: Groups. New songs can be added under Audio: Music." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <WrapPanel x:Name="Music" />
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
 </UserControl>

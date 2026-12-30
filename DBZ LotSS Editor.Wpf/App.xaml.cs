@@ -12,11 +12,12 @@ namespace DBZ_LotSS_Editor
         {
             base.OnStartup(e);
             DispatcherUnhandledException += OnUnhandledException;
+            HexTools.Wpf.DropDownSearch.IsSearchableByDefault = true;
             AppSettings.Load();
             Definitions.Load();
             AddressBook.Attach(HexTools.Core.RomDocument.Current);
+            LevelTables.Attach(HexTools.Core.RomDocument.Current);
             ThemeManager.Apply(AppSettings.Current.Theme);
-            ExperimentalPanel.SkipWarnings = AppSettings.Current.SkipExperimentalWarnings;
 
             MainWindow = new MainWindow();
             MainWindow.Show();

@@ -1,0 +1,45 @@
+{
+	"WithoutStrength": [ "0x04", "0x0B", "0x1A", "0x1E", "0x1F", "0x22", "0x25", "0x2C", "0x2D", "0x2E", "0x2F", "0x31", "0x33", "0x40" ],
+	"Effects": [
+		{
+			"Skill": "0x2C", "Name": "More battle power", "Hint": "Raises the battle power of the user until the battle is over. It works only once for each fighter in a battle.",
+			"Patch": { "Address": "0x02A70F",
+				"Original": "BF88A9052D2915D050BF88A9050D29158D291520B2B6C220B907008500E220B909008502460266016600B90100C92FD006460266016600C220B90700186500990700E220B909006502990900900BA9FF990700990800990900A9048DB600",
+				"Changed": "BF88A9050C2915D04B20B2B6A28000B90100C92FD003A240008EED17C220B907008DEA17B908008DEB175A226C801C7AC22018B907006DF017990700E220B909006DF217990900900BA9FF990700990800990900A90485B68004EAEAEAEA" },
+			"Values": [
+				{ "Name": "More battle power (%)", "Description": "50 makes 150 % of the normal battle power. The game counts in steps of 1/256.", "Address": "0x02A71C", "Length": 2, "Unit": 2.56, "Maximum": 900, "Original": 50 },
+				{ "Name": "For battler", "NewRow": true, "Description": "One battler can have a boost of his own. In the original game this is Jeice, who gets less than the others.", "Address": "0x02A722", "Length": 1, "ItemSource": "Battlers", "Original": 47 },
+				{ "Name": "Boost for battler (%)", "Description": "The battler on the left gets this boost instead of the one above, not on top of it.", "Address": "0x02A726", "Length": 2, "Unit": 2.56, "Maximum": 900, "Original": 25 }
+			]
+		},
+		{
+			"Skill": "0x25", "Name": "More defense", "Hint": "Raises the defense of a fighter on the side of the enemies, chosen at random.",
+			"Values": [
+				{ "Name": "More defense", "Description": "Is added to the defense for the rest of the battle. The highest defense is 255.", "Address": "0x02A370", "Length": 1, "Maximum": 255 }
+			]
+		},
+		{ "Skill": "0x04", "Name": "Stun", "IsCopy": true, "Hint": "When the battle power of the user is at least as high as the one of the target, it works in 2 of 4 cases, for one or two turns. Otherwise in 1 of 4 cases, for one turn." },
+		{ "Skill": "0x1F", "Name": "Stun", "Hint": "When the battle power of the user is at least as high as the one of the target, it works in 2 of 4 cases, for one or two turns. Otherwise in 1 of 4 cases, for one turn." },
+		{ "Skill": "0x1A", "Name": "Stun", "Hint": "When the battle power of the user is at least as high as the one of the target, it works in 2 of 4 cases, otherwise in 1 of 4. The target cannot act for one turn." },
+		{ "Skill": "0x22", "Name": "Stun", "Hint": "Freezes the target for one turn, in 1 of 4 cases for two. From then on, the defense of the target counts only three quarters." },
+		{ "Skill": "0x31", "Name": "Stun", "Hint": "When it hits, the target cannot act for one or two turns. From then on, its defense counts only three quarters." },
+		{ "Skill": "0x0C", "Name": "Less defense", "KeepsDamage": true, "Hint": "Lowers the defense of the target to three quarters, once for each ally in a battle." },
+		{ "Skill": "0x2D", "Name": "Drain KI", "Hint": "When it hits, the target loses a part of its highest KI. How much is chosen at random." },
+		{ "Skill": "0x2F", "Name": "Drain HP", "Hint": "When it hits, the user takes a quarter of the HP which the target has." },
+		{ "Skill": "0x0B", "Name": "Transform", "IsFixed": true, "Hint": "The fighter becomes another one. The script shows it, and the battle after it is a part of the game." },
+		{ "Skill": "0x1E", "Name": "Great ape", "IsFixed": true, "Hint": "The user becomes a great ape with 10 times the battle power." },
+		{ "Skill": "0x2E", "Name": "Swap bodies", "IsFixed": true, "Hint": "The user takes the body of the target." },
+		{ "Skill": "0x33", "Name": "Kaioken", "IsFixed": true, "Hint": "The user becomes Goku (Kaioken) until the end of the battle. For somebody else, add “Change battler” with his own new form: that is used instead. The skill already raises the battle power by itself." },
+		{ "Skill": "0x40", "Name": "Copy", "IsFixed": true, "Hint": "Uses up all KI of the user." }
+	],
+	"Versions": [
+		{ "Skill": "0x35", "Hint": "Charging adds no damage by itself. After enough charges the game switches to another skill.", "Cases": [ { "When": "Fewer than 5 charges", "Skill": "0x35" }, { "When": "5 charges or more", "Skill": "0x36" } ] },
+		{ "Skill": "0x38", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-5", "Skill": "0x02" }, { "When": "Card 6-Z", "Skill": "0x03" } ] },
+		{ "Skill": "0x39", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-3", "Skill": "0x02" }, { "When": "Card 4-6", "Skill": "0x03" }, { "When": "Card 7-Z", "Skill": "0x0A" } ] },
+		{ "Skill": "0x3A", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-3", "Skill": "0x06" }, { "When": "Card 4-6", "Skill": "0x07" }, { "When": "Card 7-Z", "Skill": "0x08" } ] },
+		{ "Skill": "0x3B", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-5", "Skill": "0x0E" }, { "When": "Card 6-Z", "Skill": "0x0F" } ] },
+		{ "Skill": "0x3C", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-5", "Skill": "0x15" }, { "When": "Card 6-Z", "Skill": "0x16" } ] },
+		{ "Skill": "0x3D", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-5", "Skill": "0x17" }, { "When": "Card 6-Z", "Skill": "0x18" } ] },
+		{ "Skill": "0x3E", "Hint": "The attack value of the card decides which version is used.", "Cases": [ { "When": "Card 1-5", "Skill": "0x13" }, { "When": "Card 6-Z", "Skill": "0x37" } ] }
+	]
+}
