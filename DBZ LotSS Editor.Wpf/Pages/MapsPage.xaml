@@ -4,124 +4,154 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Maps">
-    <hex:RecordPage x:Name="Records" ItemSource="Maps">
-            <StackPanel>
-                <Border Style="{DynamicResource Hex.Card}">
-                    <StackPanel>
-                        <TextBlock Text="Map" Style="{DynamicResource Hex.Section}" />
-                        <hex:HexField Header="Graphics" Width="340" HorizontalAlignment="Left" ToolTip="What this map looks like. The pencil opens it under Sprites: Maps, where it can be exported and imported.">
-                            <hex:ChoiceBox x:Name="Picture" IsFixed="True" />
-                        </hex:HexField>
-                        <hex:HexScope Offset="{local:Address Maps.Leader}" Stride="2">
-                          <StackPanel Orientation="Horizontal">
-                            <hex:HexField Header="Leader" Width="340" ToolTip="Who walks and flies around on this map. It does not matter who is in the party. Some scenes of the story show somebody else for a while. The pencil opens the sprite.">
-                                <hex:HexComboBox x:Name="Leader" ItemSource="MapLeaders" KeyFormat="Index" Length="1" />
-                            </hex:HexField>
-                            <hex:ItemPicture Source="{Binding ElementName=Leader}" ToolTip="The sprite as it is on the maps" Zoom="2" Width="48" Height="48" VerticalAlignment="Center" />
-                          </StackPanel>
-                        </hex:HexScope>
-                        <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,-6,0,14" Text="The game only has walking and flying sprites for these three." />
-                        <hex:HexField Header="Music" Width="340" HorizontalAlignment="Left" ToolTip="What plays on this map. The original game only decides this for each kind of map, so own music needs the expanded storage. Houses and shops keep the music for rooms. New songs can be added under Audio: Music.">
-                            <hex:ChoiceBox x:Name="Music" />
-                        </hex:HexField>
+    <hex:RecordPage x:Name="Records" ItemSource="Maps" IsContentScrolled="False">
+        <TabControl x:Name="Tabs">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="General" ToolTip="Graphics, leader and music" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <hex:HexField Header="Graphics" Width="340" HorizontalAlignment="Left" ToolTip="What this map looks like. The pencil opens it under Sprites: Maps, where it can be exported and imported.">
+                                    <hex:ChoiceBox x:Name="Picture" IsFixed="True" />
+                                </hex:HexField>
+                                <hex:HexScope Offset="{local:Address Maps.Leader}" Stride="2">
+                                  <StackPanel Orientation="Horizontal">
+                                    <hex:HexField Header="Leader" Width="340" ToolTip="Who walks and flies around on this map. It does not matter who is in the party. Some scenes of the story show somebody else for a while. The pencil opens the sprite.">
+                                        <hex:HexComboBox x:Name="Leader" ItemSource="MapLeaders" KeyFormat="Index" Length="1" />
+                                    </hex:HexField>
+                                    <hex:ItemPicture Source="{Binding ElementName=Leader}" ToolTip="The sprite as it is on the maps" Zoom="2" Width="48" Height="48" VerticalAlignment="Center" />
+                                  </StackPanel>
+                                </hex:HexScope>
+                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,-6,0,14" Text="The game only has walking and flying sprites for these three." />
+                                <hex:HexField Header="Music" Width="340" HorizontalAlignment="Left" ToolTip="What plays on this map. The original game only decides this for each kind of map, so own music needs the expanded storage. Houses and shops keep the music for rooms. New songs can be added under Audio: Music.">
+                                    <hex:ChoiceBox x:Name="Music" />
+                                </hex:HexField>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
-                <Border Style="{DynamicResource Hex.Card}">
-                    <StackPanel>
-                        <TextBlock Text="Random battles" Style="{DynamicResource Hex.Section}" />
-                        <DockPanel>
-                            <Border x:Name="Areas" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" ToolTip="The map from above. Every square is one screen, and its number is the area it belongs to. Without a number, there are no battles." />
-                            <TextBlock x:Name="Hint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
-                        </DockPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Random Battles" ToolTip="Which groups of enemies attack on this map, and how often" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border x:Name="Areas" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" ToolTip="The map from above. Every square is one screen, and its number is the area it belongs to. Without a number, there are no battles." />
+                                    <TextBlock x:Name="Hint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <TabControl x:Name="AreaTabs">
+                            <TabItem x:Name="Area1">
+                                <TabItem.Header>
+                                    <TextBlock Text="Area 1" ToolTip="The battles on the squares with this number" />
+                                </TabItem.Header>
+                                <Border Style="{DynamicResource Hex.Card}">
+                                    <StackPanel>
+                                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
+                                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area1Rate" Offset="0x01" Length="1" Maximum="15" /></hex:HexField>
+                                        </hex:HexScope>
+                                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
+                                          <StackPanel>
+                                            <WrapPanel>
+                                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group1" Offset="0x00" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group3" Offset="0x02" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group5" Offset="0x04" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group7" Offset="0x06" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                            </WrapPanel>
+                                            <Expander Header="Groups Which Never Appear" ToolTip="Shows the groups 2, 4, 6 and 8">
+                                              <StackPanel>
+                                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
+                                                <WrapPanel>
+                                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group2" Offset="0x01" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group4" Offset="0x03" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group6" Offset="0x05" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group8" Offset="0x07" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                </WrapPanel>
+                                              </StackPanel>
+                                            </Expander>
+                                          </StackPanel>
+                                        </hex:HexScope>
+                                    </StackPanel>
+                                </Border>
+                            </TabItem>
+                            <TabItem x:Name="Area2">
+                                <TabItem.Header>
+                                    <TextBlock Text="Area 2" ToolTip="The battles on the squares with this number" />
+                                </TabItem.Header>
+                                <Border Style="{DynamicResource Hex.Card}">
+                                    <StackPanel>
+                                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
+                                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area2Rate" Offset="0x02" Length="1" Maximum="15" /></hex:HexField>
+                                        </hex:HexScope>
+                                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
+                                          <StackPanel>
+                                            <WrapPanel>
+                                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group1" Offset="0x08" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group3" Offset="0x0A" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group5" Offset="0x0C" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group7" Offset="0x0E" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                            </WrapPanel>
+                                            <Expander Header="Groups Which Never Appear" ToolTip="Shows the groups 2, 4, 6 and 8">
+                                              <StackPanel>
+                                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
+                                                <WrapPanel>
+                                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group2" Offset="0x09" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group4" Offset="0x0B" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group6" Offset="0x0D" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group8" Offset="0x0F" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                </WrapPanel>
+                                              </StackPanel>
+                                            </Expander>
+                                          </StackPanel>
+                                        </hex:HexScope>
+                                    </StackPanel>
+                                </Border>
+                            </TabItem>
+                            <TabItem x:Name="Area3">
+                                <TabItem.Header>
+                                    <TextBlock Text="Area 3" ToolTip="The battles on the squares with this number" />
+                                </TabItem.Header>
+                                <Border Style="{DynamicResource Hex.Card}">
+                                    <StackPanel>
+                                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
+                                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area3Rate" Offset="0x03" Length="1" Maximum="15" /></hex:HexField>
+                                        </hex:HexScope>
+                                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
+                                          <StackPanel>
+                                            <WrapPanel>
+                                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group1" Offset="0x10" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group3" Offset="0x12" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group5" Offset="0x14" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group7" Offset="0x16" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                            </WrapPanel>
+                                            <Expander Header="Groups Which Never Appear" ToolTip="Shows the groups 2, 4, 6 and 8">
+                                              <StackPanel>
+                                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
+                                                <WrapPanel>
+                                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group2" Offset="0x11" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group4" Offset="0x13" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group6" Offset="0x15" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group8" Offset="0x17" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                                </WrapPanel>
+                                              </StackPanel>
+                                            </Expander>
+                                          </StackPanel>
+                                        </hex:HexScope>
+                                    </StackPanel>
+                                </Border>
+                            </TabItem>
+                        </TabControl>
                     </StackPanel>
-                </Border>
-                <Border x:Name="Area1" Style="{DynamicResource Hex.Card}">
-                    <StackPanel>
-                        <TextBlock Text="Area 1" Style="{DynamicResource Hex.Section}" />
-                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
-                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area1Rate" Offset="0x01" Length="1" Maximum="15" /></hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
-                          <StackPanel>
-                            <WrapPanel>
-                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group1" Offset="0x00" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group3" Offset="0x02" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group5" Offset="0x04" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area1Group7" Offset="0x06" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            </WrapPanel>
-                            <Expander Header="Groups which never appear" ToolTip="Shows the groups 2, 4, 6 and 8">
-                              <StackPanel>
-                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
-                                <WrapPanel>
-                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group2" Offset="0x01" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group4" Offset="0x03" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group6" Offset="0x05" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area1Group8" Offset="0x07" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                </WrapPanel>
-                              </StackPanel>
-                            </Expander>
-                          </StackPanel>
-                        </hex:HexScope>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="Area2" Style="{DynamicResource Hex.Card}">
-                    <StackPanel>
-                        <TextBlock Text="Area 2" Style="{DynamicResource Hex.Section}" />
-                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
-                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area2Rate" Offset="0x02" Length="1" Maximum="15" /></hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
-                          <StackPanel>
-                            <WrapPanel>
-                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group1" Offset="0x08" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group3" Offset="0x0A" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group5" Offset="0x0C" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area2Group7" Offset="0x0E" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            </WrapPanel>
-                            <Expander Header="Groups which never appear" ToolTip="Shows the groups 2, 4, 6 and 8">
-                              <StackPanel>
-                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
-                                <WrapPanel>
-                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group2" Offset="0x09" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group4" Offset="0x0B" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group6" Offset="0x0D" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area2Group8" Offset="0x0F" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                </WrapPanel>
-                              </StackPanel>
-                            </Expander>
-                          </StackPanel>
-                        </hex:HexScope>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="Area3" Style="{DynamicResource Hex.Card}">
-                    <StackPanel>
-                        <TextBlock Text="Area 3" Style="{DynamicResource Hex.Section}" />
-                        <hex:HexScope Offset="{local:Address Maps.Rates}" Stride="4">
-                            <hex:HexField Header="Frequency" Width="150" HorizontalAlignment="Left" ToolTip="How often battles start. 0 means never, and 1 is about every 9 seconds of walking. Higher numbers mean more battles, up to 15: then every check starts one, which is every 2 seconds. Flying adds 1 or 2."><hex:HexNumberBox x:Name="Area3Rate" Offset="0x03" Length="1" Maximum="15" /></hex:HexField>
-                        </hex:HexScope>
-                        <hex:HexScope Offset="{local:Address Maps.MapBank}" Stride="2" PointerTable="{local:Address Maps.MapPointers}">
-                          <StackPanel>
-                            <WrapPanel>
-                                <hex:HexField Header="Group 1" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group1" Offset="0x10" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 3" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group3" Offset="0x12" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 5" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group5" Offset="0x14" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 7" Width="400" ToolTip="A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."><hex:HexComboBox x:Name="Area3Group7" Offset="0x16" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                            </WrapPanel>
-                            <Expander Header="Groups which never appear" ToolTip="Shows the groups 2, 4, 6 and 8">
-                              <StackPanel>
-                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Because of a mistake in the game, it never chooses the groups 2, 4, 6 and 8." Margin="0,0,0,10" />
-                                <WrapPanel>
-                                <hex:HexField Header="Group 2" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group2" Offset="0x11" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 4" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group4" Offset="0x13" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 6" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group6" Offset="0x15" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                <hex:HexField Header="Group 8" Width="400" ToolTip="The game never chooses this one, because of a mistake in its random number."><hex:HexComboBox x:Name="Area3Group8" Offset="0x17" ItemSource="Groups" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                                </WrapPanel>
-                              </StackPanel>
-                            </Expander>
-                          </StackPanel>
-                        </hex:HexScope>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
     </hex:RecordPage>
 </UserControl>

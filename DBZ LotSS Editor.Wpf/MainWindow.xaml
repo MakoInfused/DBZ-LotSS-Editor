@@ -16,13 +16,15 @@
         <Border DockPanel.Dock="Top" Background="{DynamicResource Hex.Sidebar}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,0,0,1" Padding="6,4">
             <Menu>
                 <MenuItem Header="_File">
-                    <MenuItem Header="_Open…" ToolTip="Opens a file of the game" Command="ApplicationCommands.Open" />
+                    <MenuItem Header="_New project…" ToolTip="A project leaves the original ROM as it is and keeps your changes in a patch" Command="{x:Static local:EditorCommands.NewProject}" />
+                    <MenuItem Header="_Open…" ToolTip="Opens a ROM of the game, a project, or a patch, for which a project is created" Command="ApplicationCommands.Open" />
                     <MenuItem x:Name="RecentMenu" ToolTip="Files which were open before" Header="_Recent" />
                     <MenuItem Header="Re_load" ToolTip="Reads the file again. Changes which were not saved are lost." Command="{x:Static local:EditorCommands.Reload}" />
                     <MenuItem Header="_Close" ToolTip="Closes the file, but not the program" Command="ApplicationCommands.Close" />
                     <Separator />
-                    <MenuItem Header="_Save" ToolTip="Writes all changes to the file" Command="ApplicationCommands.Save" />
+                    <MenuItem Header="_Save" ToolTip="Writes all changes to the file. With a project, they go into its patch." Command="ApplicationCommands.Save" />
                     <MenuItem Header="Save _as…" ToolTip="Writes the changes to a new file and leaves the old one as it is" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Alt+S" />
+                    <MenuItem Header="_Export ROM…" ToolTip="Writes the ROM with the changes of the project to a file of its own" Command="{x:Static local:EditorCommands.ExportRom}" />
                     <Separator />
                     <MenuItem Header="Show in _folder" ToolTip="Shows the open file in Windows" Command="{x:Static local:EditorCommands.ShowFile}" />
                     <MenuItem Header="Show _definition files" ToolTip="Opens the folder with the lists and addresses the editor uses. They are text files which can be changed." Command="{x:Static local:EditorCommands.ShowDefinitions}" />
@@ -41,15 +43,14 @@
                 <MenuItem Header="_Tools">
                     <MenuItem Header="_Font table…" ToolTip="Which byte stands for which letter in the texts of the ROM" Command="{x:Static local:EditorCommands.FontTable}" />
                     <MenuItem Header="_Data editor…" ToolTip="Shows and changes the bytes of the ROM directly" Command="{x:Static local:EditorCommands.DataEditor}" />
-                    <MenuItem Header="_Graphics viewer…" ToolTip="Searches the ROM for graphics" Command="{x:Static local:EditorCommands.Graphics}" />
+                    <MenuItem Header="_Graphics editor…" ToolTip="Finds graphics anywhere in the ROM, exports and replaces them" Command="{x:Static local:EditorCommands.Graphics}" />
                     <MenuItem Header="_History…" ToolTip="All changes since the file was opened" Command="{x:Static local:EditorCommands.History}" />
                     <Separator />
-                    <MenuItem Header="_Preferences…" ToolTip="Settings of the editor" Command="{x:Static local:EditorCommands.Preferences}" />
+                    <MenuItem Header="_Test" ToolTip="Plays the ROM with all changes in your emulator, also with those which are not saved yet" Command="{x:Static local:EditorCommands.Test}" />
                 </MenuItem>
-                <MenuItem x:Name="ThemeMenu" Header="T_heme">
-                    <MenuItem Header="Same as _Windows" ToolTip="Light or dark, like the rest of Windows" Tag="System" />
-                    <MenuItem Header="_Light" ToolTip="Dark text on a light background" Tag="Light" />
-                    <MenuItem Header="_Dark" ToolTip="Light text on a dark background" Tag="Dark" />
+                <MenuItem Header="_Settings">
+                    <MenuItem Header="P_roject settings…" ToolTip="The base ROM, the patch and the emulator of the open project" Command="{x:Static local:EditorCommands.ProjectSettings}" />
+                    <MenuItem Header="_Preferences…" ToolTip="Settings of the editor, such as its colors" Command="{x:Static local:EditorCommands.Preferences}" />
                 </MenuItem>
                 <MenuItem Header="_Help">
                     <MenuItem Header="_About…" ToolTip="Version and authors" Command="{x:Static local:EditorCommands.About}" />

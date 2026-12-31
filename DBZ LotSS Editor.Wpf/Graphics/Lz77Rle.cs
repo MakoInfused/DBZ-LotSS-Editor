@@ -15,10 +15,17 @@ namespace DBZ_LotSS_Editor
         /// <summary>For the controls of the toolkit.</summary>
         public static readonly Lz77Rle Format = new Lz77Rle();
 
-        private Lz77Rle() { }
+        /// <summary>The same without the order of the bytes for tiles, as the game has it for maps and other data.</summary>
+        public static readonly Lz77Rle Data = new Lz77Rle(true);
 
-        List<CompressedBlock> ITileCompression.Decompress(byte[] data, int offset, int maximumOutput, bool single) => Decompress(data, offset, maximumOutput, single);
-        byte[] ITileCompression.Compress(byte[] tiles) => Compress(tiles);
+        private readonly bool _isData;
+
+        private Lz77Rle(bool isData = false) => _isData = isData;
+
+        List<CompressedBlock> ITileCompression.Decompress(byte[] data, int offset, int maximumOutput, bool single) => !_isData ? Decompress(data, offset, maximumOutput, single)
+            : Decompress(data, offset, maximumOutput, single).ConvertAll(b => new CompressedBlock(b.Offset, b.CompressedLength, Deinterleave(b.Data)));
+
+        byte[] ITileCompression.Compress(byte[] tiles) => _isData ? CompressData(tiles) : Compress(tiles);
 
         private const int MinimumMatch = 3;
         private const int MaximumMatch = 18;

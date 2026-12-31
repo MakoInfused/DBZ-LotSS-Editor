@@ -99,12 +99,12 @@
                         </Border>
                         <Border Style="{DynamicResource Hex.Card}">
                             <DockPanel>
-                                <TextBlock Text="Battle sprite" Style="{DynamicResource Hex.Section}" DockPanel.Dock="Top" />
+                                <TextBlock Text="Battle Sprite" Style="{DynamicResource Hex.Section}" DockPanel.Dock="Top" />
                                 <hex:ItemPicture x:Name="BattlerPreview" ToolTip="The fighting stance with the colors of this battler" Source="{Binding ElementName=BattlersSprite}" Zoom="2" Width="224" Height="160" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" />
                                 <StackPanel>
                                     <hex:HexScope Offset="{local:Address Battlers.Palette}" Stride="4">
                                         <WrapPanel>
-                                            <hex:HexField Header="Battle sprite" ToolTip="The poses in battle. The pencil opens the graphics." Width="340">
+                                            <hex:HexField Header="Battle Sprite" ToolTip="The poses in battle. The pencil opens the graphics." Width="340">
                                                 <hex:HexComboBox x:Name="BattlersSprite" Offset="0x03" ItemSource="SpriteEditor.Battlers" KeyFormat="Index" Length="1" />
                                             </hex:HexField>
                                             <hex:HexField x:Name="BattlePaletteField" ToolTip="The colors of the battle sprite. Without one, the sprite uses its own." Header="Battle palette" Width="340">

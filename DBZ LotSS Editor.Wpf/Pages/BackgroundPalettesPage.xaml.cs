@@ -25,7 +25,7 @@ namespace DBZ_LotSS_Editor.Pages
                 Palettes.Children.Add(new HexScope { Offset = i * MapBackground.RowColors * 2, Child = new StackPanel { Margin = new Thickness(0, 0, 32, 16), Children = { title, palette } } });
             }
             string changing = $"palette {MapBackgrounds.ChangingPalette + 1}";
-            StepsTitle.Text = $"Changes of {changing}";
+            StepsTitle.Text = $"Changes of Palette {MapBackgrounds.ChangingPalette + 1}";
             StepsHint.Text = $"While you play, the game shows {changing}, then step 2, step 3 and step 2 again, and starts over. Each is shown for 8 frames, about an eighth of a second. This moves the water. "
                 + $"When you change a color of {changing}, the steps with the same color change with it.";
             for (int i = 0; i < MapBackgrounds.Steps; i++)
@@ -84,6 +84,7 @@ namespace DBZ_LotSS_Editor.Pages
             {
                 int step = MapBackgrounds.StepAddress(rom.Data, rom.HeaderSize, Records.SelectedIndex, i);
                 StepsCard.Visibility = step < 0 ? Visibility.Collapsed : Visibility.Visible;
+                if (step < 0 && StepsCard.IsSelected) Tabs.SelectedIndex = 0;
                 // Something which can be read is needed even when it is not shown.
                 _steps[i].Offset = step < 0 ? Place.Offset : step;
             }

@@ -51,9 +51,11 @@ namespace DBZ_LotSS_Editor.Pages
             var zones = map < 0 || !RomDocument.Current.IsOpen ? new List<byte[]>() : ReadZones(ReadPointer(map, "Maps.Zones"));
             zones.RemoveAll(z => z[1] >= LargestMap || z[3] >= LargestMap);
             var numbers = new HashSet<int>(zones.Select(z => (int)z[4]));
-            foreach (var card in new[] { Area1, Area2, Area3 }.Select((c, i) => new { Card = c, Number = i + 1 }))
-                card.Card.Visibility = numbers.Contains(card.Number) ? Visibility.Visible : Visibility.Collapsed;
+            var areas = new[] { Area1, Area2, Area3 };
+            for (int i = 0; i < areas.Length; i++) areas[i].Visibility = numbers.Contains(i + 1) ? Visibility.Visible : Visibility.Collapsed;
             numbers.Remove(0);
+            AreaTabs.Visibility = numbers.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if ((AreaTabs.SelectedItem as TabItem)?.Visibility != Visibility.Visible) AreaTabs.SelectedItem = areas.FirstOrDefault(a => a.Visibility == Visibility.Visible) ?? Area1;
             Areas.Child = numbers.Count == 0 ? null : CreateGrid(zones);
             Areas.Visibility = numbers.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             Hint.Text = numbers.Count == 0 ? "There are no random battles on this map." : DescribeOthers(map);
@@ -64,11 +66,11 @@ namespace DBZ_LotSS_Editor.Pages
             int groups = ReadPointer(map, "Maps.MapPointers");
             var maps = DefinitionCatalog.Find("Maps").Items;
             var others = maps.Where(m => m.Index != map && ReadPointer(m.Index, "Maps.MapPointers") == groups && ReadZones(ReadPointer(m.Index, "Maps.Zones")).Any(z => z[4] != 0)).Select(m => m.Name).ToList();
-            string text = "The squares show which area every screen of the map belongs to, from above. Each area has its own groups.";
+            string text = "The squares show which area every screen of the map belongs to, from above. Each area has its own groups. A click on a square shows them.";
             return others.Count == 0 ? text : text + $" {string.Join(" and ", others)} {(others.Count == 1 ? "uses" : "use")} the same list of groups, so changing them here changes them there as well. The frequency is not shared.";
         }
 
-        private static FrameworkElement CreateGrid(List<byte[]> zones)
+        private FrameworkElement CreateGrid(List<byte[]> zones)
         {
             int width = zones.Max(z => z[1]) + 1, height = zones.Max(z => z[3]) + 1;
             var grid = new UniformGrid { Columns = width, Rows = height };
@@ -79,6 +81,11 @@ namespace DBZ_LotSS_Editor.Pages
                     var cell = new Border { Width = 22, Height = 20, Margin = new Thickness(1), CornerRadius = new CornerRadius(2), Child = new TextBlock { Text = area == 0 ? "" : area.ToString(), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 11 } };
                     cell.SetResourceReference(Border.BackgroundProperty, area == 0 ? "Hex.Border" : area == 1 ? "Hex.Selection" : area == 2 ? "Hex.InputBorder" : "Hex.Accent");
                     if (area == 3) ((TextBlock)cell.Child).SetResourceReference(TextBlock.ForegroundProperty, "Hex.AccentText");
+                    if (area > 0)
+                    {
+                        cell.Cursor = System.Windows.Input.Cursors.Hand;
+                        cell.MouseLeftButtonUp += (s, e) => AreaTabs.SelectedIndex = area - 1;
+                    }
                     grid.Children.Add(cell);
                 }
             return grid;

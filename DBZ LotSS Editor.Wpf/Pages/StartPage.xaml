@@ -1,10 +1,14 @@
 <UserControl x:Class="DBZ_LotSS_Editor.Pages.StartPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor">
     <StackPanel Width="520" VerticalAlignment="Center" HorizontalAlignment="Center">
-        <TextBlock Text="Open a ROM to start editing" Style="{DynamicResource Hex.Heading}" FontSize="24" />
-        <TextBlock Text="Choose a .smc or .sfc file, or drop one onto this window." Style="{DynamicResource Hex.Hint}" Margin="0,6,0,20" />
-        <Button x:Name="OpenButton" ToolTip="Opens a file of the game (Ctrl+O). Nothing is changed in it until you save." Content="Open ROM…" Style="{DynamicResource Hex.AccentButton}" HorizontalAlignment="Left" Command="ApplicationCommands.Open" />
+        <TextBlock Text="Open a ROM, project or patch to start editing" Style="{DynamicResource Hex.Heading}" FontSize="24" />
+        <TextBlock Text="Choose a .smc, .sfc, .lotss or .ips file, or drop one onto this window. A project leaves the original ROM as it is and keeps your changes in a patch. Opening an .ips patch creates a project for it." TextWrapping="Wrap" Style="{DynamicResource Hex.Hint}" Margin="0,6,0,20" />
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="OpenButton" ToolTip="Opens a ROM of the game, a project or a patch (Ctrl+O). Nothing is changed in it until you save." Content="Open…" Style="{DynamicResource Hex.AccentButton}" Command="ApplicationCommands.Open" />
+            <Button x:Name="NewButton" ToolTip="Creates a project (Ctrl+N), which has the original ROM and a patch with your changes" Content="New project…" Margin="8,0,0,0" Command="{x:Static local:EditorCommands.NewProject}" />
+        </StackPanel>
         <StackPanel x:Name="RecentPanel" Margin="0,28,0,0">
             <TextBlock Text="Recent files" Style="{DynamicResource Hex.Label}" />
             <ItemsControl x:Name="RecentList">

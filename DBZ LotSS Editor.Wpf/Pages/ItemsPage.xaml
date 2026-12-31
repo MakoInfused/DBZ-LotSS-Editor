@@ -8,7 +8,7 @@
         <TabControl x:Name="Tabs">
             <TabItem>
                 <TabItem.Header>
-                    <TextBlock Text="General" ToolTip="Name, price, where the item can be used, and its portrait" />
+                    <TextBlock Text="General" ToolTip="Name, price and where the item can be used" />
                 </TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel Margin="0,0,4,0">
@@ -47,7 +47,7 @@
                         </Border>
                         <Border x:Name="SwapCard" Style="{DynamicResource Hex.Card}" Visibility="Collapsed">
                             <StackPanel>
-                                <TextBlock Text="Turns into another item" Style="{DynamicResource Hex.Section}" />
+                                <TextBlock Text="Turns Into Another Item" Style="{DynamicResource Hex.Section}" />
                                 <WrapPanel>
                                     <hex:HexField Header="Chance" ToolTip="How often the game takes the other item when this one is used" Width="140"><ComboBox x:Name="SwapChance" /></hex:HexField>
                                     <hex:HexField Header="Item" ToolTip="Which item runs instead. When it needs an ally or a card, that is chosen after the change." Width="340">
@@ -57,6 +57,15 @@
                                 <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="In the original game, only Launch does this: when she sneezes, the other one only shows a text and is used up. Choose “Never” to turn it off. The first other item with this adds a small routine to the expanded storage." />
                             </StackPanel>
                         </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Graphics" ToolTip="The portrait of the item" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
                         <Border Style="{DynamicResource Hex.Card}">
                             <StackPanel>
                                 <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />

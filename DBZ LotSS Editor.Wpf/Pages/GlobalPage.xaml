@@ -35,7 +35,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Starting party" Style="{DynamicResource Hex.Section}" />
+                        <TextBlock Text="Starting Party" Style="{DynamicResource Hex.Section}" />
                         <hex:HexScope Offset="{local:Address Global.Party1}">
                             <WrapPanel>
                                 <hex:HexField Header="Member 1" ToolTip="Who is in the party when a new game starts" Width="340"><hex:HexComboBox x:Name="Character1" ItemSource="DataEditor.Characters" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
@@ -60,7 +60,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Random battle power of enemies" Style="{DynamicResource Hex.Section}" />
+                        <TextBlock Text="Random Battle Power of Enemies" Style="{DynamicResource Hex.Section}" />
                         <TextBlock Text="The last digit of the battle power of a battler chooses one of these amounts. The game adds or subtracts it at random when the battler is an enemy. All battlers share them." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
                         <hex:HexScope Offset="{local:Address Global.RandomBattlePower}">
                             <WrapPanel>

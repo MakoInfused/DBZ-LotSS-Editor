@@ -1,6 +1,6 @@
 # Battler sprites and great apes
 
-What the game stores about how a battler is shown, and what the editor changes when you pick another **Battle sprite**.
+What the game stores about how a battler is shown, and what the editor changes when you pick another **Battle Sprite**.
 All addresses are PC addresses without the copier header. The numbers are in `Resources/BattlerForms.json`.
 
 ## Tables with one entry for each battler

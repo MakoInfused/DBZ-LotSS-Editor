@@ -54,7 +54,7 @@ namespace DBZ_LotSS_Editor.Pages
         public void ShowFor(int battler)
         {
             int wanted = _wanted;
-            Tabs.SelectedIndex = battler >= 0 ? 0 : 1;
+            Tabs.SelectedItem = battler >= 0 ? StrengthTab : ScriptTab;
             var box = Strengths.Children.OfType<NumberBox>().Where(b => b.Tag is int row && _rows[row].Battler == battler)
                 .OrderBy(b => !Equals(b.DataContext, wanted)).FirstOrDefault();
             if (box == null) return;

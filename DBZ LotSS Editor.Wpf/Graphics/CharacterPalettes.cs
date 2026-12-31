@@ -74,6 +74,7 @@ namespace DBZ_LotSS_Editor
             var aura = others.FirstOrDefault(i => IsAura(data, header, i));
             return new PosePalette(List, At("PaletteBank"), addresses, others.Select(o => o.Name))
             {
+                Users = Enumerable.Range(0, File.List.Count).Where(i => others.Contains(File.List[i])).ToList(),
                 When = player >= 0 ? $"while {item.Name} leads the party" : null,
                 Keep = aura == null ? new int[0] : ColorsOf(aura, row),
                 Own = entry != null && CanHaveOwn(entry) && !HasOwn(entry) ? new OwnPalette
@@ -141,7 +142,7 @@ namespace DBZ_LotSS_Editor
             var rom = RomDocument.Current;
             // The list can have palettes which the character himself does not use, such as the one of the aura.
             if (palette == null || Frames(rom.Data, rom.HeaderSize, item).Any(f => f.Value == row)) return palette;
-            return new PosePalette(List, At("PaletteBank"), address, palette.Others) { When = palette.When };
+            return new PosePalette(List, At("PaletteBank"), address, palette.Others) { Users = palette.Users, When = palette.When };
         }
 
         public static int CurrentAddress(PlayerPaletteItem player) => AddressOf(HasOwn(player) ? player.OwnPalette.Offset : player.Offset);

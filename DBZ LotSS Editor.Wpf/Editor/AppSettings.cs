@@ -23,6 +23,14 @@ namespace DBZ_LotSS_Editor
         public bool ReopenLastPage { get; set; } = true;
         public bool CreateBackups { get; set; }
         public int MaximumBackups { get; set; } = 5;
+
+        /// <summary>For ROMs without a project, and for projects without an emulator.</summary>
+        public string Emulator { get; set; }
+        public string EmulatorArguments { get; set; } = HexTools.Core.Emulator.DefaultArguments;
+
+        /// <summary>See <see cref="TestRom.IsKnown"/>.</summary>
+        public List<string> KnownEmulators { get; set; } = new List<string>();
+
         public string LastPage { get; set; }
         public double WindowWidth { get; set; } = 1200;
         public double WindowHeight { get; set; } = 800;
@@ -54,6 +62,7 @@ namespace DBZ_LotSS_Editor
                 Current = new AppSettings();
             }
             if (Current.RecentFiles == null) Current.RecentFiles = new List<string>();
+            if (Current.KnownEmulators == null) Current.KnownEmulators = new List<string>();
             if (Current.CollapsedSections == null) Current.CollapsedSections = new List<string>();
         }
 

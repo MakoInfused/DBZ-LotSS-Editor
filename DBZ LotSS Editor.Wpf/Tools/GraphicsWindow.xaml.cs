@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using HexTools.Core;
@@ -16,6 +17,9 @@ namespace DBZ_LotSS_Editor.Tools
         private static ITileCompression _compression = Lz77Rle.Format;
         private static TileEncoding _encoding = TileEncoding.Planar4Bpp;
 
+        /// <summary>Where the user was before a place was picked.</summary>
+        private readonly Stack<int> _before = new Stack<int>();
+
         public GraphicsWindow()
         {
             InitializeComponent();
@@ -26,9 +30,17 @@ namespace DBZ_LotSS_Editor.Tools
             PaletteOffset.Value = Math.Min(_palette, last);
             SheetHeight.Value = _height;
             Zoom.Value = _zoom;
-            Compression.SelectedValue = _compression == null ? "None" : nameof(Lz77Rle);
-            TileFormat.SelectedValue = _encoding.ToString();
-            Picture.Field.Name = "Graphics viewer";
+            Compression.ItemsSource = TileCompressions.All.Select(c => c.Key).ToList();
+            Compression.SelectedItem = TileCompressions.All.First(c => c.Value == _compression).Key;
+            TileFormat.ItemsSource = TileCodec.Names.Select(n => n.Value).ToList();
+            TileFormat.SelectedItem = TileCodec.Names.First(n => n.Key == _encoding).Value;
+            Picture.Field.Name = "Graphics editor";
+            Picture.OffsetPicked += (s, offset) => GoTo(offset);
+            BackButton.Click += (s, e) =>
+            {
+                SpriteOffset.Value = _before.Pop();
+                ShowImage();
+            };
 
             foreach (var box in new[] { SpriteOffset, PaletteOffset, SheetHeight }) box.ValueEntered += (s, e) => ShowImage();
             Compression.SelectionChanged += (s, e) => ShowImage();
@@ -43,8 +55,8 @@ namespace DBZ_LotSS_Editor.Tools
             _sprite = (int)SpriteOffset.Value;
             _palette = (int)PaletteOffset.Value;
             _height = (int)(SheetHeight.Value + 7) / 8 * 8;
-            _compression = (string)Compression.SelectedValue == "None" ? null : Lz77Rle.Format;
-            _encoding = (TileEncoding)Enum.Parse(typeof(TileEncoding), (string)TileFormat.SelectedValue);
+            _compression = TileCompressions.All[Compression.SelectedIndex].Value;
+            _encoding = TileCodec.Names[TileFormat.SelectedIndex].Key;
 
             Picture.Zoom = _zoom;
             Picture.Offset = _sprite;
@@ -54,14 +66,20 @@ namespace DBZ_LotSS_Editor.Tools
             Picture.Picture.Encoding = _encoding;
             Picture.Reload();
             BlocksButton.IsEnabled = Picture.Picture.BlockOffsets.Count > 0;
+            BackButton.IsEnabled = _before.Count > 0;
         }
 
         private void PickBlock()
         {
             string picked = ChoiceWindow.Pick(this, "Go to block", "These compressed blocks follow each other.",
                 Picture.Picture.BlockOffsets.Select(o => HexConvert.ToAddress(o)).ToList());
-            if (picked == null) return;
-            SpriteOffset.Value = HexConvert.ToInt(picked);
+            if (picked != null) GoTo(HexConvert.ToInt(picked));
+        }
+
+        private void GoTo(int offset)
+        {
+            _before.Push((int)SpriteOffset.Value);
+            SpriteOffset.Value = offset;
             ShowImage();
         }
     }

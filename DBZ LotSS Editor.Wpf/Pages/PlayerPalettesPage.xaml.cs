@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using HexTools.Core;
@@ -9,6 +10,9 @@ namespace DBZ_LotSS_Editor.Pages
     /// <summary>The map palettes of the playable characters. Everything about them is in PaletteEditor_Players.json.</summary>
     public partial class PlayerPalettesPage : UserControl
     {
+        /// <summary>Where the characters and objects on the maps are.</summary>
+        private const string SpriteList = "SpriteEditor.Characters";
+
         public PlayerPalettesPage()
         {
             InitializeComponent();
@@ -49,8 +53,10 @@ namespace DBZ_LotSS_Editor.Pages
             var palette = player == null ? null : CharacterPalettes.Find(player);
             Own.Visibility = player != null && CharacterPalettes.CanHaveOwn(player) ? Visibility.Visible : Visibility.Collapsed;
             Own.IsChecked = player != null && CharacterPalettes.HasOwn(player);
-            Users.Text = palette == null ? "" : palette.Others.Count == 0 ? "Nobody else uses these colors."
-                : $"Also used by {string.Join(", ", palette.Others)}{(palette.When == null ? "" : ", but only " + palette.When)}.";
+            var names = DefinitionCatalog.Find(SpriteList).Items;
+            var users = palette?.Users.Select(i => new Reference { Name = $"{i:X2}: {names[i].Name}", Open = () => EditLink.Open(SpriteList, i) }).ToList();
+            Users.Content = users == null || users.Count == 0 ? null
+                : ReferenceList.CreateLink($"These have the same colors{(palette.When == null ? "" : ", but only " + palette.When)}. Changing a color changes it there as well.", users);
         }
 
         private void SetOwn()

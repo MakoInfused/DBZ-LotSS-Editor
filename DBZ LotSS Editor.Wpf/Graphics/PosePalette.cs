@@ -31,6 +31,9 @@ namespace DBZ_LotSS_Editor
         public int Length { get; }
         public IReadOnlyList<string> Others { get; }
 
+        /// <summary>Where the others are in the list of their sprites. Empty when they are not in a single list.</summary>
+        public IReadOnlyList<int> Users { get; set; } = new int[0];
+
         /// <summary>When the others are shown with it, for example "while Goku leads the party". Null for always.</summary>
         public string When { get; set; }
 

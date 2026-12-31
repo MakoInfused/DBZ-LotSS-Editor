@@ -4,99 +4,122 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Characters">
-    <hex:RecordPage x:Name="Records" ItemSource="DataEditor.Characters">
-        <StackPanel>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Character" Style="{DynamicResource Hex.Section}" />
-                    <local:TextTableScope Offset="{local:Address Characters.Name}" Stride="2">
-                        <hex:HexField Header="Name" ToolTip="Which text of the ROM is the name. The pencil opens the text itself, to change what it says." Width="340" HorizontalAlignment="Left">
-                            <hex:HexComboBox x:Name="CharacterName" ItemSource="TextEditor.Characters" Length="2" />
-                        </hex:HexField>
-                    </local:TextTableScope>
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <TextBlock Text="Battle" Style="{DynamicResource Hex.Section}" />
-                    <WrapPanel>
-                        <hex:HexField Header="Fights" Width="340" ToolTip="Whether this character can use cards and attack. Somebody who never fights is still in the party and in the list of a battle, like Emi in the original game.">
-                            <ComboBox x:Name="Fights">
-                                <ComboBoxItem Content="Never, is only in the party" ToolTip="Like Emi in the original game" />
-                                <ComboBoxItem Content="Yes, but does not stand in for others" ToolTip="Like Dende in the original game. When an attack cannot happen, somebody else of the party can step in. This character never does." />
-                                <ComboBoxItem Content="Yes" ToolTip="Like all others" />
-                            </ComboBox>
-                        </hex:HexField>
-                        <local:CharacterScope x:Name="BattlerScope" Offset="{local:Address Characters.BaseForm}" Stride="1">
-                            <hex:HexField Header="Base form" ToolTip="The battler which this character is in battle. It gives him his skills, graphics, favorite card and defense, and all his values when he has no level table. The pencil opens it." Width="340">
-                                <hex:HexComboBox x:Name="Battler" ItemSource="Battlers" KeyFormat="Index" Length="1" />
-                            </hex:HexField>
-                        </local:CharacterScope>
-                    </WrapPanel>
-                    <TextBlock x:Name="BattleHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <Button x:Name="ChangeTransformation" DockPanel.Dock="Right" />
-                        <TextBlock Text="Transformation" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <StackPanel x:Name="TransformationFields">
-                        <hex:HexField Header="Turns into" ToolTip="The battler which this character turns into. The values are in the last row of the level table. The pencil opens the battler." Width="340" HorizontalAlignment="Left">
-                            <hex:ChoiceBox x:Name="Transformation" />
-                        </hex:HexField>
-                        <CheckBox x:Name="StartsInBattle" Content="Starts by itself in a battle" Margin="0,8,0,0" ToolTip="The character transforms before he attacks in the battle below. Without it, only a scene of the story can start the transformation." />
-                        <WrapPanel x:Name="TriggerFields" Margin="0,8,0,0">
-                            <hex:HexField Header="Battle against" Width="340" ToolTip="The group of enemies in this battle">
-                                <hex:ChoiceBox x:Name="TriggerGroup" />
-                            </hex:HexField>
-                            <hex:HexField Header="From level" ToolTip="The lowest level on which it happens">
-                                <hex:NumberBox x:Name="TriggerLevel" Minimum="1" Maximum="99" />
-                            </hex:HexField>
-                            <CheckBox x:Name="AfterLoss" Content="Only after somebody of the party was defeated" ToolTip="With this, Goku has his big scene, in which he says who was defeated. All others, and Goku without this, transform without a scene." VerticalAlignment="Center" Margin="0,18,0,0" />
-                        </WrapPanel>
+    <hex:RecordPage x:Name="Records" ItemSource="DataEditor.Characters" IsContentScrolled="False">
+        <TabControl x:Name="Tabs">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="General" ToolTip="Name, battler and the sprites on the maps" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Character" Style="{DynamicResource Hex.Section}" />
+                                <local:TextTableScope Offset="{local:Address Characters.Name}" Stride="2">
+                                    <hex:HexField Header="Name" ToolTip="Which text of the ROM is the name. The pencil opens the text itself, to change what it says." Width="340" HorizontalAlignment="Left">
+                                        <hex:HexComboBox x:Name="CharacterName" ItemSource="TextEditor.Characters" Length="2" />
+                                    </hex:HexField>
+                                </local:TextTableScope>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Battle" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField Header="Fights" Width="340" ToolTip="Whether this character can use cards and attack. Somebody who never fights is still in the party and in the list of a battle, like Emi in the original game.">
+                                        <ComboBox x:Name="Fights">
+                                            <ComboBoxItem Content="Never, is only in the party" ToolTip="Like Emi in the original game" />
+                                            <ComboBoxItem Content="Yes, but does not stand in for others" ToolTip="Like Dende in the original game. When an attack cannot happen, somebody else of the party can step in. This character never does." />
+                                            <ComboBoxItem Content="Yes" ToolTip="Like all others" />
+                                        </ComboBox>
+                                    </hex:HexField>
+                                    <local:CharacterScope x:Name="BattlerScope" Offset="{local:Address Characters.BaseForm}" Stride="1">
+                                        <hex:HexField Header="Base form" ToolTip="The battler which this character is in battle. It gives him his skills, graphics, favorite card and defense, and all his values when he has no level table. The pencil opens it." Width="340">
+                                            <hex:HexComboBox x:Name="Battler" ItemSource="Battlers" KeyFormat="Index" Length="1" />
+                                        </hex:HexField>
+                                    </local:CharacterScope>
+                                </WrapPanel>
+                                <TextBlock x:Name="BattleHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button x:Name="AddSprite" Content="Add a sprite…" DockPanel.Dock="Right" ToolTip="Adds a link to one of the sprites under Sprites: Characters. This is only a note in the editor, the ROM does not change." />
+                                    <TextBlock Text="Map" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <WrapPanel x:Name="MapSprites" />
+                                <TextBlock x:Name="MapHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                    <TextBlock x:Name="TransformationHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <Button x:Name="AddSprite" Content="Add a sprite…" DockPanel.Dock="Right" ToolTip="Adds a link to one of the sprites under Sprites: Characters. This is only a note in the editor, the ROM does not change." />
-                        <TextBlock Text="Map" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Transformation" ToolTip="What the character turns into, and when" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button x:Name="ChangeTransformation" DockPanel.Dock="Right" />
+                                    <TextBlock Text="Transformation" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <StackPanel x:Name="TransformationFields">
+                                    <hex:HexField Header="Turns into" ToolTip="The battler which this character turns into. The values are in the last row of the level table. The pencil opens the battler." Width="340" HorizontalAlignment="Left">
+                                        <hex:ChoiceBox x:Name="Transformation" />
+                                    </hex:HexField>
+                                    <CheckBox x:Name="StartsInBattle" Content="Starts by itself in a battle" Margin="0,8,0,0" ToolTip="The character transforms before he attacks in the battle below. Without it, only a scene of the story can start the transformation." />
+                                    <WrapPanel x:Name="TriggerFields" Margin="0,8,0,0">
+                                        <hex:HexField Header="Battle against" Width="340" ToolTip="The group of enemies in this battle">
+                                            <hex:ChoiceBox x:Name="TriggerGroup" />
+                                        </hex:HexField>
+                                        <hex:HexField Header="From level" ToolTip="The lowest level on which it happens">
+                                            <hex:NumberBox x:Name="TriggerLevel" Minimum="1" Maximum="99" />
+                                        </hex:HexField>
+                                        <CheckBox x:Name="AfterLoss" Content="Only after somebody of the party was defeated" ToolTip="With this, Goku has his big scene, in which he says who was defeated. All others, and Goku without this, transform without a scene." VerticalAlignment="Center" Margin="0,18,0,0" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <TextBlock x:Name="TransformationHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Levels" ToolTip="What the character gets on every level" />
+                </TabItem.Header>
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button x:Name="OwnLevels" DockPanel.Dock="Right" />
+                            <Button x:Name="ExportLevels" ToolTip="Saves the table as a file for Excel and other programs. It cannot be imported again." DockPanel.Dock="Right" Content="Export CSV…" Margin="0,0,8,0" />
+                            <TextBlock Text="Levels" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <WrapPanel x:Name="LevelFields" DockPanel.Dock="Top">
+                            <hex:HexField Header="Max level" ToolTip="The highest level which this character can reach with experience, up to 99. When the table is too short for it, it gets longer. 0 removes the level table, and the character has the values of the base form.">
+                                <hex:NumberBox x:Name="MaxLevel" Maximum="99" />
+                            </hex:HexField>
+                            <hex:HexField Header="Rows in the table" ToolTip="How long the table below is. It can have more rows than levels which can be reached. When the character transforms, the last row has the values for that, and the character has this level then. More than the original table has need the expanded storage. 0 removes the level table.">
+                                <hex:NumberBox x:Name="TableRows" Maximum="100" />
+                            </hex:HexField>
+                        </WrapPanel>
+                        <TextBlock x:Name="LevelHint" DockPanel.Dock="Top" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <hex:HexTable x:Name="Levels" NumberHeader="Level" NumberHint="One row for every level. The last one can be for the transformation." RowLength="11" UsesRecordOffset="True" CountMode="Indexed" Count="{local:Address Characters.MaxLevel}">
+                            <hex:HexTable.Fields>
+                                <hex:HexTableColumn Header="Battle Power" ToolTip="Battle power on this level. The ROM stores how much a level adds to the one before, so all higher levels change together with it. Only up to the level a character joins with, some have the whole value." Width="*" Length="3" Maximum="160000000" IsRunningTotal="True" />
+                                <hex:HexTableColumn Header="Experience" ToolTip="How many experience points this level needs" Width="*" Offset="0x03" Length="3" Maximum="160000000" />
+                                <hex:HexTableColumn Header="Health" ToolTip="Highest HP on this level" Width="*" Offset="0x06" Length="2" Maximum="65000" />
+                                <hex:HexTableColumn Header="Ki" ToolTip="Highest KI on this level. The ROM stores how much a level adds to the one before, so all higher levels change together with it. Only up to the level a character joins with, some have the whole value." Width="*" Offset="0x08" Length="2" Maximum="65000" IsRunningTotal="True" />
+                                <hex:HexTableColumn Header="Speed" ToolTip="Makes attacks of enemies miss more often, and decides who goes first when cards are equal" Width="*" Offset="0x0A" Length="1" />
+                            </hex:HexTable.Fields>
+                        </hex:HexTable>
                     </DockPanel>
-                    <WrapPanel x:Name="MapSprites" />
-                    <TextBlock x:Name="MapHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
-            <Border Style="{DynamicResource Hex.Card}">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                        <Button x:Name="OwnLevels" DockPanel.Dock="Right" />
-                        <Button x:Name="ExportLevels" ToolTip="Saves the table as a file for Excel and other programs. It cannot be imported again." DockPanel.Dock="Right" Content="Export CSV…" Margin="0,0,8,0" />
-                        <TextBlock Text="Levels" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <WrapPanel x:Name="LevelFields" DockPanel.Dock="Top">
-                        <hex:HexField Header="Max level" ToolTip="The highest level which this character can reach with experience, up to 99. When the table is too short for it, it gets longer. 0 removes the level table, and the character has the values of the base form.">
-                            <hex:NumberBox x:Name="MaxLevel" Maximum="99" />
-                        </hex:HexField>
-                        <hex:HexField Header="Rows in the table" ToolTip="How long the table below is. It can have more rows than levels which can be reached. When the character transforms, the last row has the values for that, and the character has this level then. More than the original table has need the expanded storage. 0 removes the level table.">
-                            <hex:NumberBox x:Name="TableRows" Maximum="100" />
-                        </hex:HexField>
-                    </WrapPanel>
-                    <TextBlock x:Name="LevelHint" DockPanel.Dock="Top" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                    <hex:HexTable x:Name="Levels" NumberHeader="Level" NumberHint="One row for every level. The last one can be for the transformation." RowLength="11" UsesRecordOffset="True" CountMode="Indexed" Count="{local:Address Characters.MaxLevel}" MaxHeight="560">
-                        <hex:HexTable.Fields>
-                            <hex:HexTableColumn Header="Battle Power" ToolTip="Battle power on this level. The ROM stores how much a level adds to the one before, so all higher levels change together with it. Only up to the level a character joins with, some have the whole value." Width="*" Length="3" Maximum="160000000" IsRunningTotal="True" />
-                            <hex:HexTableColumn Header="Experience" ToolTip="How many experience points this level needs" Width="*" Offset="0x03" Length="3" Maximum="160000000" />
-                            <hex:HexTableColumn Header="Health" ToolTip="Highest HP on this level" Width="*" Offset="0x06" Length="2" Maximum="65000" />
-                            <hex:HexTableColumn Header="Ki" ToolTip="Highest KI on this level. The ROM stores how much a level adds to the one before, so all higher levels change together with it. Only up to the level a character joins with, some have the whole value." Width="*" Offset="0x08" Length="2" Maximum="65000" IsRunningTotal="True" />
-                            <hex:HexTableColumn Header="Speed" ToolTip="Makes attacks of enemies miss more often, and decides who goes first when cards are equal" Width="*" Offset="0x0A" Length="1" />
-                        </hex:HexTable.Fields>
-                    </hex:HexTable>
-                </DockPanel>
-            </Border>
-        </StackPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
     </hex:RecordPage>
 </UserControl>

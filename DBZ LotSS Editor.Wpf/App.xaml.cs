@@ -13,6 +13,8 @@ namespace DBZ_LotSS_Editor
             base.OnStartup(e);
             DispatcherUnhandledException += OnUnhandledException;
             HexTools.Wpf.DropDownSearch.IsSearchableByDefault = true;
+            HexTools.Core.TileCompressions.Register("LZ77 + RLE", Lz77Rle.Format);
+            HexTools.Core.TileCompressions.Register("LZ77 + RLE, other data", Lz77Rle.Data);
             AppSettings.Load();
             Definitions.Load();
             AddressBook.Attach(HexTools.Core.RomDocument.Current);

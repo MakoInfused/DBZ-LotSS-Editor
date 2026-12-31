@@ -48,7 +48,6 @@ namespace DBZ_LotSS_Editor
             EditLink.Open = Follow;
             ListPictures.Connect();
             ListDetails.Connect();
-            BuildThemeMenu();
 
             Rom.Reset += (s, e) => ShowRom();
             Rom.Changed += OnRomChanged;
@@ -79,10 +78,14 @@ namespace DBZ_LotSS_Editor
         {
             bool HasRom() => Rom.IsOpen;
             Bind(ApplicationCommands.Open, () => AskOpen());
-            Bind(ApplicationCommands.Save, () => Save(RomFile.Path), HasRom);
+            Bind(EditorCommands.NewProject, () => CreateProject(null));
+            Bind(EditorCommands.ProjectSettings, () => ChangeProject(RomFile.Project), () => RomFile.Project != null);
+            Bind(EditorCommands.ExportRom, ExportRom, () => RomFile.Project != null);
+            Bind(EditorCommands.Test, Test, HasRom);
+            Bind(ApplicationCommands.Save, () => Save(), HasRom);
             Bind(ApplicationCommands.SaveAs, () => SaveAs(), HasRom);
-            Bind(ApplicationCommands.Close, () => { if (ConfirmLoss("close the ROM")) RomFile.Close(); }, HasRom);
-            Bind(EditorCommands.Reload, () => { if (ConfirmLoss("reload the ROM")) OpenFile(RomFile.Path); }, HasRom);
+            Bind(ApplicationCommands.Close, () => { if (ConfirmLoss($"close the {Kind}")) RomFile.Close(); }, HasRom);
+            Bind(EditorCommands.Reload, () => { if (ConfirmLoss($"reload the {Kind}")) OpenFile(RomFile.Path); }, HasRom);
             Bind(EditorCommands.ShowFile, () => ShowInExplorer(RomFile.Path), HasRom);
             Bind(EditorCommands.ShowDefinitions, () => ShowInExplorer(Definitions.FontTablePath));
             Bind(EditorCommands.Undo, () => { CommitEdits(); Rom.Undo(); }, () => Rom.CanUndo);
@@ -98,7 +101,7 @@ namespace DBZ_LotSS_Editor
             Bind(NavigationCommands.BrowseBack, GoBack, () => _back.Count > 0);
             CommandBindings.Add(new CommandBinding(NavigationCommands.GoToPage, (s, e) =>
             {
-                if (ConfirmLoss("open another ROM")) OpenFile((string)e.Parameter);
+                if (ConfirmLoss("open another file")) OpenFile((string)e.Parameter);
             }));
         }
 
@@ -150,27 +153,185 @@ namespace DBZ_LotSS_Editor
 
         private void AskOpen()
         {
-            if (!ConfirmLoss("open another ROM")) return;
-            var dialog = new OpenFileDialog { Title = "Open ROM", Filter = RomFile.Filter };
-            if (dialog.ShowDialog(this) == true) OpenFile(dialog.FileName);
+            var dialog = new OpenFileDialog { Title = "Open ROM, project or patch", Filter = RomFile.OpenFilter };
+            if (dialog.ShowDialog(this) == true) OpenOther(dialog.FileName);
         }
+
+        /// <summary>Opens a file which the user chose. For a patch, the question about unsaved changes comes with the new project.</summary>
+        private void OpenOther(string path)
+        {
+            if (PatchFormats.Find(path) != null || ConfirmLoss("open another file")) OpenFile(path);
+        }
+
+        /// <summary>What is open, for questions.</summary>
+        private static string Kind => RomFile.Project == null ? "ROM" : "project";
 
         private void OpenFile(string path)
         {
+            if (PatchFormats.Find(path) != null)
+            {
+                CreateProject(path);
+                return;
+            }
             try
             {
-                RomFile.Open(path);
+                if (RomFile.IsProject(path))
+                {
+                    if (!OpenProject(RomProject.Load(path))) return;
+                }
+                else RomFile.Open(path);
                 Settings.AddRecent(path);
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is NotSupportedException || ex is ArgumentException)
             {
                 if (!File.Exists(path)) Settings.RemoveRecent(path);
-                Dialog.Error(this, "The ROM could not be opened", ex.Message);
+                Dialog.Error(this, RomFile.IsProject(path) ? "The project could not be opened" : "The ROM could not be opened", ex.Message);
             }
             Settings.Save();
             ShowRecent();
             OfferTable();
         }
+
+        #region Projects
+
+        /// <summary>Opens the ROM of a project. Returns false when it was not possible and the user already knows.</summary>
+        private bool OpenProject(RomProject project)
+        {
+            string missing = null;
+            if (project.BaseRomPath == null || !File.Exists(project.BaseRomPath)) missing = $"The base ROM was not found: {project.BaseRomPath ?? "none is chosen"}";
+            else if (project.PatchPath == null || !File.Exists(project.PatchPath)) missing = $"The patch was not found: {project.PatchPath ?? "none is chosen"}";
+            if (missing != null)
+            {
+                if (Dialog.Confirm(this, "A file of the project is missing", missing + "\n\nWhen it was moved or renamed, choose it in the project settings.", "Project settings…")) ChangeProject(project);
+                return false;
+            }
+            project.LoadBase();
+            if (project.IsOtherRom && !Dialog.Confirm(this, "This is another base ROM",
+                $"The patch was made for another version of {Path.GetFileName(project.BaseRomPath)}, or somebody has changed the file. The game may not work with it.\n\n"
+                + "If this is the right one, open the project settings afterwards and save them.", "Open it anyway")) return false;
+            RomFile.Open(project);
+            return true;
+        }
+
+        /// <param name="patch">A patch to start with, or null.</param>
+        private void CreateProject(string patch)
+        {
+            CommitEdits();
+            string open = Rom.IsOpen ? RomFile.Path : null;
+            var project = new RomProject
+            {
+                BaseRom = RomFile.Project?.BaseRomPath ?? open, Patch = patch,
+                Emulator = RomFile.Project?.EmulatorPath ?? Settings.Emulator, EmulatorArguments = RomFile.Project?.EmulatorArguments ?? Settings.EmulatorArguments
+            };
+            var dialog = new ProjectDialog(this, project, RomFile.ProjectKind, open) { UsesOpenRom = Rom.HasUnsavedChanges && patch == null };
+            if (dialog.ShowDialog() != true) return;
+            var changed = dialog.UsesOpenRom ? (byte[])Rom.Data.Clone() : null;
+            if (changed == null && !ConfirmLoss("open the new project")) return;
+            StoreProject(project, changed);
+        }
+
+        private void ChangeProject(RomProject project)
+        {
+            CommitEdits();
+            string rom = project.BaseRomPath, patch = project.PatchPath;
+            var changed = project.Clone();
+            if (new ProjectDialog(this, changed, RomFile.ProjectKind).ShowDialog() != true) return;
+            bool isOpen = project == RomFile.Project;
+            if (isOpen && rom == changed.BaseRomPath && patch == changed.PatchPath)
+            {
+                // Only the emulator is another one, so nothing has to be read again.
+                project.Emulator = changed.Emulator;
+                project.EmulatorArguments = changed.EmulatorArguments;
+                project.BaseRom = changed.BaseRom;
+                project.Patch = changed.Patch;
+                project.BaseRomCrc32 = RomProject.Checksum(project.BaseData);
+                Try("The project could not be saved", project.Save);
+                RememberEmulator();
+            }
+            else if (!isOpen || ConfirmLoss("open the other files")) StoreProject(changed, null);
+        }
+
+        private void StoreProject(RomProject project, byte[] changed)
+        {
+            if (!Try("The project could not be saved", () => RomFile.Create(project, changed))) return;
+            OpenFile(project.Path);
+            RememberEmulator();
+        }
+
+        /// <summary>The emulator which was chosen here is known from now on, and new projects start with it.</summary>
+        private void RememberEmulator()
+        {
+            if (RomFile.Project?.EmulatorPath == null) return;
+            TestRom.Trust();
+            Settings.Emulator = RomFile.Project.EmulatorPath;
+            Settings.EmulatorArguments = RomFile.Project.EmulatorArguments;
+            Settings.Save();
+        }
+
+        private bool Try(string error, Action action)
+        {
+            try
+            {
+                action();
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException || ex is InvalidOperationException || ex is InvalidDataException || ex is Win32Exception)
+            {
+                Dialog.Error(this, error, ex.Message);
+                return false;
+            }
+        }
+
+        private void ExportRom()
+        {
+            CommitEdits();
+            var dialog = new SaveFileDialog
+            {
+                Title = "Export ROM", Filter = RomFile.Filter, InitialDirectory = Path.GetDirectoryName(RomFile.Path),
+                FileName = RomFile.Project.Name + Path.GetExtension(RomFile.Project.BaseRomPath)
+            };
+            if (dialog.ShowDialog(this) == true && Try("The ROM could not be exported", () => RomFile.Export(dialog.FileName))) ShowNotice($"The ROM was exported to {dialog.FileName}");
+        }
+
+        /// <summary>Starts a program. Tests replace it.</summary>
+        internal static Action<ProcessStartInfo> StartProgram { get; set; } = start => Process.Start(start)?.Dispose();
+
+        private void Test()
+        {
+            CommitEdits();
+            if (TestRom.EmulatorPath == null || !File.Exists(TestRom.EmulatorPath))
+            {
+                if (!Dialog.Confirm(this, "Choose an emulator", (TestRom.EmulatorPath == null ? "The editor does not know your emulator yet." : $"The emulator was not found: {TestRom.EmulatorPath}")
+                    + "\n\nChoose its program, for example snes9x-x64.exe. It can be changed later under Settings.", "Choose…")) return;
+                var dialog = new OpenFileDialog { Title = "Choose the emulator", Filter = "Programs|*.exe|All files|*.*" };
+                if (dialog.ShowDialog(this) != true) return;
+                SetEmulator(dialog.FileName);
+            }
+            else if (!TestRom.IsKnown)
+            {
+                if (!Dialog.Confirm(this, "Start this program?", $"The project starts this program to test the ROM:\n\n{TestRom.Describe()}\n\nOnly go on if you know it.", "Start")) return;
+                TestRom.Trust();
+                Settings.Save();
+            }
+            Try("The test could not be started", () => StartProgram(TestRom.Create()));
+        }
+
+        /// <summary>Sets the emulator of the project, or the one for everything else.</summary>
+        internal void SetEmulator(string path)
+        {
+            if (RomFile.Project != null)
+            {
+                RomFile.Project.Emulator = path;
+                Try("The project could not be saved", RomFile.Project.Save);
+                RememberEmulator();
+                return;
+            }
+            Settings.Emulator = path;
+            TestRom.Trust();
+            Settings.Save();
+        }
+
+        #endregion
 
         /// <summary>ROMs of version 0.80.0 have data in the expanded storage, but no table with the addresses.</summary>
         private void OfferTable()
@@ -196,31 +357,33 @@ namespace DBZ_LotSS_Editor
             CommitEdits();
             var dialog = new SaveFileDialog
             {
-                Title = "Save ROM as",
-                Filter = RomFile.Filter,
+                Title = RomFile.Project == null ? "Save ROM as" : "Save project as",
+                Filter = RomFile.Project == null ? RomFile.Filter : RomFile.ProjectKind.Filter,
                 FileName = Path.GetFileName(RomFile.Path),
                 InitialDirectory = Path.GetDirectoryName(RomFile.Path)
             };
             if (dialog.ShowDialog(this) != true) return false;
-            if (!Save(dialog.FileName)) return false;
+            string path = dialog.FileName;
+            if (!Save(() => RomFile.Project == null ? RomFile.SaveRom(path) : RomFile.SaveProject(path))) return false;
+            ShowTitle();
             Settings.AddRecent(dialog.FileName);
             Settings.Save();
             ShowRecent();
             return true;
         }
 
-        private bool Save(string path)
+        private bool Save(Func<string> save = null)
         {
             CommitEdits();
             try
             {
-                _status = RomFile.Save(path);
+                _status = (save ?? RomFile.Save)();
                 ShowStatus();
                 return true;
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException || ex is InvalidOperationException || ex is InvalidDataException)
             {
-                Dialog.Error(this, "The ROM could not be saved", ex.Message);
+                Dialog.Error(this, $"The {Kind} could not be saved", ex.Message);
                 return false;
             }
         }
@@ -231,7 +394,7 @@ namespace DBZ_LotSS_Editor
             CommitEdits();
             if (!Rom.HasUnsavedChanges) return true;
             bool? save = Dialog.AskSave(this, action);
-            return save.HasValue && (!save.Value || Save(RomFile.Path));
+            return save.HasValue && (!save.Value || Save());
         }
 
         private void ShowRecent()
@@ -266,7 +429,7 @@ namespace DBZ_LotSS_Editor
 
         protected override void OnDrop(DragEventArgs e)
         {
-            if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1 && ConfirmLoss("open another ROM")) OpenFile(files[0]);
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1) OpenOther(files[0]);
         }
 
         protected override void OnClosing(CancelEventArgs e)
@@ -387,7 +550,7 @@ namespace DBZ_LotSS_Editor
         {
             bool open = Rom.IsOpen;
             _status = open ? "Loaded" : "No ROM";
-            Title = open ? $"{Path.GetFileName(RomFile.Path)} - {_title}" : _title;
+            ShowTitle();
             Navigation.IsEnabled = open;
             PageArea.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
             StartHost.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
@@ -398,6 +561,8 @@ namespace DBZ_LotSS_Editor
             ShowPage();
             ShowStatus();
         }
+
+        private void ShowTitle() => Title = Rom.IsOpen ? $"{Path.GetFileName(RomFile.Path)} - {_title}" : _title;
 
         private void ShowPage()
         {
@@ -436,24 +601,6 @@ namespace DBZ_LotSS_Editor
         {
             _noticeTimer.Stop();
             Notice.Visibility = Visibility.Collapsed;
-        }
-
-        private void BuildThemeMenu()
-        {
-            var items = ThemeMenu.Items.OfType<MenuItem>().ToList();
-            void Mark()
-            {
-                foreach (var item in items) item.IsChecked = (string)item.Tag == ThemeManager.Theme.ToString();
-            }
-            foreach (var item in items)
-                item.Click += (s, e) =>
-                {
-                    Settings.Theme = (AppTheme)Enum.Parse(typeof(AppTheme), (string)item.Tag);
-                    ThemeManager.Apply(Settings.Theme);
-                    Settings.Save();
-                };
-            ThemeManager.Changed += (s, e) => Mark();
-            Mark();
         }
 
         #endregion
