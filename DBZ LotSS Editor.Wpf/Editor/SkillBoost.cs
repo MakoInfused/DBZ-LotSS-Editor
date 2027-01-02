@@ -59,6 +59,28 @@ namespace DBZ_LotSS_Editor
         // The game compares the numbers of the scripts.
         private static int FirstScript => GameLayout.Get("Skills.FirstScript");
 
+        /// <summary>Gives a new skill the added effects of another one.</summary>
+        public static void Copy(RomWorkspace work, int from, int to)
+        {
+            // An older version of the routine does not know new skills.
+            if (FindRoutine(work) < 0) return;
+            int block = FindRoutine(work);
+            work.Write(block + to * Length, from < Count ? work.Data.Skip(work.Header + block + from * Length).Take(Length).ToArray() : new byte[Length]);
+            var changes = ReadChanges(work, block).Where(c => c.Key != to).ToList();
+            changes.AddRange(changes.Where(c => c.Key == from).Select(c => new KeyValuePair<int, BattlerChange>(to, c.Value)).ToList());
+            WriteChanges(work, block, changes);
+        }
+
+        /// <summary>The routine in its current version, or -1 when it is not in the ROM.</summary>
+        private static int FindRoutine(RomWorkspace work)
+        {
+            int block = CommandRoutine.Boosts.Find(work);
+            if (block < 0) return -1;
+            if (FindVersion(work, block) != LastVersion) return Convert(work, block);
+            CommandRoutine.Boosts.Update(work);
+            return CommandRoutine.Boosts.Find(work);
+        }
+
         public static SkillBoost Read(int skill)
         {
             if (!RomDocument.Current.IsOpen || skill < 0 || skill >= Count) return new SkillBoost();
@@ -122,13 +144,12 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <exception cref="InvalidOperationException">There is no space for the routine, or the program was changed there.</exception>
-        public void Write(IChangeSource source, int skill)
+        public void Write(IChangeSource source, int skill) => PlacePlan.Run(() =>
         {
             if (skill < 0 || skill >= Count) return;
             var work = new RomWorkspace();
             var bytes = ToBytes(skill);
-            int block = CommandRoutine.Boosts.Find(work);
-            if (block >= 0 && FindVersion(work, block) != LastVersion) block = Convert(work, block);
+            int block = FindRoutine(work);
             if (block < 0)
             {
                 if (bytes.All(b => b == 0)) return;
@@ -139,7 +160,7 @@ namespace DBZ_LotSS_Editor
             WriteChanges(work, block, ReadChanges(work, block).Where(c => c.Key != skill).Concat(Changes.Select(c => new KeyValuePair<int, BattlerChange>(skill, c))).ToList());
             if (work.Data.Skip(work.Header + block).Take(Count * Length).All(b => b == 0)) CommandRoutine.Boosts.Uninstall(work);
             work.Commit(source);
-        }
+        });
 
         #region Older versions
 
@@ -150,7 +171,7 @@ namespace DBZ_LotSS_Editor
         private static int FindVersion(RomWorkspace work, int block)
         {
             int call = work.Header + HexConvert.ToInt(CommandRoutine.Boosts.Routine.Patches[0].Address) + 1;
-            int code = HexConvert.SnesToPc(work.Data[call] | work.Data[call + 1] << 8 | work.Data[call + 2] << 16) - block;
+            int code = GameAddress.ToOffset(work.Data[call] | work.Data[call + 1] << 8 | work.Data[call + 2] << 16) - block;
             return code < Count * SecondLength ? 1 : code < CommandRoutine.Boosts.Routine.DataLength ? 2 : LastVersion;
         }
 

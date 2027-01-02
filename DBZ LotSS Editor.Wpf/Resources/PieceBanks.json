@@ -16,6 +16,7 @@
 			"Name": "Flyers",
 			"Module": "FlyerPieces",
 			"Bank": "0x020000",
+			"Pointers": {"Address": "0x021049", "At": 1, "Rows": 64},
 			"Keep": [["0x021049", "0x0210A3"], ["0x025A58", "0x025EC0"]],
 			"Patches": [
 				{"Address": "0x02077B", "Original": "A949908500A90400", "BankAt": 6},

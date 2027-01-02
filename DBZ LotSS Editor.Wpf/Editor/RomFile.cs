@@ -44,13 +44,23 @@ namespace DBZ_LotSS_Editor
             // Opening tells the window to show the name.
             Path = path;
             Project = project;
-            try { RomDocument.Current.Open(data); }
+            try { RomDocument.Current.Open(data, GameAddress.Find(data)); }
             catch
             {
                 Path = previous;
                 Project = previousProject;
                 throw;
             }
+        }
+
+        /// <summary>True when there is an original ROM to compare with.</summary>
+        public static bool HasOriginal => Project?.BaseData != null;
+
+        /// <summary>Shows the base ROM of the project everywhere, or the changed one again. The base ROM can only be viewed.</summary>
+        public static void ShowOriginal(bool isShown)
+        {
+            if (!isShown) RomDocument.Current.EndPreview();
+            else if (HasOriginal) RomDocument.Current.BeginPreview(Project.BaseData, GameAddress.Find(Project.BaseData));
         }
 
         public static void Close()
@@ -63,6 +73,8 @@ namespace DBZ_LotSS_Editor
         /// <summary>Saves and returns a message for the status bar. With a project, only the patch is written.</summary>
         public static string Save()
         {
+            RomDocument.Current.EndPreview();
+            NarrowTexts.Refresh();
             if (Project == null) return SaveRom(Path);
             string message = Write(Project.PatchPath, Project.CreatePatch(RomDocument.Current.Data));
             RomDocument.Current.MarkSaved();
@@ -72,6 +84,8 @@ namespace DBZ_LotSS_Editor
         /// <summary>Saves the ROM as another file and goes on with that one.</summary>
         public static string SaveRom(string path)
         {
+            RomDocument.Current.EndPreview();
+            NarrowTexts.Refresh();
             string message = Write(path, RomDocument.Current.Data);
             Path = path;
             Project = null;
@@ -82,6 +96,8 @@ namespace DBZ_LotSS_Editor
         /// <summary>Saves a copy of the project with a patch of its own, and goes on with the copy. The patch gets the same name.</summary>
         public static string SaveProject(string path)
         {
+            RomDocument.Current.EndPreview();
+            NarrowTexts.Refresh();
             var copy = Project.Clone();
             string Move(string stored, string full)
             {
@@ -106,6 +122,8 @@ namespace DBZ_LotSS_Editor
         {
             if (Project != null && string.Equals(System.IO.Path.GetFullPath(path), Project.BaseRomPath, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("This is the base ROM of the project, which is never changed. Choose another name.");
+            RomDocument.Current.EndPreview();
+            NarrowTexts.Refresh();
             SafeFile.Write(path, RomDocument.Current.Data);
         }
 

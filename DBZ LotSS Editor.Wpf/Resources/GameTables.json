@@ -1,0 +1,79 @@
+{
+	"Routines": [ "LevelTables", "FlyerPalettes", "BigPower", "SkillCommands", "SkillBoosts", "Refusals", "Kaioken" ],
+	"Lists": [
+		{
+			"List": "Groups", "Rows": 112, "Maximum": 255,
+			"Tables": [
+				{ "Offset": "0x013F0B", "Stride": 5, "New": "06FFFFFFFF", "References": [ { "At": "0x00F6B2" } ] },
+				{ "Offset": "0x0E934E", "Stride": 4, "New": "00000000", "Missing": "00000000", "References": [ { "At": "0x02B13D", "Bank": "0x02B144" } ] }
+			]
+		},
+		{
+			"List": "Shops", "Rows": 34, "Maximum": 96,
+			"Tables": [
+				{ "Offset": "0x01982F", "Stride": 1, "New": "FF", "References": [ { "At": "0x0197CD" } ] },
+				{
+					"Offset": "0x019851", "Stride": 2, "BankName": "Shops.WareBank",
+					"Contents": { "Room": 32, "End": "0xFF", "New": "00" },
+					"References": [ { "At": "0x0197DE", "Bank": "0x0197C6" } ]
+				}
+			]
+		},
+		{
+			"List": "SpriteEditor.Battlers", "Rows": 33, "Maximum": 128,
+			"Tables": [
+				{
+					"Offset": "0x0A8060", "Stride": 6, "New": "000000000000",
+					"References": [ { "At": "0x02BF37", "Target": "0x0A8063" }, { "At": "0x02BF3F", "Target": "0x0A8065" }, { "At": "0x02C02A", "Target": "0x0A8062" }, { "At": "0x02C032" } ]
+				}
+			]
+		},
+		{
+			"List": "PaletteEditor.Flyers", "Rows": 45, "Maximum": 64,
+			"Tables": [
+				{ "Offset": "0x020FEF", "Stride": 2, "Contents": { "Room": 3, "IsFixed": true }, "References": [ { "At": "0x02073A", "Bank": "0x02073F" }, { "At": "0x02080C", "Bank": "0x020811" } ] },
+				{ "Offset": "0x0210A3", "Stride": 2, "Contents": { "Room": 3, "IsFixed": true }, "References": [ { "At": "0x0207C5", "Bank": "0x0207CA" }, { "At": "0x020875", "Bank": "0x02087A" } ] }
+			]
+		},
+		{
+			"List": "OtherPortraits", "Rows": 152, "Maximum": 256,
+			"Tables": [
+				{ "Offset": "0x0123B4", "Stride": 3, "References": [ { "At": "0x00C9FC" }, { "At": "0x00CA05", "Target": "0x0123B6" }, { "At": "0x00C9DC", "Target": "0x0124EF" }, { "At": "0x00C9E5", "Target": "0x0124F1" }, { "At": "0x00CA37", "Target": "0x012552" }, { "At": "0x00CA40", "Target": "0x012554" } ] },
+				{ "Offset": "0x012284", "Stride": 2, "References": [ { "At": "0x00C7A7", "Bank": "0x00C799" }, { "At": "0x00C8B9", "Bank": "0x00C8AC" }, { "At": "0x00C8D6", "Bank": "0x00C8C9" }, { "At": "0x00C8F3", "Target": "0x012356", "Bank": "0x00C8E6" }, { "At": "0x00C910", "Target": "0x012398", "Bank": "0x00C90A" } ] },
+				{ "Offset": "0x01257C", "Stride": 1, "PerByte": 8, "IsLowFirst": true, "References": [ { "At": "0x00CA14" } ], "Former": [ { "At": "0x00C9F4", "Target": "0x01258F" }, { "At": "0x00CA4F", "Target": "0x012595" } ] },
+				{ "Offset": "0x012595", "Stride": 1, "PerByte": 8, "IsLowFirst": true, "FirstRow": 138, "References": [ { "At": "0x00CA4F" } ] }
+			]
+		},
+		{
+			"List": "Skills", "Rows": 69, "Maximum": 94,
+			"Tables": [
+				{ "Offset": "0x01884B", "Stride": 1, "References": [ { "At": "0x0187CD" } ] }
+			]
+		},
+		{
+			"List": "Items", "Rows": 40, "Maximum": 96,
+			"Tables": [
+				{ "Offset": "0x00C584", "Stride": 1, "References": [ { "At": "0x008F29" }, { "At": "0x008F35" }, { "At": "0x00C559" }, { "At": "0x00C691" }, { "At": "0x00DBE9" }, { "At": "0x00DBF7" }, { "At": "0x019820" } ] },
+				{ "Offset": "0x00CB8B", "Stride": 1, "References": [ { "At": "0x00CAE1" }, { "At": "0x01A798" }, { "At": "0x01A934" } ] }
+			]
+		},
+		{
+			"List": "Battlers", "Rows": 105, "Maximum": 128,
+			"Tables": [
+				{ "Offset": "0x013214", "Stride": 14, "References": [ { "At": "0x000A91", "Target": "0x013216" }, { "At": "0x000A9B", "Target": "0x01321B" }, { "At": "0x000AA5", "Target": "0x013218" }, { "At": "0x000AAE", "Target": "0x01321A" }, { "At": "0x000AB5", "Target": "0x01321E" }, { "At": "0x000ABC", "Target": "0x01321D" }, { "At": "0x000AC3", "Target": "0x013215" }, { "At": "0x000ACA" }, { "At": "0x00C10F" }, { "At": "0x00F743", "Target": "0x013216" }, { "At": "0x00F74D", "Target": "0x01321B" }, { "At": "0x00F759", "Target": "0x01321E" }, { "At": "0x00F760", "Target": "0x01321D" }, { "At": "0x00F767", "Target": "0x013215" }, { "At": "0x00F76E" }, { "At": "0x00F779", "Target": "0x013218" }, { "At": "0x00F781", "Target": "0x01321A" }, { "At": "0x00F7AD", "Target": "0x013218" }, { "At": "0x00F7BB", "Target": "0x01321A" }, { "At": "0x00F7C8", "Target": "0x013218" }, { "At": "0x00F7D7", "Target": "0x01321A" }, { "At": "0x018674", "Target": "0x01321D" }, { "At": "0x01B259", "Target": "0x01321D" }, { "At": "0x01BD06", "Target": "0x013216" }, { "At": "0x01BD10", "Target": "0x01321B" }, { "At": "0x01BD1A", "Target": "0x013218" }, { "At": "0x01BD2C", "Target": "0x01321A" }, { "At": "0x01BD33", "Target": "0x01321E" }, { "At": "0x01BD3A", "Target": "0x01321D" }, { "At": "0x01BD41", "Target": "0x013215" }, { "At": "0x01BD48" }, { "At": "0x0294C5" }, { "At": "0x03690A", "Target": "0x01321D" }, { "At": "0x036911" }, { "At": "0x0E8C50", "Target": "0x01321F" }, { "At": "0x0E8C5D", "Target": "0x013221" } ] },
+				{ "Offset": "0x0F4B06", "Stride": 4, "References": [ { "At": "0x02BE8F" }, { "At": "0x02BE98", "Target": "0x0F4B08" }, { "At": "0x02BEBA", "Target": "0x0F4B09" }, { "At": "0x02C08B" }, { "At": "0x02C0AC", "Target": "0x0F4B08" }, { "At": "0x02C0B2", "Target": "0x0F4B09" } ] },
+				{ "Offset": "0x068200", "Stride": 1, "References": [ { "At": "0x02B57B" }, { "At": "0x02B58B" } ] },
+				{ "Offset": "0x00FCA7", "Stride": 1, "References": [ { "At": "0x00F62D" }, { "At": "0x00FA5D" } ] },
+				{ "Offset": "0x00FD10", "Stride": 1, "References": [ { "At": "0x00F9C9" }, { "At": "0x00FBD4" } ] },
+				{ "Offset": "0x00FD79", "Stride": 2, "References": [ { "At": "0x00F9E7" }, { "At": "0x00FA2F" } ] },
+				{ "Offset": "0x012597", "Stride": 2, "Place": "0x012CE8", "References": [ { "At": "0x001D31", "Bank": "0x001D3B" }, { "At": "0x00F992", "Bank": "0x00F98C" } ] },
+				{ "Offset": "0x0E8C67", "Stride": 1, "References": [ { "At": "0x0295D8" } ] },
+				{ "Offset": "0x068269", "Stride": 1, "PerByte": 2, "References": [ { "At": "0x029F53" } ] },
+				{ "Offset": "0x068370", "Stride": 1, "Missing": "11", "References": [ { "At": "0x02B2C0" } ] },
+				{ "Offset": "0x0683D9", "Stride": 1, "Missing": "88", "References": [ { "At": "0x02BC61" } ] },
+				{ "Offset": "0x06829E", "Stride": 2, "References": [ { "At": "0x0294AD" } ] },
+				{ "Offset": "0x0137D2", "Stride": 2, "BankName": "Battlers.SkillBank", "Contents": { "Room": 10, "Columns": [ 1, 1, 2 ] }, "References": [ { "At": "0x018761", "Bank": "0x018757" } ] }
+			]
+		}
+	]
+}

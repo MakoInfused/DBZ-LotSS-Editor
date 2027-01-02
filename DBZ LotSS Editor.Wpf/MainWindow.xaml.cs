@@ -44,12 +44,14 @@ namespace DBZ_LotSS_Editor
             StartHost.Content = _start;
             BindCommands();
             BuildNavigation();
-            EditLink.Describe = list => _pages.FirstOrDefault(p => p.List == (list == MapLeaders.ListName ? MapLeaders.Sprites : list)) is EditorPage page ? $"{page.Section}: {page.Title}" : null;
+            EditLink.Describe = list => _pages.FirstOrDefault(p => p.List == (list == MapLeaders.ListName ? MapLeaders.Sprites : list == DialogueTexts.Choices ? DialogueTexts.List : list)) is EditorPage page ? $"{page.Section}: {page.Title}" : null;
             EditLink.Open = Follow;
             ListPictures.Connect();
             ListDetails.Connect();
 
-            Rom.Reset += (s, e) => ShowRom();
+            Rom.Reset += (s, e) => { if (Rom.IsSwitching) ShowSwitched(); else ShowRom(); };
+            Rom.Switching += (s, e) => RememberRecord();
+            Rom.Refused += (s, e) => OnRefused();
             Rom.Changed += OnRomChanged;
             FieldHost.Error += (s, e) => ShowNotice(string.IsNullOrEmpty(e.Field) ? e.Message : $"{e.Field}: {e.Message}");
             _noticeTimer.Tick += (s, e) => HideNotice();
@@ -94,6 +96,16 @@ namespace DBZ_LotSS_Editor
             Bind(EditorCommands.DataEditor, () => { CommitEdits(); new DataWindow { Owner = this }.ShowDialog(); ReloadPage(); }, HasRom);
             Bind(EditorCommands.Graphics, () => { CommitEdits(); new GraphicsWindow { Owner = this }.ShowDialog(); ReloadPage(); }, HasRom);
             Bind(EditorCommands.History, () => { CommitEdits(); new HistoryWindow { Owner = this }.ShowDialog(); });
+            Bind(EditorCommands.Storage, () => { CommitEdits(); new StorageWindow { Owner = this }.ShowDialog(); ReloadPage(); }, HasRom);
+            GameOption.IsManual = () => AppSettings.Current.DataManagement == HexTools.Core.DataManagement.Manual;
+            ExpandedStorage.Use = () => AppSettings.Current.OriginalSpace;
+            ExpandedStorage.Choose = request => PlanWindow.Choose(this, request);
+            PlacePlan.Confirm = plan => PlanWindow.Confirm(this, plan);
+            Bind(EditorCommands.ShowOriginal, () =>
+            {
+                CommitEdits();
+                RomFile.ShowOriginal(!Rom.IsPreview);
+            }, () => RomFile.HasOriginal);
             Bind(EditorCommands.Preferences, () => new PreferencesWindow { Owner = this }.ShowDialog());
             Bind(EditorCommands.About, () => new AboutWindow { Owner = this }.ShowDialog());
             Bind(EditorCommands.NextPage, () => MovePage(1), HasRom);
@@ -190,6 +202,7 @@ namespace DBZ_LotSS_Editor
             Settings.Save();
             ShowRecent();
             OfferTable();
+            OfferRepairs();
         }
 
         #region Projects
@@ -217,6 +230,7 @@ namespace DBZ_LotSS_Editor
         private void CreateProject(string patch)
         {
             CommitEdits();
+            Rom.EndPreview();
             string open = Rom.IsOpen ? RomFile.Path : null;
             var project = new RomProject
             {
@@ -349,6 +363,29 @@ namespace DBZ_LotSS_Editor
             catch (InvalidOperationException ex)
             {
                 Dialog.Error(this, "The table was not added", ex.Message);
+            }
+        }
+
+        /// <summary>The first version which could add battlers and portraits did not know all of their tables.</summary>
+        private void OfferRepairs()
+        {
+            Repair(NewBattler.List, "battlers", "Two of their values are missing, and the game can stop when they attack.");
+            Repair("Groups", "groups", "The game takes any numbers for the items which they drop.");
+            Repair("OtherPortraits", "portraits", "Because of that, the game shows the wrong half of the portraits of some items.");
+        }
+
+        private void Repair(string list, string title, string problem)
+        {
+            if (!GameTables.IsIncomplete(Rom, list) || !Dialog.Confirm(this, $"Repair the new {title}?",
+                $"This ROM has {title} which were added with an older version of the editor. {problem}\n\nThis can be repaired now, which you can undo. Save the ROM afterwards to keep it.", "Repair", "Not now")) return;
+            try
+            {
+                GameTables.Complete(new ChangeSource("Repair", list), list);
+                ShowNotice($"The new {title} were repaired. Save the ROM to keep it.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                Dialog.Error(this, $"The {title} were not repaired", ex.Message);
             }
         }
 
@@ -494,12 +531,14 @@ namespace DBZ_LotSS_Editor
                 if (index < 0) return;
                 list = MapLeaders.Sprites;
             }
+            if (list == DialogueTexts.Choices) list = DialogueTexts.List;
             var page = _pages.FirstOrDefault(p => p.List == list);
             if (page == null || !Rom.IsOpen) return;
             CommitEdits();
             if (Navigation.SelectedItem is EditorPage current) _back.Push(new KeyValuePair<EditorPage, int>(current, FindRecords(current)?.SelectedIndex ?? -1));
             Show(page, index);
-            // The strength of a skill is different for every battler, so the one it was opened for is shown.
+            if (page.View is SpritePage sprites && _back.Count > 0 && _back.Peek().Key.List == Statuses.ListName) sprites.ShowIconTab();
+            // The power of a skill is different for every battler, so the one it was opened for is shown.
             if (page.View is SkillsPage skills) skills.ShowFor(_back.Count > 0 && _back.Peek().Key.List == "Battlers" ? _back.Peek().Value : -1);
         }
 
@@ -550,6 +589,8 @@ namespace DBZ_LotSS_Editor
         {
             bool open = Rom.IsOpen;
             _status = open ? "Loaded" : "No ROM";
+            _ownRecord = -1;
+            ShowOriginalState();
             ShowTitle();
             Navigation.IsEnabled = open;
             PageArea.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
@@ -562,7 +603,66 @@ namespace DBZ_LotSS_Editor
             ShowStatus();
         }
 
-        private void ShowTitle() => Title = Rom.IsOpen ? $"{Path.GetFileName(RomFile.Path)} - {_title}" : _title;
+        private void ShowTitle() => Title = Rom.IsOpen ? $"{Path.GetFileName(RomFile.Path)}{(Rom.IsPreview ? " (original)" : "")} - {_title}" : _title;
+
+        #region Original
+
+        // The entry which was selected before the original was shown, which may not have it, and the one which is shown instead.
+        private int _ownRecord = -1, _insteadRecord = -1, _record = -1;
+        private EditorPage _ownPage;
+
+        private void RememberRecord() => _record = Navigation.SelectedItem is EditorPage page ? FindRecords(page)?.SelectedIndex ?? -1 : -1;
+
+        /// <summary>The same page with the other ROM: the same entry, tab and way back.</summary>
+        private void ShowSwitched()
+        {
+            HideNotice();
+            ShowTitle();
+            ShowOriginalState();
+            ShowStatus();
+            ShowPage();
+            if (!(Navigation.SelectedItem is EditorPage page) || !(FindRecords(page) is RecordPage records) || _record < 0) return;
+            int index = _record;
+            if (!Rom.IsPreview && page == _ownPage && _ownRecord >= 0 && _record == _insteadRecord) index = _ownRecord;
+            _ownRecord = -1;
+            bool exists = DefinitionCatalog.Find(records.ItemSource) is IItemSource list && list.Items.Any(i => i.Index == index && i.Enabled);
+            if (exists) records.Show(index);
+            else if (Rom.IsPreview)
+            {
+                _ownPage = page;
+                _ownRecord = index;
+                _insteadRecord = records.SelectedIndex;
+                ShowNotice($"The original ROM does not have entry {index:X2} of this list, so another one is shown.");
+            }
+        }
+
+        private void ShowOriginalState()
+        {
+            OriginalButton.Visibility = RomFile.HasOriginal && !Rom.IsPreview ? Visibility.Visible : Visibility.Collapsed;
+            OriginalBanner.Visibility = Rom.IsPreview ? Visibility.Visible : Visibility.Collapsed;
+            OriginalMenu.IsChecked = Rom.IsPreview;
+            if (Rom.IsPreview) OriginalText.Text = $"You see the original ROM without your changes ({Path.GetFileName(RomFile.Project.BaseRomPath)}). Nothing can be changed here.";
+        }
+
+        /// <summary>True until the page shows the values of the ROM again after a change was refused.</summary>
+        internal bool IsRefusing { get; private set; }
+
+        private void OnRefused()
+        {
+            if (IsRefusing) return;
+            IsRefusing = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+            {
+                IsRefusing = false;
+                ReloadPage();
+                // A notice would be behind the other window.
+                var tool = OwnedWindows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+                if (tool is DataWindow || tool is GraphicsWindow || tool is StorageWindow) Dialog.Message(tool, "This was not changed", RomDocument.PreviewMessage);
+                else ShowNotice(RomDocument.PreviewMessage);
+            }));
+        }
+
+        #endregion
 
         private void ShowPage()
         {
@@ -587,7 +687,7 @@ namespace DBZ_LotSS_Editor
             if (e.Kind != RomChangeKind.Edit) ReloadPage();
         }
 
-        private void ShowStatus() => StatusText.Text = Rom.HasUnsavedChanges ? "Unsaved" : _status;
+        private void ShowStatus() => StatusText.Text = Rom.IsPreview ? "Original" : Rom.HasUnsavedChanges ? "Unsaved" : _status;
 
         private void ShowNotice(string text)
         {

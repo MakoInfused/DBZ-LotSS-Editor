@@ -80,7 +80,7 @@ namespace DBZ_LotSS_Editor
         public static IndexedImage Assemble(byte[] tiles, bool second) =>
             SpriteAssembly.Render(Pieces(second), tiles, new SpriteBounds(0, 0, 32, 32), true);
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var rom = RomDocument.Current;
             var writes = new List<KeyValuePair<Entry, byte[]>>();
@@ -101,7 +101,8 @@ namespace DBZ_LotSS_Editor
             var work = new RomWorkspace();
             int Room(Entry entry) => work.Room(entry.Address, entry.Block.CompressedLength);
             var large = writes.Where(w => w.Value.Length > Room(w.Key)).ToList();
-            if (large.Count > 0 && !_confirmMoves(large.Count)) throw new OperationCanceledException();
+            // Without expanded storage, the user sees where they go anyway.
+            if (large.Count > 0 && ExpandedStorage.IsEnabled(rom) && !_confirmMoves(large.Count)) throw new OperationCanceledException();
             foreach (var write in writes.Except(large))
             {
                 var bytes = write.Value;
@@ -115,25 +116,36 @@ namespace DBZ_LotSS_Editor
                 Move(work, write.Key.Address, write.Key.Block.CompressedLength, write.Value, target);
             }
             work.Commit(Source);
-        }
+        });
 
-        public static IEnumerable<int> GraphicsPointers => Enumerable.Range(0, GameText.PortraitCount).Select(i => GameLayout.Get("Portraits.Pointers") + i * 3);
+        public static IEnumerable<int> GraphicsPointers => Enumerable.Range(0, GameText.PortraitCount).Select(i => GameLayout.Get("Portraits.Pointers") + i * 3).Concat(NewBattler.GraphicsPointers).Concat(NewItem.GraphicsPointers);
 
         /// <summary>Moves a pair of portraits and updates the pointers of every battler and item. The new space has to be reserved already.</summary>
         private static void Move(RomWorkspace work, int address, int length, byte[] packed, int target)
         {
             var pointers = GraphicsPointers
-                .Where(p => HexConvert.SnesToPc((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + p).Take(3).ToArray(), Endian.Little)) == address).ToArray();
+                .Where(p => GameAddress.ToOffset((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + p).Take(3).ToArray(), Endian.Little)) == address).ToArray();
             if (pointers.Length == 0) throw new InvalidOperationException("Nothing in the game points to this image, so it cannot be moved.");
             work.MoveGraphics(packed, pointers, target);
             // Nothing else uses these, so their place in the original area is free as well.
-            if (address < ExpandedStorage.NormalSize) work.Write(address, new byte[length]);
+            if (address < ExpandedStorage.NormalSize && !work.IsAdded(address)) work.Write(address, new byte[length]);
         }
+
+        /// <summary>Moves a pair of portraits to a place which the editor finds. Without expanded storage, the user is asked.</summary>
+        /// <param name="name">Whose portraits they are.</param>
+        public static void Move(IChangeSource source, ImageConflict conflict, string name) => PlacePlan.Run(() =>
+        {
+            var work = new RomWorkspace();
+            int address = conflict.Address - work.Header, target = work.Reserve(Module, address, conflict.Data.Length, -1, $"Portraits ({name})");
+            if (target < 0) throw new InvalidOperationException($"The new image needs {conflict.Data.Length:N0} bytes, but the original has only {conflict.OriginalLength:N0}. " + ExpandedStorage.Advice(RomDocument.Current));
+            Move(work, address, conflict.OriginalLength, conflict.Data, target);
+            work.Commit(source);
+        });
 
         public static void Move(IChangeSource source, ImageConflict conflict, MemoryChunk target)
         {
             var work = new RomWorkspace();
-            work.Reserve(Module, conflict.Address - work.Header, target.Address, conflict.Data.Length);
+            work.KeepPlace(Module, conflict.Address - work.Header, target.Address, conflict.Data.Length);
             Move(work, conflict.Address - work.Header, conflict.OriginalLength, conflict.Data, target.Address);
             work.Commit(source);
         }

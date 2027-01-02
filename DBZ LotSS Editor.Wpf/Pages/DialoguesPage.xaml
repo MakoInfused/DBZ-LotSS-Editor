@@ -10,7 +10,7 @@
                 <TextBlock Text="Dialogue" Style="{DynamicResource Hex.Section}" />
                 <local:TextTableScope Offset="{local:Address Dialogues.TextPointers}" Stride="2">
                     <hex:HexField Header="Message" ToolTip="Which text the game shows for this number. The pencil opens the text itself, to change what it says." Width="486" HorizontalAlignment="Left">
-                        <hex:HexComboBox x:Name="Message" ItemSource="TextEditor.Dialogues" KeyFormat="SnesLoRom" Length="2" />
+                        <hex:HexComboBox x:Name="Message" ItemSource="DialogueTexts" KeyFormat="Console" Length="2" />
                     </hex:HexField>
                 </local:TextTableScope>
             </StackPanel>

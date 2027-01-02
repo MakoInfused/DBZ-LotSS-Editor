@@ -7,7 +7,7 @@ Found in the routine at `05:B5E3` (SNES address) and checked against the running
 
 An attack hits when at least **two** of these three are true:
 
-1. **Battle power:** the attacker has at least as much as the target. A fighter whose card has his own symbol, or the wild one, counts
+1. **Battle power:** the attacker has at least as much as the target. A battler whose card has his own symbol, or the wild one, counts
    with a quarter more. The game leaves some battlers out of this; which ones was not looked into.
 2. **Card:** the attack value of the attacker's card is at least as high as the one of the target. Z counts as 10. When the same target is
    attacked several times in a row, its value counts one less for every further attack.

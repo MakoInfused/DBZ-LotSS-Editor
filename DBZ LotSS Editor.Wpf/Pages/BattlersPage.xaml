@@ -21,19 +21,21 @@
                             <hex:HexScope Stride="0x0E">
                                 <WrapPanel>
                                     <hex:HexField Header="Level" ToolTip="The level this battler has as an enemy or a guest. The levels of your own characters are on the Characters page."><hex:HexNumberBox x:Name="Level" Offset="{local:Address Battlers.Level}" Length="1" Maximum="50" /></hex:HexField>
-                                    <hex:HexField Header="Battle power" ToolTip="The most important value: it decides together with the strength of a skill how much damage is done, and it helps to hit. The game only counts in hundreds, so other digits are left out."><local:BattlePowerBox x:Name="BattlePower" Offset="{local:Address Battlers.BattlePower}" Length="3" Maximum="16000000" /></hex:HexField>
+                                    <hex:HexField Header="Battle power" ToolTip="The most important value: it decides together with the power of a skill how much damage is done, and it helps to hit. The game only counts in hundreds, so other digits are left out."><local:BattlePowerBox x:Name="BattlePower" Offset="{local:Address Battlers.BattlePower}" Length="3" Maximum="16000000" /></hex:HexField>
+                                    <hex:HexField x:Name="FullPowerField" Header="Battle power" ToolTip="The most important value: it decides together with the power of a skill how much damage is done, and it helps to hit. The game only counts in hundreds, so other digits are left out. The highest one is on the Global page."><hex:NumberBox x:Name="FullPower" Multiple="100" Increment="100" /></hex:HexField>
                                     <hex:HexField Header="Random range" ToolTip="How much more or less battle power this battler has as an enemy. The amounts themselves are on the Global page.">
                                         <ComboBox x:Name="PowerRange" />
                                     </hex:HexField>
                                     <hex:HexField Header="Experience" ToolTip="How many experience points the party gets for beating this battler"><hex:HexNumberBox x:Name="Experience" Offset="{local:Address Battlers.Experience}" Length="3" Maximum="16000000" /></hex:HexField>
-                                    <hex:HexField Header="Health" ToolTip="HP at the start of the battle. The fighter is out at 0."><hex:HexNumberBox x:Name="Health" Offset="{local:Address Battlers.Health}" Length="2" Maximum="65000" /></hex:HexField>
+                                    <hex:HexField Header="Health" ToolTip="HP at the start of the battle. The battler is out at 0."><hex:HexNumberBox x:Name="Health" Offset="{local:Address Battlers.Health}" Length="2" Maximum="65000" /></hex:HexField>
                                     <hex:HexField Header="Ki" ToolTip="KI at the start of the battle. Skills use it up."><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Battlers.Ki}" Length="2" Maximum="65000" /></hex:HexField>
                                     <hex:HexField Header="Defense" ToolTip="Makes hits do less damage. A critical hit only counts half of it. Your own characters have the value of the battler which is their base form."><hex:HexNumberBox x:Name="Defense" Offset="{local:Address Battlers.Defense}" Length="1" Increment="5" /></hex:HexField>
-                                    <hex:HexField Header="Speed" ToolTip="Makes attacks miss more often: it is subtracted from their accuracy.&#10;It also decides who goes first when two fighters have cards with the same attack and defense values."><hex:HexNumberBox x:Name="Speed" Offset="{local:Address Battlers.Speed}" Length="1" /></hex:HexField>
-                                    <hex:HexField Header="Favorite card" ToolTip="The symbol of this battler. When he attacks with such a card, he hits more easily: his battle power counts a quarter more for that. The pencil opens the pictures of the cards." Width="260"><hex:HexComboBox x:Name="FavoriteCard" Offset="{local:Address Battlers.FavoriteCard}" ItemSource="CardSymbols" KeyFormat="Index" Length="1" /></hex:HexField>
+                                    <hex:HexField Header="Speed" ToolTip="Makes attacks miss more often: it is subtracted from their accuracy.&#10;It also decides who goes first when two battlers have cards with the same attack and defense values."><hex:HexNumberBox x:Name="Speed" Offset="{local:Address Battlers.Speed}" Length="1" /></hex:HexField>
+                                    <hex:HexField Header="Favorite card" ToolTip="The symbol of this battler. Attacks with such a card hit more easily: the battle power counts a quarter more for that. The pencil opens the pictures of the cards." Width="260"><hex:HexComboBox x:Name="FavoriteCard" Offset="{local:Address Battlers.FavoriteCard}" ItemSource="CardSymbols" KeyFormat="Index" Length="1" /></hex:HexField>
                                     <hex:ItemPicture Source="{Binding ElementName=FavoriteCard}" ToolTip="The symbol as it is on the cards" Zoom="2" Width="32" Height="32" VerticalAlignment="Bottom" Margin="0,0,0,14" />
                                 </WrapPanel>
                             </hex:HexScope>
+                            <CheckBox x:Name="HideInfo" Content="Hides the enemy info" Margin="0,0,0,14" HorizontalAlignment="Left" ToolTip="The window with the health, KI and battle power of the enemies does not open while this battler is the first enemy of the group and not defeated. The game does this for every form of Frieza. The code of the game has room for 18 battlers." />
                             <TextBlock x:Name="PowerHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" HorizontalAlignment="Left" ToolTip="What the game makes of the battle power and the random range when this battler is an enemy. It chooses one of the two values at the start of a battle." />
                         </StackPanel>
                     </Border>
@@ -41,29 +43,78 @@
             </TabItem>
             <TabItem>
                 <TabItem.Header>
-                    <TextBlock Text="Skills" ToolTip="What this battler does in battle, and how often" />
+                    <TextBlock Text="Skills" ToolTip="Which attacks and skills this battler has" />
                 </TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
                         <StackPanel>
                             <hex:HexScope Offset="{local:Address Battlers.SkillBank}" Stride="2" PointerTable="{local:Address Battlers.SkillPointers}">
-                                <hex:HexTable x:Name="Skills" NumberHeader="Slot" NumberHint="The strength and accuracy of a skill belong to its slot. They are on the page of the skill." CountMode="Pointer">
+                                <hex:HexTable x:Name="Skills" NumberHeader="Slot" NumberHint="The power and accuracy of a skill belong to its slot. They are on the page of the skill." CountMode="Pointer">
                                     <hex:HexTable.Fields>
                                         <hex:HexTableColumn Header="Skill" ToolTip="A battler chooses one of these at random. The pencil opens the skill." Width="*" Offset="0x01" Length="1" ItemSource="Skills" NullKey="0xFF" />
                                     </hex:HexTable.Fields>
                                 </hex:HexTable>
                             </hex:HexScope>
-                            <WrapPanel Margin="0,16,0,0">
-                                <hex:HexField Header="Actions per turn" ToolTip="How often this battler can act in the same round, each time with a new card" Width="300">
-                                    <hex:ChoiceBox x:Name="TurnProfile" />
-                                </hex:HexField>
-                                <hex:HexField x:Name="StrategyField" Header="Autobattle strategy" Width="300">
-                                    <hex:ChoiceBox x:Name="SelectorProfile" />
-                                </hex:HexField>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button x:Name="AddSkill" Style="{DynamicResource Hex.IconButton}" Tag="{DynamicResource Icon.Plus}" ToolTip="Add a skill at the end. It starts with the values of the last one." />
+                                <Button x:Name="RemoveSkill" Style="{DynamicResource Hex.IconButton}" Tag="{DynamicResource Icon.Minus}" ToolTip="Remove the last skill" />
                             </WrapPanel>
-                            <TextBlock x:Name="ActionSummary" Style="{DynamicResource Hex.Hint}" />
+                            <TextBlock x:Name="ActionSummary" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,12,0,0" ToolTip="Skills which change with the card. How likely each card is depends on the autobattle strategy of this battler, on the tab Behaviors." />
                         </StackPanel>
                     </Border>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Behaviors" ToolTip="How often this battler acts, which cards he gets, and what he does by himself" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Turns" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField Header="Actions per turn" ToolTip="How often this battler can act in the same round, each time with a new card" Width="300">
+                                        <hex:ChoiceBox x:Name="TurnProfile" />
+                                    </hex:HexField>
+                                    <hex:HexField x:Name="StrategyField" Header="Autobattle strategy" Width="300">
+                                        <hex:ChoiceBox x:Name="SelectorProfile" />
+                                    </hex:HexField>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="In Your Party" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField x:Name="RefusalField" Header="Refuses to fight (%)" Width="190" ToolTip="How often this battler does nothing in a round, although a card was chosen, and says “I don't want to!”. 0 is never. It only counts in your own party, not for enemies.&#10;When nobody else has a card in that round, another member of the party attacks instead. Only one battler refuses in the same round.&#10;In the original game, only Vegeta (Namek) does this. Any other value adds a small routine to the ROM.">
+                                        <hex:NumberBox x:Name="Refusal" Maximum="100" />
+                                    </hex:HexField>
+                                    <hex:HexField x:Name="FirstField" Header="Attacks first (%)" Width="190" ToolTip="How often this battler attacks before everybody else, also before faster enemies. 0 is never. The game tries this once in a battle: in the first round in which he has a card and nobody refuses. It only counts in your own party. When several battlers could do it, the first one in the party does.&#10;“Vegeta attacks first!” is only shown for Vegeta.&#10;In the original game, only Vegeta (Namek) does this. Any other value adds a small routine to the ROM.">
+                                        <hex:NumberBox x:Name="AttacksFirst" Maximum="100" />
+                                    </hex:HexField>
+                                    <hex:HexField x:Name="FleeingField" Header="Stops fleeing enemies (%)" Width="190" ToolTip="How often this battler attacks an enemy who tries to run away. When the enemy survives, he stays in the battle. 0 is never. It only counts in your own party. When several battlers could do it, the first one in the party does.&#10;Vegeta says “Hey, you!” then. For others, the game shows the usual text of an attack.&#10;In the original game, every form of Vegeta does this. Any other value adds a small routine to the ROM.">
+                                        <hex:NumberBox x:Name="StopsFleeing" Maximum="100" />
+                                    </hex:HexField>
+                                </WrapPanel>
+                                <TextBlock x:Name="RefusalHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="As an Enemy" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField Header="Runs away during a battle" Width="300" ToolTip="When this battler leaves the battle: “ran!” It also counts in battles of the story. For running away before a battle, see Database: Groups.">
+                                        <ComboBox x:Name="Flight1" />
+                                    </hex:HexField>
+                                    <hex:HexField Header="Or" Width="300" ToolTip="A second reason. Every time before this battler acts, the game looks at one of the two by chance. Choose the same one twice when it should always count.">
+                                        <ComboBox x:Name="Flight2" />
+                                    </hex:HexField>
+                                </WrapPanel>
+                                <TextBlock x:Name="FlightHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
             <TabItem>
@@ -78,21 +129,21 @@
                                 <hex:ItemPicture x:Name="PortraitPreview" ToolTip="The portrait as the game shows it, with the choices on the right" Source="{Binding ElementName=PortraitSprite}" Zoom="2" Width="224" Height="64" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" />
                                 <StackPanel>
                                     <WrapPanel>
-                                        <hex:HexScope Offset="{local:Address Portraits.Pointers}" Stride="3">
+                                        <local:BattlerPortraitScope Table="Pointers" Stride="3">
                                             <hex:HexField Header="Portrait" ToolTip="The picture beside dialogues and in the menus. Every entry of the list holds two portraits." Width="340">
-                                                <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                                                <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="Console" Length="3" />
                                             </hex:HexField>
-                                        </hex:HexScope>
-                                        <hex:HexScope Offset="{local:Address Portraits.Halves}" BitStride="1">
+                                        </local:BattlerPortraitScope>
+                                        <local:BattlerPortraitScope Table="Halves" BitStride="1">
                                             <hex:HexField Header="Portrait index" ToolTip="Which of the two portraits of the entry is shown: the first one, or the second one when this is on." Width="140">
                                                 <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Content="Alternate" />
                                             </hex:HexField>
-                                        </hex:HexScope>
-                                        <hex:HexScope Offset="{local:Address Portraits.Palettes}" Stride="2">
+                                        </local:BattlerPortraitScope>
+                                        <local:BattlerPortraitScope Table="Palettes" Stride="2">
                                             <hex:HexField Header="Portrait palette" ToolTip="The 16 colors of the portrait. The pencil opens them. Other portraits can use the same colors." Width="340">
                                                 <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
                                             </hex:HexField>
-                                        </hex:HexScope>
+                                        </local:BattlerPortraitScope>
                                     </WrapPanel>
                                 </StackPanel>
                             </DockPanel>
@@ -100,7 +151,10 @@
                         <Border Style="{DynamicResource Hex.Card}">
                             <DockPanel>
                                 <TextBlock Text="Battle Sprite" Style="{DynamicResource Hex.Section}" DockPanel.Dock="Top" />
-                                <hex:ItemPicture x:Name="BattlerPreview" ToolTip="The fighting stance with the colors of this battler" Source="{Binding ElementName=BattlersSprite}" Zoom="2" Width="224" Height="160" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" />
+                                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0">
+                                    <hex:ItemPicture x:Name="BattlerPreview" ToolTip="The fighting stance with the colors of this battler" Source="{Binding ElementName=BattlersSprite}" Zoom="2" Width="224" Height="160" />
+                                    <hex:ItemPicture x:Name="BabyPreview" ToolTip="Gohan as he attacks with his head, with the Baby Gohan palette" Source="{Binding ElementName=BattlersSprite}" Zoom="2" Width="224" Height="80" />
+                                </StackPanel>
                                 <StackPanel>
                                     <hex:HexScope Offset="{local:Address Battlers.Palette}" Stride="4">
                                         <WrapPanel>
@@ -108,12 +162,16 @@
                                                 <hex:HexComboBox x:Name="BattlersSprite" Offset="0x03" ItemSource="SpriteEditor.Battlers" KeyFormat="Index" Length="1" />
                                             </hex:HexField>
                                             <hex:HexField x:Name="BattlePaletteField" ToolTip="The colors of the battle sprite. Without one, the sprite uses its own." Header="Battle palette" Width="340">
-                                                <hex:HexComboBox x:Name="BattlersPalette" ItemSource="PaletteEditor.Battlers" KeyFormat="SnesLoRom" Length="3" NullKey="0x000000" />
+                                                <hex:HexComboBox x:Name="BattlersPalette" ItemSource="PaletteEditor.Battlers" KeyFormat="Console" Length="3" NullKey="0x000000" />
                                             </hex:HexField>
                                         </WrapPanel>
                                     </hex:HexScope>
-                                    <CheckBox x:Name="HideSprite" Content="No sprite in battle" Margin="0,0,0,14" HorizontalAlignment="Left" ToolTip="The battler is not drawn in battle. His portrait, the attacks and the flyer stay. The original game has no option for this, so the first change adds a small routine to the expanded storage." />
-                                    <TextBlock x:Name="HideHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,14" Text="The original game only uses this battler for the gravity training, a kind of battle which never draws the enemy. There he stays invisible in any case. This option counts for all other battles." />
+                                    <WrapPanel x:Name="BabyPalettePanel">
+                                        <hex:HexField Header="Baby Gohan palette" Width="340" ToolTip="The colors when Gohan attacks with his head, for example with the item Gohan against Raditz (“Leave my dad ALONE!”). The original game takes the ones of SS Gohan for that. Separate them with the button, then you can choose every palette of Palettes: Battlers here."><hex:ChoiceBox x:Name="BabyPalette" /></hex:HexField>
+                                        <Button x:Name="SeparateBaby" VerticalAlignment="Bottom" Margin="0,0,0,14" />
+                                    </WrapPanel>
+                                    <CheckBox x:Name="HideSprite" Content="No sprite in battle" Margin="0,0,0,14" HorizontalAlignment="Left" ToolTip="The battler is not drawn in battle. The portrait, the attacks and the flyer stay. The original game has no option for this, so the first change adds a small routine to the ROM." />
+                                    <TextBlock x:Name="HideHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,14" Text="The original game only uses this battler for the gravity training, a kind of battle which never draws the enemy. There it stays invisible in any case. This option counts for all other battles." />
                                     <WrapPanel x:Name="FixedPalettes" />
                                     <DockPanel x:Name="FormProblem" Margin="0,0,0,14">
                                         <Button x:Name="FixForm" ToolTip="Changes the other data of this battler so that it matches the sprite" DockPanel.Dock="Right" Content="Adjust" VerticalAlignment="Center" Margin="12,0,0,0" />
@@ -128,10 +186,13 @@
                                 <hex:ItemPicture x:Name="FlyerPreview" ToolTip="The flyer with its colors" Source="{Binding ElementName=FlyerSpritePalette}" Zoom="2" Width="224" Height="160" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,20,0" />
                                 <StackPanel>
                                     <hex:HexScope Offset="{local:Address Battlers.Flyer}" Stride="1">
-                                        <hex:HexField Header="Flyer sprite and palette" ToolTip="The small figure which flies over the screen between two attacks, with its colors. The pencil opens the colors." Width="340" HorizontalAlignment="Left">
+                                        <hex:HexField Header="Flyer sprite" ToolTip="The small figure which flies over the screen between two attacks. It brings its own colors, which the pencil opens." Width="340" HorizontalAlignment="Left">
                                             <hex:HexComboBox x:Name="FlyerSpritePalette" ItemSource="PaletteEditor.Flyers" KeyFormat="Index" Length="1" NullKey="0xFF" />
                                         </hex:HexField>
                                     </hex:HexScope>
+                                    <hex:HexField Header="Flyer palette" ToolTip="Other colors for the flyer of this battler. The original game always uses the ones of the sprite, so this adds a small routine to the ROM. Without the expanded storage, the editor asks where to put it." Width="340" HorizontalAlignment="Left">
+                                        <hex:ChoiceBox x:Name="FlyerPalette" HasPicker="False" />
+                                    </hex:HexField>
                                 </StackPanel>
                             </DockPanel>
                         </Border>

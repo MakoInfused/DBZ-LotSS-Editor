@@ -2,18 +2,19 @@
 	"Banks": [
 		{
 			"Lists": [ "Dialogues" ],
-			"Tables": [ { "Offset": "0x030000", "Count": 366, "BankNumbers": [ "0x038F1E" ] } ]
+			"Tables": [ { "Offset": "0x030000", "Count": 366, "Pointer": "0x038F1C", "Maximum": 1024, "RowNames": "Dialogues", "Kind": "Dialogues", "BankNumbers": [ "0x038F1E" ] } ]
 		},
 		{
 			"Lists": [ "Descriptions" ],
+			"AlsoIn": [ "Dialogues", "Messages", "Quotes" ],
 			"Tables": [
-				{ "Offset": "0x038F2E", "Count": 42, "BankNumbers": [ "0x038F18" ] },
-				{ "Offset": "0x038F82", "Count": 338, "BankNumbers": [ "0x038F1B" ] },
-				{ "Offset": "0x039226", "Count": 167, "BankNumbers": [ "0x038F21" ] },
-				{ "Offset": "0x039374", "Count": 9, "BankNumbers": [ "0x038F24" ] },
-				{ "Offset": "0x039386", "Count": 2, "BankNumbers": [ "0x038F27" ] },
-				{ "Offset": "0x03938A", "Count": 2, "BankNumbers": [ "0x038F2A" ] },
-				{ "Offset": "0x03938E", "Count": 16, "BankNumbers": [ "0x038F2D" ] }
+				{ "Offset": "0x038F2E", "Count": 42, "Pointer": "0x038F16", "Maximum": 96, "RowNames": "Descriptions", "Kind": "Descriptions", "BankNumbers": [ "0x038F18" ] },
+				{ "Offset": "0x038F82", "Count": 338, "Pointer": "0x038F19", "Maximum": 512, "RowNames": "Messages", "Kind": "Battles", "BankNumbers": [ "0x038F1B" ] },
+				{ "Offset": "0x039226", "Count": 167, "List": "Story", "Title": "Story", "Kind": "Story", "BankNumbers": [ "0x038F21" ] },
+				{ "Offset": "0x039374", "Count": 9, "List": "Story", "Title": "Dende", "Kind": "Story", "BankNumbers": [ "0x038F24" ] },
+				{ "Offset": "0x039386", "Count": 2, "List": "Story", "Title": "Kami", "Kind": "Story", "BankNumbers": [ "0x038F27" ] },
+				{ "Offset": "0x03938A", "Count": 2, "List": "Story", "Title": "Kami", "Kind": "Story", "BankNumbers": [ "0x038F2A" ] },
+				{ "Offset": "0x03938E", "Count": 16, "List": "Story", "Title": "Menu", "Kind": "Story", "BankNumbers": [ "0x038F2D" ] }
 			]
 		},
 		{
@@ -21,10 +22,10 @@
 			"HasLength": true,
 			"MaximumLength": 15,
 			"Tables": [
-				{ "Offset": "0x012B66", "Count": 44, "BankNumbers": [ "0x00BC0E" ] },
-				{ "Offset": "0x012CE8", "Count": 105, "BankNumbers": [ "0x00BC4E", "0x00D146" ] },
-				{ "Offset": "0x012EA6", "Count": 69, "BankNumbers": [ "0x0186FE", "0x00D139" ] },
-				{ "Offset": "0x0130D9", "Count": 40, "BankNumbers": [ "0x00C51C", "0x00D153" ] },
+				{ "Offset": "0x012B66", "Count": 44, "Pointer": "0x00BC18", "Maximum": 47, "RowNames": "CharacterNames", "BankNumbers": [ "0x00BC0E" ] },
+				{ "Offset": "0x012CE8", "Count": 105, "Pointer": "0x00BC58", "MorePointers": [ "0x00D14C" ], "Maximum": 128, "RowNames": "Battlers", "BankNumbers": [ "0x00BC4E", "0x00D146" ] },
+				{ "Offset": "0x012EA6", "Count": 69, "Pointer": "0x00D13F", "MorePointers": [ "0x018708" ], "Maximum": 94, "RowNames": "Skills", "BankNumbers": [ "0x0186FE", "0x00D139" ] },
+				{ "Offset": "0x0130D9", "Count": 40, "Pointer": "0x00C526", "MorePointers": [ "0x00D159" ], "Maximum": 96, "RowNames": "Items", "BankNumbers": [ "0x00C51C", "0x00D153" ] },
 				{ "Offset": "0x013204", "Count": 3, "BankNumbers": [ "0x00D12B" ] }
 			]
 		}

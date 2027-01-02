@@ -123,7 +123,7 @@ namespace DBZ_LotSS_Editor
         /// <summary>Entries of the table at $05:E0B1 which point to these graphics. The numbers in the action table are bytes.</summary>
         private static int[] FindPointers(byte[] data, int header, int address)
         {
-            int pointer = HexConvert.PcToSnes(address);
+            int pointer = GameAddress.FromOffset(address);
             return Enumerable.Range(0, 0x100).Select(i => GraphicsTable + i * 3)
                 .Where(at => header + at + 3 <= data.Length && (U16(data, header + at) | data[header + at + 2] << 16) == pointer).ToArray();
         }
@@ -162,7 +162,7 @@ namespace DBZ_LotSS_Editor
             int graphicsPointer = GraphicsTable + data[header + ActionTable + FirstAction + variant] * 3;
             int graphics = U16(data, header + graphicsPointer), pointer = MapTable + variant * 2, address = U16(data, header + Locate(data, header, pointer));
             if (graphics < 0x8000 || address < 0x8000) return null;
-            var block = ReadBlock(data, header, HexConvert.SnesToPc(data[header + graphicsPointer + 2] << 16 | graphics));
+            var block = ReadBlock(data, header, GameAddress.ToOffset(data[header + graphicsPointer + 2] << 16 | graphics));
             if (block == null) return null;
 
             address = Locate(data, header, MapTable) & ~0x7FFF | address & 0x7FFF;
@@ -264,7 +264,7 @@ namespace DBZ_LotSS_Editor
             PieceBanks.Store(work, PieceBanks.GreatApes, new MemoryChunk(part.Address, part.Length), bytes, pointers, used);
         }
 
-        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)
+        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces) => PlacePlan.Run(() =>
         {
             var part = (Part)pose;
             var list = pieces.Select(p => p.Clone()).ToList();
@@ -278,9 +278,9 @@ namespace DBZ_LotSS_Editor
             var work = new RomWorkspace();
             WritePieces(work, part, list, part.Large);
             work.Commit(new ChangeSource(pose.Name, _owner));
-        }
+        });
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var wanted = pictures.Select((p, i) => p == null ? null : _parts[i].IsBackground ? UseOnePalettePerTile(_parts[i], p, sheet.Cell) : p).ToList();
             var work = new RomWorkspace();
@@ -296,7 +296,7 @@ namespace DBZ_LotSS_Editor
             var rom = RomDocument.Current;
             Check(ReadParts(work.Data, work.Header, !_armored), ReadParts(rom.Data, rom.HeaderSize, !_armored), wanted.Take(HeadCount).Concat(new IndexedImage[2]).ToList(), sheet.Cell);
             work.Commit(new ChangeSource("Spritesheet", _owner));
-        }
+        });
 
         private static void Check(List<Part> after, List<Part> before, IReadOnlyList<IndexedImage> wanted, SpriteBounds cell)
         {

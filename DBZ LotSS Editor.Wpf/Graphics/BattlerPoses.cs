@@ -67,8 +67,20 @@ namespace DBZ_LotSS_Editor
     internal sealed class BattlerPoses : IPoseSource
     {
         private static int GroupTable => GameLayout.Get("BattlerPoses.Groups");
-        private const int GroupCount = 0x40;
-        internal const int BattlerCount = 0x21;
+        private const string List = "SpriteEditor.Battlers";
+
+        /// <summary>The sprites of the original game. There can be more of them, see <see cref="Create"/>.</summary>
+        internal const int OriginalCount = 0x21;
+        private static int GroupCount => Math.Max(0x40, BattlerCount);
+        internal static int BattlerCount => Math.Max(OriginalCount, DefinitionCatalog.Get(List).Items.Count);
+
+        /// <summary>The sprite of the original game which one of them was made from.</summary>
+        internal static int Original(int sprite)
+        {
+            // A battler can have the number of a sprite which does not exist anymore.
+            if (sprite >= DefinitionCatalog.Find(List).Items.Count) return 0;
+            return sprite >= OriginalCount ? (DefinitionCatalog.Get(List).ItemAt(sprite) as SpriteItem)?.Like ?? 0 : sprite;
+        }
 
         // This pose of all battlers is loaded at the start of a battle, to a place with half of the size.
         private const int SmallSlot = 0x17, SmallSlotTiles = 64;
@@ -151,7 +163,8 @@ namespace DBZ_LotSS_Editor
                 .Select(i => names[i].Name);
             var sprites = ((DefinitionFile<SpriteItem>)DefinitionCatalog.Get("SpriteEditor.Battlers")).List
                 .Where((s, i) => i != sprite && (HexConvert.ToInt(s.Palette) == address || s.FixedPalettes?.Any(p => HexConvert.ToInt(p) == address) == true)).Select(s => s.Name);
-            return new PosePalette("PaletteEditor.Battlers", 0, address, battlers.Concat(sprites));
+            var others = BabyGohan.Read() == address ? new[] { "Baby Gohan" } : new string[0];
+            return new PosePalette("PaletteEditor.Battlers", 0, address, battlers.Concat(others).Concat(sprites));
         }
 
         #region Reading
@@ -161,7 +174,7 @@ namespace DBZ_LotSS_Editor
         private static int Pointer(byte[] data, int offset)
         {
             int address = U16(data, offset);
-            return address < 0x8000 || offset + 2 >= data.Length ? -1 : HexConvert.SnesToPc(data[offset + 2] << 16 | address);
+            return address < 0x8000 || offset + 2 >= data.Length ? -1 : GameAddress.ToOffset(data[offset + 2] << 16 | address);
         }
 
         /// <summary>Reads the lists of a group. Returns false when the entry is not used.</summary>
@@ -173,11 +186,17 @@ namespace DBZ_LotSS_Editor
             return graphics >= 0 && pieces >= 0;
         }
 
-        private static int CountSlots(byte[] data, int header, int group, int graphics, int pieces)
+        private static int CountSlots(byte[] data, int header, int group, int graphics, int pieces, int table) =>
+            CountSlots(data, header, graphics, pieces, other => Pointer(data, header + table + other * 6));
+
+        private static int CountSlots(byte[] data, int header, int group, int graphics, int pieces) =>
+            CountSlots(data, header, graphics, pieces, other => ReadGroup(data, header, other, out int next, out _) ? next : -1);
+
+        private static int CountSlots(byte[] data, int header, int graphics, int pieces, Func<int, int> find)
         {
             int count = CountPointers(data, header, pieces);
             for (int other = 0; other < BattlerCount; other++)
-                if (ReadGroup(data, header, other, out int next, out _) && next >> 15 == graphics >> 15 && next > graphics && (next - graphics) % 3 == 0)
+                if (find(other) is int next && next >= 0 && next >> 15 == graphics >> 15 && next > graphics && (next - graphics) % 3 == 0)
                     count = Math.Min(count, (next - graphics) / 3);
             return count;
         }
@@ -202,7 +221,11 @@ namespace DBZ_LotSS_Editor
         private static IEnumerable<BattlerSlot> ReadSlots(byte[] data, int header, int group)
         {
             if (!ReadGroup(data, header, group, out int graphics, out int pieces)) yield break;
-            int count = CountSlots(data, header, group, graphics, pieces);
+            foreach (var slot in ReadSlots(data, header, group, graphics, pieces, CountSlots(data, header, group, graphics, pieces))) yield return slot;
+        }
+
+        private static IEnumerable<BattlerSlot> ReadSlots(byte[] data, int header, int group, int graphics, int pieces, int count)
+        {
             for (int i = 0; i < count; i++)
             {
                 var slot = ReadSlot(data, header, group, graphics, pieces, i);
@@ -231,7 +254,7 @@ namespace DBZ_LotSS_Editor
         {
             int At(int i) => Pointer(data, header + graphics + i * 3);
             if (index == 1 && At(1) == At(2)) return 2;
-            if (group < 0x1C && index >= 19)
+            if ((group < OriginalCount || group < BattlerCount) && Original(group) < 0x1C && index >= 19)
                 foreach (int canonical in new[] { 0, 5, 6 })
                     if (At(index) == At(canonical)) return canonical;
             return index;
@@ -280,7 +303,7 @@ namespace DBZ_LotSS_Editor
                             // The copy still has the pointers for the old place.
                             for (int i = 0; i < count; i++)
                                 work.Write(target + i * 2, HexConvert.WriteNumber(U16(work.Data, work.Header + target + i * 2) - (start & 0x7FFF) + (target & 0x7FFF), 2, Endian.Little));
-                            foreach (int group in groups) work.Write(GroupTable + group * 6 + 3, HexConvert.WriteNumber(HexConvert.PcToSnes(target), 3, Endian.Little));
+                            foreach (int group in groups) work.Write(GroupTable + group * 6 + 3, HexConvert.WriteNumber(GameAddress.FromOffset(target), 3, Endian.Little));
                         }
                     };
             }
@@ -304,7 +327,143 @@ namespace DBZ_LotSS_Editor
 
         #region Writing
 
-        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)
+        /// <summary>
+        /// Makes a sprite with the same poses as another one, but with graphics and an assembly of its own. Returns the address of its first graphics.
+        /// </summary>
+        /// <param name="sprite">Its number, which has to be the next one.</param>
+        public static int Create(RomWorkspace work, int sprite, int like)
+        {
+            if (GreatApePoses.IsGreatApe(like)) throw new InvalidOperationException("The great apes are drawn by a part of the program which only knows two of them. Select another sprite.");
+            GameTables.WriteRow(work, List, sprite, like);
+            int table = GameTables.Move(work, GameTables.Find(List)).Values.First();
+            byte[] Bytes(int address, int length) => work.Data.Skip(work.Header + address).Take(length).ToArray();
+            int Read(int at) => GameAddress.ToOffset((int)HexConvert.ReadNumber(Bytes(at, 3), Endian.Little));
+            void Point(int at, int target) => work.Write(at, HexConvert.WriteNumber(GameAddress.FromOffset(target), 3, Endian.Little));
+            int Reserve(string module, int size, string title, string reason)
+            {
+                int target = work.Reserve(module, AddressEntry.Unknown, size, -1, title, reason);
+                return target >= 0 ? target : throw new InvalidOperationException("A new sprite needs a lot of space. " + ExpandedStorage.Advice(RomDocument.Current));
+            }
+
+            int graphics = Read(table + like * 6), pieces = Read(table + like * 6 + 3);
+            int total = CountPointers(work.Data, work.Header, pieces);
+            int count = CountSlots(work.Data, work.Header, like, graphics, pieces, table);
+            var slots = ReadSlots(work.Data, work.Header, like, graphics, pieces, count).ToList();
+            if (slots.Count == 0) throw new InvalidOperationException("The poses of the selected sprite cannot be read. Select another one.");
+
+            // The assembly: a list of addresses in its own bank, with the pieces behind it.
+            var content = new List<byte>();
+            var offsets = new List<int>();
+            var known = new Dictionary<int, int>();
+            for (int i = 0; i < total; i++)
+            {
+                int address = pieces & ~0x7FFF | U16(work.Data, work.Header + pieces + i * 2) & 0x7FFF;
+                if (!known.TryGetValue(address, out int offset))
+                {
+                    if (PlacementStream.Read(work.Data, work.Header + address, out int length) == null) length = 0;
+                    known.Add(address, offset = total * 2 + content.Count);
+                    content.AddRange(length > 0 ? Bytes(address, length) : new byte[] { 0x80 });
+                }
+                offsets.Add(offset);
+            }
+            int assembly = Reserve("Assembly", total * 2 + content.Count, "Assembly", "How the tiles of every pose are put together.");
+            work.Write(assembly, offsets.SelectMany(o => HexConvert.WriteNumber(GameAddress.FromOffset(assembly) + o & 0xFFFF, 2, Endian.Little)).Concat(content).ToArray());
+            Point(table + sprite * 6 + 3, assembly);
+
+            // The graphics: a list of addresses, which lead to one block or to a list of blocks behind each other.
+            int list = Reserve(List, count * 3, "List of the poses", "Where the tiles of every pose are."), first = -1;
+            var sources = Enumerable.Range(0, count).Select(i => Read(graphics + i * 3)).ToList();
+            var copies = new Dictionary<int, int>();
+            foreach (var set in FindSets(work.Data, work.Header, sources.Distinct(), LargestSet))
+            {
+                int target = Reserve(List, set.Size, "Tiles of the poses, compressed", "The graphics, compressed like the ones of the game. Poses which have tiles in common are one part. The others are parts of their own, so that they can be changed later without the rest.");
+                // The lists come first, and 0 is the end of each.
+                int at = target + set.Lists.Sum(l => l.Value.Count * 2 + 2);
+                var places = new Dictionary<int, int>();
+                foreach (var block in set.Blocks)
+                {
+                    work.Write(at, Bytes(block.Key, block.Value));
+                    places.Add(block.Key, at);
+                    if (first < 0) first = at;
+                    at += block.Value;
+                }
+                at = target;
+                foreach (var source in set.Lists)
+                {
+                    copies.Add(source.Key, at);
+                    work.Write(at, source.Value.SelectMany(block => HexConvert.WriteNumber(GameAddress.FromOffset(places[block]) & 0xFFFF, 2, Endian.Little)).Concat(new byte[2]).ToArray());
+                    at += source.Value.Count * 2 + 2;
+                }
+                if (set.Single is int single) copies.Add(single, places[single]);
+            }
+            // What cannot be read stays where it is.
+            for (int i = 0; i < count; i++) Point(list + i * 3, copies.TryGetValue(sources[i], out int copy) ? copy : sources[i]);
+            Point(table + sprite * 6, list);
+            return first < 0 ? slots[0].BlockAddresses[0] : first;
+        }
+
+        // Without expanded storage, a part has to fit into what is left at the end of a bank. Larger sets would hardly be any smaller together.
+        private const int LargestSet = 2048;
+
+        /// <summary>Graphics of poses which go to one place, because they have blocks in common. The lists of the poses only lead to blocks in the same bank.</summary>
+        private sealed class BlockSet
+        {
+            /// <summary>The addresses of the lists, and the blocks of each.</summary>
+            public readonly Dictionary<int, List<int>> Lists = new Dictionary<int, List<int>>();
+
+            /// <summary>The addresses of the blocks, and their lengths.</summary>
+            public readonly Dictionary<int, int> Blocks = new Dictionary<int, int>();
+
+            /// <summary>A pose which has no list and is the only one here.</summary>
+            public int? Single;
+            public int Size => Lists.Sum(l => l.Value.Count * 2 + 2) + Blocks.Sum(b => b.Value);
+        }
+
+        /// <param name="sources">Where the graphics of the poses are: a block, or a list of blocks.</param>
+        private static List<BlockSet> FindSets(byte[] data, int header, IEnumerable<int> sources, int largest)
+        {
+            var sets = new List<BlockSet>();
+            foreach (int source in sources)
+            {
+                var blocks = FindBlocks(data, header, source).Distinct().ToDictionary(a => a, a => CharacterSheets.Block(data, header, a)?.CompressedLength ?? 0);
+                if (blocks.Count == 0 || blocks.Any(b => b.Value == 0)) continue;
+                if (U16(data, header + source) < 0x8000)
+                {
+                    var single = new BlockSet { Single = source };
+                    single.Blocks.Add(source, blocks[source]);
+                    sets.Add(single);
+                    continue;
+                }
+                int Common(BlockSet set) => blocks.Where(b => set.Blocks.ContainsKey(b.Key)).Sum(b => b.Value);
+                int size = blocks.Count * 2 + 2 + blocks.Sum(b => b.Value);
+                var best = sets.Where(s => s.Single == null && Common(s) > 0 && s.Size + size - Common(s) <= largest).OrderByDescending(Common).FirstOrDefault();
+                if (best == null) sets.Add(best = new BlockSet());
+                best.Lists.Add(source, FindBlocks(data, header, source));
+                foreach (var block in blocks) best.Blocks[block.Key] = block.Value;
+            }
+            return sets;
+        }
+
+        /// <summary>True when a pose has its graphics somewhere between two addresses.</summary>
+        public static bool IsUsed(byte[] data, int header, int address, int length) => AllSlots(data, header).Any(s => s.Graphics >= address && s.Graphics < address + length);
+
+        /// <summary>Takes the last sprite away again.</summary>
+        public static void Delete(RomWorkspace work, int sprite)
+        {
+            int table = GameTables.Move(work, GameTables.Find(List)).Values.First(), graphics, pieces;
+            if (!ReadGroup(work.Data, work.Header, sprite, out graphics, out pieces)) return;
+            var slots = ReadSlots(work.Data, work.Header, sprite).ToList();
+            work.Write(table + sprite * 6, new byte[6]);
+            // Several poses can be in one block of the storage.
+            var stored = work.ReadTable(false)?.Blocks.ToList() ?? new List<MemoryChunk>();
+            foreach (var block in slots.Select(s => s.Graphics).Concat(new[] { graphics, pieces }).Select(a => stored.FirstOrDefault(b => a >= b.Address && a < b.Address + b.Length)).Where(b => b != null).Distinct())
+            {
+                // Poses which were changed can be used by another sprite.
+                if (!IsUsed(work.Data, work.Header, block.Address, block.Length)) work.Free(block.Address);
+            }
+        }
+
+        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces) => PlacePlan.Run(() =>
         {
             var slot = ((BattlerPose)pose).Slot;
             var work = new Workspace();
@@ -312,9 +471,9 @@ namespace DBZ_LotSS_Editor
             var users = AllSlots(work.Data, work.Header).Where(s => s.PiecesAddress == slot.PiecesAddress).ToList();
             work.WritePieces(slot, pieces, users.Select(s => s.PiecesPointer).Distinct().ToArray(), users.Select(s => s.Group).Distinct().ToArray());
             work.Commit(new ChangeSource(pose.Name, _source.ChangeOwner));
-        }
+        });
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var work = new Workspace();
             int header = work.Header;
@@ -361,7 +520,7 @@ namespace DBZ_LotSS_Editor
 
             Verify(work, before, wanted, sheet.Cell, twins);
             work.Commit(new ChangeSource("Spritesheet", _source.ChangeOwner));
-        }
+        });
 
         /// <summary>All groups with the same graphics and the same pieces as this one, which is one of them.</summary>
         private int[] Twins(byte[] data, int header)
@@ -450,9 +609,9 @@ namespace DBZ_LotSS_Editor
 
                     int size = count * 2 + content.Count;
                     int target = Reserve("Assembly", list.Key, size);
-                    if (target < 0) throw new InvalidOperationException($"The new assembly of pose {slot.Index:D2} does not fit in its place, and moving the list needs {size:N0} bytes in the expanded storage. "
+                    if (target < 0) throw new InvalidOperationException($"The new assembly of pose {slot.Index:D2} does not fit in its place, and moving the list needs {size:N0} bytes. "
                             + ExpandedStorage.Advice(RomDocument.Current));
-                    int start = HexConvert.PcToSnes(target);
+                    int start = GameAddress.FromOffset(target);
                     Write(target, offsets.SelectMany(o => HexConvert.WriteNumber(start + o & 0xFFFF, 2, Endian.Little)).Concat(content).ToArray());
                     foreach (int group in list) Write(GroupTable + group * 6 + 3, HexConvert.WriteNumber(start, 3, Endian.Little));
                     Release(list.Key, 0);
@@ -465,6 +624,10 @@ namespace DBZ_LotSS_Editor
 
                 // As one block of its own. The old blocks stay, because other poses may use them.
                 MoveGraphics("SpriteEditor.Battlers", slot.BlockAddresses[0], Lz77Rle.Compress(tiles), pointers, $"Pose {slot.Index:D2}");
+
+                // The last pose which leaves a block of several poses gives it back. Release looks for other users.
+                var left = ReadTable(false)?.Blocks.FirstOrDefault(b => slot.Graphics > b.Address && slot.Graphics < b.Address + b.Length);
+                if (left != null) Release(left.Address, 0);
             }
 
             private bool WriteBlocks(BattlerSlot slot, byte[] tiles, int[] pointers)

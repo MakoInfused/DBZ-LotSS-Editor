@@ -17,7 +17,7 @@ namespace DBZ_LotSS_Editor
     internal static class BattlerForms
     {
         public const string FileName = "BattlerForms.json";
-        private const int ApeBit = 0x80, SpriteStride = 4, SpriteByte = 3;
+        private const int ApeBit = 0x80, VegetaKind = 0x0F, SpriteStride = 4, SpriteByte = 3;
 
         private sealed class Table
         {
@@ -82,15 +82,30 @@ namespace DBZ_LotSS_Editor
             return file;
         }
 
-        private static int Count => _file.OriginalKinds.Count;
-        private static int Kinds => HexConvert.ToInt(_file.Kinds);
-        private static Form Find(int sprite) => _file.Sprites.FirstOrDefault(s => HexConvert.ToInt(s.Sprite) == sprite);
+        private static int Count => Math.Max(_file.OriginalKinds.Count, DefinitionCatalog.Find("Battlers").Items.Count);
+        private static int At(string address) => GameTables.Locate("", HexConvert.ToInt(address));
+        private static int Kinds => At(_file.Kinds);
+
+        /// <summary>Where the program finds out who is a great ape on the overview.</summary>
+        public static MemoryChunk Check => new MemoryChunk(HexConvert.ToInt(_file.ApeCheck), OriginalCheck.Length);
+
+        /// <summary>A new battler can only be a great ape when the program does not go by the numbers of the original ones.</summary>
+        public static void AllowNewApes(RomWorkspace work)
+        {
+            var check = Check;
+            if (work.Data.Skip(work.Header + check.Address).Take(check.Length).SequenceEqual(OriginalCheck)) work.Write(check.Address, GameTables.Retarget(work.Data, work.Header, CreateCheck()));
+        }
+        private static Form Find(int number) => BattlerPoses.Original(number) is int sprite ? FindOriginal(sprite) : null;
+        private static Form FindOriginal(int sprite) => _file.Sprites.FirstOrDefault(s => HexConvert.ToInt(s.Sprite) == sprite);
         private static bool IsApe(string kind) => (HexConvert.ToInt(kind) & ApeBit) != 0;
 
-        private static byte[] Entry(RomDocument rom, int battler) => rom.Read(rom.HeaderSize + HexConvert.ToInt(_file.SpriteTable) + battler * SpriteStride, SpriteStride);
+        private static byte[] Entry(RomDocument rom, int battler) => rom.Read(rom.HeaderSize + At(_file.SpriteTable) + battler * SpriteStride, SpriteStride);
 
         /// <summary>True when the game treats this battler as a great ape, whatever sprite it has.</summary>
         public static bool IsApe(RomDocument rom, int battler) => battler >= 0 && battler < Count && (rom.Read(rom.HeaderSize + Kinds + battler, 1)[0] & ApeBit) != 0;
+
+        /// <summary>True for every form of Vegeta except the great ape.</summary>
+        public static bool IsVegeta(RomDocument rom, int battler) => battler >= 0 && battler < Count && rom.Read(rom.HeaderSize + Kinds + battler, 1)[0] == VegetaKind;
 
         /// <summary>True when everything belongs to the sprite of this battler. Also when nothing is known about the sprite.</summary>
         public static bool IsComplete(RomDocument rom, int battler)
@@ -128,11 +143,12 @@ namespace DBZ_LotSS_Editor
                     if (!current.SequenceEqual(OriginalCheck)) return changes;
                     Add(check, code);
                 }
-                string own = _file.OriginalKinds[battler];
+                // A new battler has no kind of its own, because the program does not know its number.
+                string own = battler < _file.OriginalKinds.Count ? _file.OriginalKinds[battler] : form.Kind;
                 Add(Kinds + battler, new[] { (byte)HexConvert.ToInt(isApe || IsApe(own) ? form.Kind : own) });
             }
             for (int i = 0; i < _file.Tables.Count; i++)
-                Add(HexConvert.ToInt(_file.Tables[i].Offset) + battler * _file.Tables[i].Length, HexConvert.WriteNumber(HexConvert.ToInt(form.Values[i]), _file.Tables[i].Length, Endian.Little));
+                Add(At(_file.Tables[i].Offset) + battler * _file.Tables[i].Length, HexConvert.WriteNumber(HexConvert.ToInt(form.Values[i]), _file.Tables[i].Length, Endian.Little));
             return changes;
         }
 
@@ -163,7 +179,7 @@ namespace DBZ_LotSS_Editor
         /// <summary>Has the number of a battler in A, and sets the carry flag for a great ape. Everything else stays as it was. It is shorter than the original.</summary>
         private static byte[] CreateCheck()
         {
-            var kinds = HexConvert.WriteNumber(HexConvert.PcToSnes(Kinds), 3, Endian.Little);
+            var kinds = HexConvert.WriteNumber(GameAddress.FromOffset(Kinds), 3, Endian.Little);
             return new byte[]
             {
                 0x48,                   // PHA

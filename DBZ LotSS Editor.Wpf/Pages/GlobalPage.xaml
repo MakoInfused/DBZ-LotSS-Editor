@@ -7,10 +7,11 @@
     <TabControl x:Name="Tabs">
         <TabItem>
             <TabItem.Header>
-                <TextBlock Text="Options" ToolTip="The size of the ROM, commands for items and the debug menu" />
+                <TextBlock Text="Options" ToolTip="The size of the ROM, commands for items, and the debug menu" />
             </TabItem.Header>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                <StackPanel Margin="0,0,4,0">
+                <Border Style="{DynamicResource Hex.Card}" VerticalAlignment="Top">
                     <StackPanel>
                         <hex:HexCheckBox x:Name="ExpandStorage" Content="Expand storage to 4 MB"
                                           ToolTip="Makes the ROM four times as large. While this is on, graphics which no longer fit in their old place are always moved to the new area from 0x100000 on. Without it, the editor refuses changes which need more space than there was.">
@@ -18,22 +19,60 @@
                         </hex:HexCheckBox>
                         <CheckBox x:Name="ItemCommands" Content="Item commands" ToolTipService.ShowOnDisabled="True"
                                   ToolTip="Lets you convert items to commands, which can be added, removed and changed on the Items page. Adds a small routine to the ROM for that, which needs the expanded storage. Items which are not converted keep their original code." />
-                        <hex:HexCheckBox x:Name="DebugMenu" ToolTip="Shows the hidden test menu of the developers when a new game is started" Content="Debug menu">
-                            <hex:HexCheckBox.Patches>
-                                <hex:HexPatch Offset="{local:Address Global.DebugMenu1}" Length="2" On="0xA90A" Off="0xA90F" />
-                                <hex:HexPatch Offset="{local:Address Global.DebugMenu2}" On="0x07" Off="0x05" />
-                            </hex:HexCheckBox.Patches>
-                        </hex:HexCheckBox>
+                        <CheckBox x:Name="DebugMenu" Content="Debug menu" ToolTipService.ShowOnDisabled="True"
+                                  ToolTip="The hidden test menu of the developers, with English words. Hold the buttons on a map to open it: it can open any map, house, scene and battle. Your party stays the same." />
+                        <hex:HexField x:Name="DebugButtonsField" Header="Buttons to open it" ToolTip="Hold these buttons together on a map" Width="260" HorizontalAlignment="Left" Margin="28,0,0,0"><ComboBox x:Name="DebugButtons" /></hex:HexField>
+                        <Button x:Name="UpdateDebugMenu" Content="Update the debug menu" HorizontalAlignment="Left" Margin="28,0,0,12" ToolTip="This ROM has the debug menu of an older version of the editor. In the new one, groups of enemies never run away before a battle which was started there. The words and buttons stay the same." />
+                        <StackPanel x:Name="DebugTexts" Margin="28,4,0,0">
+                            <TextBlock Text="Words in the menu, for example for a translation" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,6" />
+                            <WrapPanel x:Name="DebugTextFields" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
+                </StackPanel>
             </ScrollViewer>
         </TabItem>
         <TabItem>
             <TabItem.Header>
-                <TextBlock Text="Party" ToolTip="Who is in the party when a new game starts" />
+                <TextBlock Text="Menus" ToolTip="Which graphics the menus and texts have, and letters and digits with different widths" />
             </TabItem.Header>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                <StackPanel Margin="0,0,4,0">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="System Graphics" Style="{DynamicResource Hex.Section}" />
+                        <hex:HexField Header="Menu graphics" Width="340" HorizontalAlignment="Left" ToolTip="Which entry of Sprites: System the game uses for all of its texts, windows, cards and status icons. The pencil opens it.">
+                            <hex:ChoiceBox x:Name="MenuGraphics" />
+                        </hex:HexField>
+                        <Border HorizontalAlignment="Left" Margin="0,4,0,8" BorderThickness="1" BorderBrush="{DynamicResource Hex.InputBorder}"><Image x:Name="MenuPicture" Stretch="Fill" Width="512" Height="128" RenderOptions.BitmapScalingMode="NearestNeighbor" ToolTip="The first 256 tiles, which are the characters of the texts" /></Border>
+                        <TextBlock x:Name="MenuGraphicsHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="NarrowCard" Style="{DynamicResource Hex.Card}">
+                    <StackPanel>
+                        <TextBlock Text="Variable-Width Text" Style="{DynamicResource Hex.Section}" />
+                        <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Every letter takes as much room as it needs, instead of 8 pixels for each letter. Choose where these appear, with all of them it is everywhere, except for the numbers in the panel of a fight." />
+                        <CheckBox x:Name="NarrowStats" Content="Character stats" ToolTipService.ShowOnDisabled="True" ToolTip="HP, KI, BP, level, speed and experience with their numbers: in the status menu, in lists of the party and in battle. Digits are all equally wide, so that numbers below each other still fit." />
+                        <CheckBox x:Name="NarrowMenus" Content="Menus" ToolTipService.ShowOnDisabled="True" ToolTip="All menus with their lists: names of characters, skills and items, shops and saved games. Long names no longer reach into the next column." />
+                        <CheckBox x:Name="NarrowDialogues" Content="Dialogues" ToolTipService.ShowOnDisabled="True" ToolTip="What characters say on the maps and in the story: the texts of the page Text: Dialogues" />
+                        <CheckBox x:Name="NarrowBattles" Content="Battle messages" ToolTipService.ShowOnDisabled="True" ToolTip="What happens in a battle, like an attack, a level up or a found item, and what battlers say there" />
+                        <CheckBox x:Name="NarrowDescriptions" Content="Item descriptions" ToolTipService.ShowOnDisabled="True" ToolTip="The texts of the page Text: Descriptions" />
+                        <CheckBox x:Name="NarrowStory" Content="Story and system messages" ToolTipService.ShowOnDisabled="True" ToolTip="The narrator, people in houses, the wishes to the dragons, and messages like “Nothing there!”" />
+                        <TextBlock Text="Narrow Digits" Style="{DynamicResource Hex.Section}" Margin="0,16,0,8" />
+                        <CheckBox x:Name="NarrowPower" Content="Battle power with narrow digits" ToolTipService.ShowOnDisabled="True" ToolTip="Draws the battle power with less space between the digits, so that 999,999,999 fits where the game has room for 7 digits. The digits are made from the font of your ROM: turn this off and on again after you have changed the font. It draws over Japanese characters of the font which the English game does not use: 1E to 31, 37 to 3A, 44, 48 to 4F and 5D to 7A. If you have put letters of your own there, for example for a translation, they are overwritten in the game, and texts with them show parts of numbers. Leave this off then, or move your letters." />
+                        <TextBlock x:Name="NarrowHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" Text="The letters are drawn over Japanese characters of the font which the English game does not use (1E to 31, 37 to 3A, 44, 48 to 4F and 5D to 7A), and in menus over the pictures of the cards while no card is shown. Letters of your own in these places are overwritten in the game. When a screen has more text than there is room for, the rest stays as it was." />
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Party" ToolTip="Who is in the party when a new game starts, what a level up does, and how often the party gets away from a battle" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="Starting Party" Style="{DynamicResource Hex.Section}" />
                         <hex:HexScope Offset="{local:Address Global.Party1}">
@@ -48,32 +87,206 @@
                                 <hex:HexField Header="Level" ToolTip="The level of this character when a new game starts. See the remark below about high levels."><hex:HexNumberBox x:Name="Level2" Offset="0x01" Length="1" Minimum="1" Maximum="48" /></hex:HexField>
                             </WrapPanel>
                         </hex:HexScope>
+                        <StackPanel x:Name="MoreMembers" />
+                        <TextBlock x:Name="PartyHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
                         <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Above level 1, or level 8 for Krillin, Tien, Yamcha and Chiaotzu, the game does not add up the levels before: the character starts with too little battle power and KI, only what this one level adds. HP and Speed are right." />
                     </StackPanel>
                 </Border>
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Level Up" Style="{DynamicResource Hex.Section}" />
+                            <hex:HexCheckBox x:Name="NoLevelUpRestore" Content="No HP and KI restore on a level up" ToolTip="In the original game, a level up fills the HP and KI of the character. With this, they stay as they are, and only the highest HP and KI grow. This also counts for levels from the gravity training.">
+                                <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.LevelUpRestore}" Length="2" On="0x800C" Off="0xC220" /></hex:HexCheckBox.Patches>
+                            </hex:HexCheckBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Running Away" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" Text="How often your party gets away when you choose Run in a battle, by the average battle power of your party and of the enemies. The chance is the same for every try. Some battles of the story have their own rule, so this does not count there. After “Looks like an easy fight!”, your party always gets away. For the enemies, see the tab Battles." />
+                            <WrapPanel>
+                                <hex:HexField Width="220" Header="Your party is weaker (%)" ToolTip="When your party has less battle power than the enemies. 25 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="EscapeWeaker" Maximum="100" /></hex:HexField>
+                                <hex:HexField Width="220" Header="Your party is stronger (%)" ToolTip="When your party has as much battle power as the enemies or more, but not twice as much. 40 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="EscapeStronger" Maximum="100" /></hex:HexField>
+                                <hex:HexField Width="220" Header="At least twice as strong (%)" ToolTip="When your party has at least twice the battle power of the enemies, but not four times as much. 50 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="EscapeTwice" Maximum="100" /></hex:HexField>
+                                <hex:HexField Width="220" Header="At least four times as strong (%)" ToolTip="When your party has at least four times the battle power of the enemies. 77 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="EscapeFourTimes" Maximum="100" /></hex:HexField>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
         </TabItem>
         <TabItem>
             <TabItem.Header>
-                <TextBlock Text="Battles" ToolTip="The random battle power of the enemies" />
+                <TextBlock Text="Battles" ToolTip="How damage is calculated, how battle power is shown, the scouter, and the random battle power of the enemies" />
+            </TabItem.Header>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,12">
+                        <StackPanel>
+                            <TextBlock Text="Damage" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock x:Name="DamageText" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <WrapPanel>
+                                <hex:HexField Width="190" Header="Added to the attack card" ToolTip="The higher this is, the less the card of the attacker matters. The original value is 4."><hex:HexNumberBox x:Name="AttackCard" Offset="{local:Address Global.DamageAttackCard}" Length="1" Minimum="0" Maximum="99" /></hex:HexField>
+                                <hex:HexField Width="190" Header="Added to the defense card" ToolTip="The higher this is, the less the card of the target matters. The original value is 4."><hex:HexNumberBox x:Name="DefenseCard" Offset="{local:Address Global.DamageDefenseCard}" Length="1" Minimum="1" Maximum="99" /></hex:HexField>
+                            </WrapPanel>
+                            <CheckBox x:Name="DamageFormula" Content="Change the formula" ToolTipService.ShowOnDisabled="True" ToolTip="Adds a small routine to the ROM which changes how much damage attacks and skills do" />
+                            <WrapPanel x:Name="DamageFields" Margin="28,0,0,0">
+                                <hex:HexField Header="Battle power counts" ToolTip="How much a difference in battle power changes the damage" Width="340"><ComboBox x:Name="DamagePower" /></hex:HexField>
+                                <hex:HexField Width="150" Header="Damage in percent" ToolTip="100 is the damage of the original game, 50 is half as much and 200 twice as much"><hex:NumberBox x:Name="DamagePercent" Minimum="1" Maximum="999" Increment="5" /></hex:HexField>
+                                <hex:HexField Width="150" Header="Random, ± percent" ToolTip="By how much the damage can be higher or lower by chance. The original game always does the same damage."><hex:NumberBox x:Name="DamageRandom" Maximum="99" Increment="5" /></hex:HexField>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,12">
+                        <StackPanel>
+                            <TextBlock Text="Battle Power" Style="{DynamicResource Hex.Section}" />
+                            <CheckBox x:Name="PowerUnlock" Content="Unlock item and training limit" ToolTipService.ShowOnDisabled="True" ToolTip="In the original game, items such as Kaio and Guru stop at 9,999,999, so somebody with that battle power gets nothing from them. With this, they go on up to the highest battle power: 16,777,215, or the higher limit below. It only changes some bytes of the program, so it needs no space and works without the higher limit." />
+                            <CheckBox x:Name="BigPower" Content="Higher limit" ToolTipService.ShowOnDisabled="True" ToolTip="The original game can store battle power up to 16,777,215. With this, the battle power has a fourth byte everywhere: levels, training, items, skills, enemies, damage and the scouter. Items with “Raise battle power by an amount” are updated for it. Saved games of the original game still work." />
+                            <hex:HexField x:Name="PowerLimitField" Header="Highest battle power" ToolTip="Nobody can have more than this. Up to 4,294,967,295 is possible." Width="200" HorizontalAlignment="Left" Margin="28,0,0,0"><hex:NumberBox x:Name="PowerLimit" Minimum="10000000" Maximum="4294967295" Increment="1000000" /></hex:HexField>
+                            <CheckBox x:Name="ShortPower" Content="Show millions as “16.7M”" ToolTipService.ShowOnDisabled="True" ToolTip="The game only has room for 7 digits, so a battle power from 10,000,000 on is shown without its first digit. This shows it in millions in the menus and in battle. Only the display changes, not the battle power." />
+                            <WrapPanel x:Name="ShortPowerFields" Margin="28,0,0,0">
+                                <hex:HexField Header="From" ToolTip="Any number from 1,000,000 on. Smaller ones are shown with all of their digits." Width="200"><hex:NumberBox x:Name="ShortPowerFrom" Minimum="1000000" Maximum="4294967295" Increment="1000000" /></hex:HexField>
+                                <hex:HexField Header="Digits after the point" ToolTip="Shows 16M, 16.7M or 16.77M. From 1,000M on, there is only room for one digit." Width="200"><ComboBox x:Name="ShortPowerDigits" /></hex:HexField>
+                                <hex:HexField Header="Letter" ToolTip="The letter for millions, for example for a translation" Width="80"><TextBox x:Name="ShortPowerLetter" MaxLength="4" /></hex:HexField>
+                            </WrapPanel>
+                            <TextBlock x:Name="PowerExample" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,12">
+                        <StackPanel>
+                            <TextBlock Text="Enemies Who Run Away" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" Text="How often a group of enemies runs away before a random battle, by the average battle power of your party and of the enemies. Groups can have their own chance instead: see Database: Groups. Nobody runs away before the battles of the story." />
+                            <WrapPanel>
+                                <hex:HexField Width="220" Header="Your party is weaker (%)" ToolTip="When your party has less battle power than the enemies. 10 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="FlightWeaker" Maximum="100" /></hex:HexField>
+                                <hex:HexField Width="220" Header="Your party is stronger (%)" ToolTip="When your party has as much battle power as the enemies or more, but not twice as much. 40 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="FlightStronger" Maximum="100" /></hex:HexField>
+                                <hex:HexField Width="220" Header="At least twice as strong (%)" ToolTip="When your party has at least twice the battle power of the enemies. 20 in the original game. 0 is never, and 100 always."><hex:NumberBox x:Name="FlightTwice" Maximum="100" /></hex:HexField>
+                            </WrapPanel>
+                            <CheckBox x:Name="FlightReasons" Content="Fix the reasons to run away during a battle" Margin="0" HorizontalAlignment="Left" ToolTip="Every battler can have two reasons to run away during a battle: see Database: Battlers, tab Behaviors. This counts for all battlers.&#10;In the original game, the reasons with HP compare with a wrong number. The ones with somebody stronger leave out a part of the battle power, and only look at the first one. All of them also check the enemy in the middle, and not the one who acts. With this, they do what they say. It changes a few bytes of the program, needs no space, and also counts for the enemies of the original game." />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,12">
+                        <StackPanel>
+                            <TextBlock Text="Scouter" Style="{DynamicResource Hex.Section}" />
+                            <CheckBox x:Name="ScouterParty" Content="Scouter stays with its party" ToolTipService.ShowOnDisabled="True" ToolTip="Fixes a mistake of the game: when the story changes the party, for example from Gohan to the training of Piccolo, a scouter which was used before goes on for the new party.&#10;With this, it is put aside, and only comes back when its party does, with the battles which were left. A party is the same when more than half of its members are there. At exactly one half, its first member decides.&#10;This is also kept in saved games. Adds a small routine to the ROM." />
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="How much battle power the scouters can measure, and how many battles they last, belongs to the two items: see Database: Items." />
+                        </StackPanel>
+                    </Border>
+                <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="Random Battle Power of Enemies" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock Text="The last digit of the battle power of a battler chooses one of these amounts. The game adds or subtracts it at random when the battler is an enemy. All battlers share them." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <hex:HexScope Offset="{local:Address Global.RandomBattlePower}">
+                                <WrapPanel>
+                                    <hex:HexField Header="Ends with 0 or 8" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower0" Offset="0x00" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 1 or 9" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower1" Offset="0x02" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 2" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower2" Offset="0x04" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 3" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower3" Offset="0x06" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 4" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower4" Offset="0x08" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 5" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower5" Offset="0x0A" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 6" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower6" Offset="0x0C" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                    <hex:HexField Header="Ends with 7" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower7" Offset="0x0E" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
+                                </WrapPanel>
+                            </hex:HexScope>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Training" ToolTip="What the training in houses costs and gives, and the gravity training" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                    <Border Style="{DynamicResource Hex.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Fight" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,10" Text="Your party pays the fee at the start. When it stops after a win, it gets the fee back, and half of it again for every win. Running away costs the fee a second time, so the trainer wants to see twice as much at the start. The highest level in your party decides the fee. The enemies and the number of trainings are under Database: Training." />
+                            <WrapPanel>
+                                <hex:HexField Header="From level" Width="190" ToolTip="The highest level in your party has to be at least this. Every row needs a higher level than the one above it."><TextBlock Text="1" VerticalAlignment="Center" /></hex:HexField>
+                                <hex:HexField Header="Fee (Zeni)" Width="190" ToolTip="What one training costs, and what the reward is made of. Your party can have 999 Zeni at most."><hex:HexNumberBox Offset="{local:Address Training.Fee1}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="From level" Width="190" ToolTip="The highest level in your party has to be at least this. Every row needs a higher level than the one above it."><hex:HexNumberBox Offset="{local:Address Training.FeeLevel2}" Length="1" Minimum="1" Maximum="100" /></hex:HexField>
+                                <hex:HexField Header="Fee (Zeni)" Width="190" ToolTip="What one training costs, and what the reward is made of. Your party can have 999 Zeni at most."><hex:HexNumberBox Offset="{local:Address Training.Fee2}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="From level" Width="190" ToolTip="The highest level in your party has to be at least this. Every row needs a higher level than the one above it."><hex:HexNumberBox Offset="{local:Address Training.FeeLevel3}" Length="1" Minimum="1" Maximum="100" /></hex:HexField>
+                                <hex:HexField Header="Fee (Zeni)" Width="190" ToolTip="What one training costs, and what the reward is made of. Your party can have 999 Zeni at most."><hex:HexNumberBox Offset="{local:Address Training.Fee3}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="From level" Width="190" ToolTip="The highest level in your party has to be at least this. Every row needs a higher level than the one above it."><hex:HexNumberBox Offset="{local:Address Training.FeeLevel4}" Length="1" Minimum="1" Maximum="100" /></hex:HexField>
+                                <hex:HexField Header="Fee (Zeni)" Width="190" ToolTip="What one training costs, and what the reward is made of. Your party can have 999 Zeni at most."><hex:HexNumberBox Offset="{local:Address Training.Fee4}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="From level" Width="190" ToolTip="The highest level in your party has to be at least this. Every row needs a higher level than the one above it."><hex:HexNumberBox Offset="{local:Address Training.FeeLevel5}" Length="1" Minimum="1" Maximum="100" /></hex:HexField>
+                                <hex:HexField Header="Fee (Zeni)" Width="190" ToolTip="What one training costs, and what the reward is made of. Your party can have 999 Zeni at most."><hex:HexNumberBox Offset="{local:Address Training.Fee5}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Most fights in a row" Width="190" ToolTip="After this many wins, the training ends by itself and your party gets its reward."><hex:HexNumberBox Offset="{local:Address Training.Fights}" Length="1" Minimum="1" Maximum="99" /></hex:HexField>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Raise KI" Style="{DynamicResource Hex.Section}" />
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,10" Text="One warrior concentrates while you press the button as fast as you can. This is free, but it uses up one training." />
+                            <WrapPanel>
+                                <hex:HexField Header="Button presses" Width="190" ToolTip="How often the button has to be pressed at least. Every row needs more than the one above it."><TextBlock Text="0" VerticalAlignment="Center" /></hex:HexField>
+                                <hex:HexField Header="Added to the KI" Width="190" ToolTip="How much the highest KI of the warrior grows"><hex:HexNumberBox Offset="{local:Address Training.Ki1}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Button presses" Width="190" ToolTip="How often the button has to be pressed at least. Every row needs more than the one above it."><hex:HexNumberBox Offset="{local:Address Training.KiPresses2}" Length="1" Minimum="1" Maximum="255" /></hex:HexField>
+                                <hex:HexField Header="Added to the KI" Width="190" ToolTip="How much the highest KI of the warrior grows"><hex:HexNumberBox Offset="{local:Address Training.Ki2}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Button presses" Width="190" ToolTip="How often the button has to be pressed at least. Every row needs more than the one above it."><hex:HexNumberBox Offset="{local:Address Training.KiPresses3}" Length="1" Minimum="1" Maximum="255" /></hex:HexField>
+                                <hex:HexField Header="Added to the KI" Width="190" ToolTip="How much the highest KI of the warrior grows"><hex:HexNumberBox Offset="{local:Address Training.Ki3}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Button presses" Width="190" ToolTip="How often the button has to be pressed at least. Every row needs more than the one above it."><hex:HexNumberBox Offset="{local:Address Training.KiPresses4}" Length="1" Minimum="1" Maximum="255" /></hex:HexField>
+                                <hex:HexField Header="Added to the KI" Width="190" ToolTip="How much the highest KI of the warrior grows"><hex:HexNumberBox Offset="{local:Address Training.Ki4}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <hex:HexField Header="Button presses" Width="190" ToolTip="How often the button has to be pressed at least. Every row needs more than the one above it."><hex:HexNumberBox Offset="{local:Address Training.KiPresses5}" Length="1" Minimum="1" Maximum="255" /></hex:HexField>
+                                <hex:HexField Header="Added to the KI" Width="190" ToolTip="How much the highest KI of the warrior grows"><hex:HexNumberBox Offset="{local:Address Training.Ki5}" Length="1" Minimum="0" Maximum="255" /></hex:HexField>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Hex.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Gravity Training" Style="{DynamicResource Hex.Section}" />
+                            <hex:HexCheckBox x:Name="TrainingExperience" Content="Experience of the machine instead of 2 levels"
+                                              ToolTip="The game always gives 2 levels for a win against the gravity machine, no matter how strong it was. With this, it gives the experience of its battler: Gravity Machine x10 to x100 under Database: Battlers. The messages for this are already in the game.">
+                                <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.TrainingLevels}" On="0x80" Off="0x10" /></hex:HexCheckBox.Patches>
+                            </hex:HexCheckBox>
+                        </StackPanel>
+                    </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        <TabItem>
+            <TabItem.Header>
+                <TextBlock Text="Encounters" ToolTip="How often random battles start on the maps" />
             </TabItem.Header>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Random Battle Power of Enemies" Style="{DynamicResource Hex.Section}" />
-                        <TextBlock Text="The last digit of the battle power of a battler chooses one of these amounts. The game adds or subtracts it at random when the battler is an enemy. All battlers share them." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
-                        <hex:HexScope Offset="{local:Address Global.RandomBattlePower}">
-                            <WrapPanel>
-                                <hex:HexField Header="Ends with 0 or 8" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower0" Offset="0x00" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 1 or 9" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower1" Offset="0x02" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 2" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower2" Offset="0x04" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 3" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower3" Offset="0x06" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 4" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower4" Offset="0x08" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 5" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower5" Offset="0x0A" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 6" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower6" Offset="0x0C" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                                <hex:HexField Header="Ends with 7" ToolTip="How much battle power is added or subtracted for battlers whose battle power ends with this digit. 0 means that it is always the same."><hex:HexNumberBox x:Name="RandomPower7" Offset="0x0E" Length="2" Maximum="65535" Increment="50" /></hex:HexField>
-                            </WrapPanel>
-                        </hex:HexScope>
+                        <TextBlock Text="Random Battles" Style="{DynamicResource Hex.Section}" />
+                        <TextBlock Text="While somebody moves, the game checks in regular intervals whether a battle starts. How likely that is, and which 8 groups of enemies there are, belongs to each area of a map: see Database: Maps." Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <WrapPanel>
+                            <hex:HexField Width="190" Header="Time between the checks" ToolTip="The game counts every second frame while somebody moves. 59 is the original value and means 2 seconds."><hex:HexNumberBox x:Name="EncounterTime" Offset="{local:Address Global.EncounterTime}" Length="1" Minimum="0" Maximum="127" Increment="5" /></hex:HexField>
+                            <TextBlock x:Name="EncounterSeconds" Style="{DynamicResource Hex.Hint}" VerticalAlignment="Center" Margin="0,14,0,0" />
+                        </WrapPanel>
+                        <hex:HexCheckBox x:Name="EncounterSlots" Content="Use all 8 groups of an area" ToolTip="Fixes a mistake of the game: it chooses the group with a counter which is always even at this moment, so only the first, third, fifth and seventh group of an area ever appear.">
+                            <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.EncounterSlot}" On="0x30" Off="0x51" /></hex:HexCheckBox.Patches>
+                        </hex:HexCheckBox>
+                        <CheckBox x:Name="EncounterTrick" Content="Y does not stop random battles" ToolTipService.ShowOnDisabled="True" ToolTip="Fixes a mistake of the game: every press of Y while flying lowers the chance of a battle, even without the fast flight. After some presses there are no battles at all, or one at every check. With this, Y only counts while flying fast, like it was meant to be." />
+                        <CheckBox x:Name="EncounterPause" Content="No battle right after a battle" ToolTipService.ShowOnDisabled="True" ToolTip="After a random battle, some checks are left out, so that the next battle cannot start at once" />
+                        <hex:HexField x:Name="EncounterPauseField" Width="190" Header="Checks without a battle" ToolTip="How many checks after a random battle never start another one" HorizontalAlignment="Left" Margin="28,0,0,0"><hex:NumberBox x:Name="EncounterPauseCount" Minimum="1" Maximum="255" /></hex:HexField>
+                        <hex:HexCheckBox x:Name="EncounterFollow" Content="No second battle during the fast flight" ToolTip="When a battle interrupts the fast flight, the original game often starts a second one directly after it. This turns that off.">
+                            <hex:HexCheckBox.Patches><hex:HexPatch Offset="{local:Address Global.EncounterFollow}" Length="3" On="0xEAEAEA" Off="0x8DBF01" /></hex:HexCheckBox.Patches>
+                        </hex:HexCheckBox>
                     </StackPanel>
                 </Border>
             </ScrollViewer>

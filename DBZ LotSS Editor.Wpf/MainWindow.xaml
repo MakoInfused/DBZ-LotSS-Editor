@@ -45,7 +45,9 @@
                     <MenuItem Header="_Data editor…" ToolTip="Shows and changes the bytes of the ROM directly" Command="{x:Static local:EditorCommands.DataEditor}" />
                     <MenuItem Header="_Graphics editor…" ToolTip="Finds graphics anywhere in the ROM, exports and replaces them" Command="{x:Static local:EditorCommands.Graphics}" />
                     <MenuItem Header="_History…" ToolTip="All changes since the file was opened" Command="{x:Static local:EditorCommands.History}" />
+                    <MenuItem Header="_Storage monitor…" ToolTip="Shows what every part of the ROM is used for and where it is free, and moves the routines of the options" Command="{x:Static local:EditorCommands.Storage}" />
                     <Separator />
+                    <MenuItem x:Name="OriginalMenu" Header="Show _original" ToolTip="Shows the ROM without your changes on all pages, to look at the original values. Your changes are not lost. Only for projects." Command="{x:Static local:EditorCommands.ShowOriginal}" />
                     <MenuItem Header="_Test" ToolTip="Plays the ROM with all changes in your emulator, also with those which are not saved yet" Command="{x:Static local:EditorCommands.Test}" />
                 </MenuItem>
                 <MenuItem Header="_Settings">
@@ -130,8 +132,15 @@
             <DockPanel Grid.Column="1" x:Name="PageArea" Margin="20,16,16,16">
                 <DockPanel DockPanel.Dock="Top" Margin="2,0,0,14">
                     <Button x:Name="BackButton" Style="{DynamicResource Hex.IconButton}" Tag="{DynamicResource Icon.Back}" Command="NavigationCommands.BrowseBack" Margin="0,-4,8,-4" Visibility="Collapsed" />
+                    <Button x:Name="OriginalButton" DockPanel.Dock="Right" Content="Show original" Command="{x:Static local:EditorCommands.ShowOriginal}" ToolTip="Shows the values without your changes (F8)" Margin="8,-4,0,-4" Visibility="Collapsed" />
                     <TextBlock x:Name="PageTitle" Style="{DynamicResource Hex.Heading}" FontSize="20" Margin="0" />
                 </DockPanel>
+                <Border x:Name="OriginalBanner" DockPanel.Dock="Top" Background="{DynamicResource Hex.Selection}" BorderBrush="{DynamicResource Hex.Accent}" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,0,14" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource Hex.AccentButton}" Content="Back to my version" ToolTip="Shows the ROM with your changes again (F8)" Command="{x:Static local:EditorCommands.ShowOriginal}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="OriginalText" Foreground="{DynamicResource Hex.Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
                 <ContentControl x:Name="PageHost" Focusable="False" />
             </DockPanel>
             <ContentControl Grid.Column="1" x:Name="StartHost" Focusable="False" />

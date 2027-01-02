@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              hex:FieldHost.Page="Battle Backgrounds">
-    <hex:RecordPage x:Name="Records" ItemSource="BattleBackgrounds" IsContentScrolled="False">
+    <hex:RecordPage FixedReason="The game chooses the background by the map and the event, from a fixed list. The ones of the game can be replaced." x:Name="Records" ItemSource="BattleBackgrounds" IsContentScrolled="False">
         <TabControl x:Name="Tabs">
             <TabItem>
                 <TabItem.Header>
@@ -12,7 +12,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
                         <StackPanel>
-                            <Image x:Name="Together" Stretch="Fill" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" ToolTip="Both pictures as they are when the fighters stand on the ground. The screen shows half of the width at once." />
+                            <Image x:Name="Together" Stretch="Fill" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" ToolTip="Both pictures as they are when the battlers stand on the ground. The screen shows half of the width at once." />
                             <hex:HexField Header="Colors" Width="340" HorizontalAlignment="Left" Margin="0,14,0,0" ToolTip="The palettes of both pictures. The pencil opens them.">
                                 <hex:ChoiceBox x:Name="Colors" IsFixed="True" />
                             </hex:HexField>

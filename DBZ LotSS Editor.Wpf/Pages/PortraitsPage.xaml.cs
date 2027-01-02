@@ -81,15 +81,32 @@ namespace DBZ_LotSS_Editor.Pages
             return names.Length == 2 ? names[half].Trim() : $"{Records.RecordName} {half + 1}";
         }
 
+        private void MoveToOriginal(HexImage image, ImageConflict conflict)
+        {
+            try
+            {
+                PortraitPoses.Move(image.Field, conflict, Records.RecordName);
+            }
+            catch (NoPlaceException) { }
+            catch (InvalidOperationException ex)
+            {
+                Dialog.Error(this, "The image was not imported", ex.Message);
+            }
+        }
+
         /// <summary>Moves the portraits when the new ones are too large for the old place.</summary>
         private void Resolve(HexImage image, ImageConflictEventArgs e)
         {
             e.Handled = true;
             var rom = RomDocument.Current;
             var conflict = e.Conflict;
+            if (!ExpandedStorage.IsEnabled(rom) && ExpandedStorage.CanStore(rom))
+            {
+                MoveToOriginal(image, conflict);
+                return;
+            }
             bool isManual = AppSettings.Current.DataManagement == DataManagement.Manual;
-            // Only the user can decide to put something into the original area.
-            var places = isManual && !ExpandedStorage.IsEnabled(rom) ? ExpandedStorage.FindOriginal(rom.Data, rom.HeaderSize, conflict.Data.Length) : ExpandedStorage.FindSpace(rom.Data, rom.HeaderSize, conflict.Data.Length);
+            var places = ExpandedStorage.FindSpace(rom.Data, rom.HeaderSize, conflict.Data.Length);
             string size = $"The new image needs {conflict.Data.Length:N0} bytes, but the original has only {conflict.OriginalLength:N0}.";
             if (places.Count == 0)
             {
@@ -100,8 +117,9 @@ namespace DBZ_LotSS_Editor.Pages
             MemoryChunk target = places[0];
             if (isManual)
             {
-                target = Tools.ChoiceWindow.Pick(this, "Move the image", $"{size} Where should it go?", places);
-                if (target == null) return;
+                var request = new PlaceRequest { Work = new RomWorkspace(), Title = $"Portraits ({Records.RecordName})", Reason = $"{size} They are compressed like the ones of the game.", Size = conflict.Data.Length };
+                if (!(Tools.PlanWindow.Choose(System.Windows.Window.GetWindow(this), request) is int place)) return;
+                target = new MemoryChunk(place, conflict.Data.Length);
             }
             else if (!Dialog.Confirm(this, "Move the image?", $"{size} It can be moved to the expanded storage at {HexConvert.ToAddress(target.Address)}, and everything that uses it will be updated.", "Move"))
                 return;

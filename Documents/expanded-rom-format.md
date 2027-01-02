@@ -28,7 +28,7 @@ If the size of the file is a multiple of 1024 plus 512, it has such a header, so
 
 Numbers with more than one byte have the lowest byte first, so `F7 81 07` is 0x0781F7.
 
-The game itself uses SNES addresses (LoROM). To convert them:
+The game itself uses SNES addresses. Its header at 0x007FD5 says that it is a LoROM cartridge, so this is how to convert them:
 
 ```
 PC   = (bank & 0x7F) * 0x8000 + (address & 0x7FFF)       $0F:81F7 -> 0x0781F7
@@ -40,7 +40,7 @@ SNES = bank (PC / 0x8000), address (PC % 0x8000 + 0x8000)
 The ROM needs **Expand storage to 4 MB** from the Global page. That makes the file 4 MB large and sets the size at 0x007FD7 to 0x0C.
 When a normal 1 MB ROM is expanded, the header and an empty master table are written at the same time.
 
-In a ROM which is not expanded there is no room for the table. See "Without a table" below.
+In a ROM which is not expanded, the table is a small one in the original area. See "Small table" below.
 
 ## Map of the expanded area
 
@@ -89,7 +89,7 @@ The numbers from the roadmap are the first of a group. The ones behind it are fo
 | 2 | Data | The bank with the scripts of the skills and actions, and their pointer tables | Start of the original bank |
 | 3 | Data | The bank with changed items, see `scripts.md` | The small jump to it |
 | 4 | Data | The bank with the routine for own map backgrounds, see `map-backgrounds.md` | The first place where the game calls it |
-| 5 | Data | The bank with the level tables and what the characters can do, see `characters.md` | The table |
+| 5 | Data | The bank with the level tables and what the characters can do. Without expanded storage only the routine and its lists. See `characters.md` | The table |
 | 6 | Data | Four banks with the routine for imported music and the two sound sets, see `audio.md` | The first sound set |
 | 7 | Data | List and routine for battlers without a sprite, see `battler-forms.md` | The first place where the game calls it |
 | 8 | Data | Routine for own backgrounds in battles, see `battle-backgrounds.md` | The first place where the game calls it |
@@ -99,9 +99,29 @@ The numbers from the roadmap are the first of a group. The ones behind it are fo
 | 12 | Data | List and routine for items which turn into another one, see `scripts.md` | The place where the game calls it |
 | 13 | Data | List and routine for effects which were added to skills, see `scripts.md` | The place where the game calls it |
 | 14 | Data | Assembly of the map characters, a whole bank, see below | Start of the original bank |
-| 15 | Data | Assembly of the flyers, a whole bank | Start of the original bank |
+| 15 | Data | Assembly of the flyers, a whole bank. Without expanded storage a smaller block, see below | Start of the original bank, or not known |
 | 16 | Data | Assembly of the great apes, a whole bank | Start of the original bank |
 | 17 | Data | Lists and routine for own music of maps and groups, see `audio.md` | The first place where the game calls it |
+| 18 - 26 | Data | Routines and settings of the options on the page Global, see `game-options.md` | The first place where the game calls it |
+| 27 | Data | Tables of the game with more rows, see `new-entries.md` | The table |
+| 28 | Data | Names of new entries and of lists with addresses, for the editor, see `new-entries.md` | Not known |
+| 29 | Data | Routines and lists for battlers behind the last one of the game, see `new-entries.md` | The first place where the game calls it |
+| 30 | Data | Routine and lists for new skills, see `new-entries.md` | The first place where the game calls it |
+| 31 | Data | Routine and list for new items, see `new-entries.md` | The first place where the game calls it |
+| 32 | Data | Routine and table for the quotes of the skills, see `new-entries.md` | The place where the game calls it |
+| 33 | Data | Routine and values of new characters, see `characters.md` | The place where the game calls it |
+| 34 | Data | Level table of one character: of a new one, or of one of the game without expanded storage | Not known |
+| 35 | Data | Routine and lists for battlers who refuse to fight, attack first or stop a fleeing enemy, see `game-options.md` | The first place where the game calls it |
+| 36 | Data | Routine which keeps the scouter of every party, see `game-options.md` | The first place where the game calls it |
+| 37 | Data | Routine for high battle power in the scouter, see `game-options.md` | The first place where the game calls it |
+| 38 | Data | Routine for the scene of a transformation with other characters, see `characters.md` | The first place where the game calls it |
+| 39 | Data | Routine and list for more levels with another battler, see `characters.md` | Not known |
+| 40 | Data | List of the transformations after the first one, see `characters.md` | Not known |
+| 41 | Data | Routine for a Kaioken of everybody, with the list of who can use it. See `battle-data.md` | Not known |
+| 42 | Data | Routine and list for groups which run away before a battle, see `game-options.md` | Not known |
+| 43 | Data | Address of the palette of Baby Gohan and the routine which uses it, see `battler-forms.md` | The place where the game calls it |
+| 44 | Data | Routine which writes the number of the Kaioken for its quote, see `battle-data.md` | The place where the game calls it |
+| 149 | Text | New and longer texts of a ROM which is not expanded | Not known |
 | 150 | Text | Whole banks with texts and their pointers | Start of the original bank |
 | 151 | Text | Character names | The text |
 | 152 | Text | Battler names | The text |
@@ -118,7 +138,9 @@ The numbers from the roadmap are the first of a group. The ones behind it are fo
 | 176 | Sprite | Backgrounds and effects of attacks | Graphics |
 | 177 | Sprite | Tiles, blocks and screens of map backgrounds | The shared ones |
 | 178 | Sprite | Tiles, maps and colors of the backgrounds in battles | The tiles, the map or the colors |
-| 200 | Palette | Reserved. Palettes are changed in their place and never moved | |
+| 179 | Palette | New palettes of battlers | Not known |
+| 180 | Palette | New palettes of flyers | Not known |
+| 200 | Palette | Reserved. The palettes of the game are changed in their place and never moved | |
 | 220 | Audio | Imported songs and sounds, see `audio.md` | Where the program has the address of the sound set |
 
 The numbers and the addresses of the table are in `Resources/AddressTable.json`.
@@ -177,7 +199,7 @@ A name which is used by several lists, such as a character who is also a battler
 |---|---|
 | 0x010000 | All names |
 | 0x030000 | Dialogues |
-| 0x038000 | Descriptions, battle messages, cinematic texts |
+| 0x038000 | Descriptions, messages, quotes, texts of the story |
 
 ### Assemblies with a bank of their own
 
@@ -186,6 +208,8 @@ gets longer than its place moves all of its kind to an empty bank, at the same p
 `PieceBanks.json` has the places of the program.
 
 * **Flyers and great apes:** only the number of the bank changes. The pointers in the new bank count, the original ones are not used anymore.
+* **Flyers without expanded storage:** the program also has the address of the pointers as a number. So 64 pointers and all assemblies go to one free place of 2,048 bytes, with room for about
+  10 more. When it is full, they move to a larger one. They stay like this when the storage is expanded later.
 * **Map characters:** about 20 places of the program draw them, but always with `00:849C`, `00:85CF` or `00:85EF`. A small routine at C155 of the new bank changes the bank
   from 02 to the new one there. The program reads the pointers in the original bank, so they are changed in both.
 
@@ -208,6 +232,8 @@ The table is for editors. The game does not read it. It uses its own pointers, w
 The game has only one fixed bank for all map characters. When the first of them is moved, the editor adds a small routine with a table,
 which has a bank for every sheet. The calls to it are at 0x00083B and 0x01B352. That is the entry in module 1.
 
+The original addresses above are the ones of the game. When a table gets more rows, the table itself moves as well, and module 27 has its new address.
+
 These addresses are in `Resources/GameLayout.json` and `Resources/TextStorage.json`.
 
 ## What the editor does
@@ -226,9 +252,24 @@ These addresses are in `Resources/GameLayout.json` and `Resources/TextStorage.js
 If the new data fits into the size of the current block, it stays there, and the table does not change.
 All of this is one step for undo.
 
+The routines of the options can also be put into the original area by hand. They have a mark in front of them then, see `storage-monitor.md`.
+
+## Small table
+
+A ROM with 1 MB gets this when the editor adds something for the first time. It is the same format in 0x400 bytes, at any free place of the original area:
+
+| Address | Content |
+|---|---|
+| 0x007FB8 | `5A`, then the address of the small table (3 bytes). These 4 bytes are in front of the cartridge header and are not used by the game |
+| Table + 0x000 | Header, the same as at 0x100000 but only 16 bytes |
+| Table + 0x010 | Master table |
+| Table + 0x070 | Sub tables, up to 0x400 |
+
+All blocks are in the original area. When the ROM is expanded later, its entries go into the large table, and the small one is removed. The data stays where it is.
+
 ## Without a table
 
-* **ROMs which are not expanded:** nothing new is stored in them, except what the user puts somewhere by hand. Older versions of the editor moved things into places of the original game which looked empty, such as the rows for Vegeta's levels 1 to 16. Those are found with the pointers.
+* **ROMs which are not expanded, and have no small table:** the editor has not moved anything there. Older versions of the editor moved things into places of the original game which looked empty, such as the rows for Vegeta's levels 1 to 16. Those are found with the pointers.
 * **ROMs from version 0.80.0:** that version put data at 0x100000 and had only a list of the used space at 0x3F0000. It wrote the new
   addresses into the JSON files, so another copy of the editor could not find them. When such a ROM is opened, the editor finds
   everything with the pointers and offers to add the table. Whatever is between 0x100000 and 0x107FFF is moved behind it. For battler

@@ -19,6 +19,35 @@ namespace DBZ_LotSS_Editor.Pages
             MusicChoice.Attach(Music, Records, false);
             Records.RecordLoaded += (s, e) => ShowAreas();
             Records.SelectionChanged += (s, e) => ShowBackground();
+            RomDocument.Current.Reset += (s, e) => ShowGroups();
+            RomDocument.Current.Changed += (s, e) => ShowGroups();
+            ShowGroups();
+        }
+
+        private bool _hasAllGroups;
+
+        /// <summary>The original game only chooses every second group, so the others are hidden. The option “Use all 8 groups of an area” changes that, and then all of them are the same.</summary>
+        private void ShowGroups()
+        {
+            bool hasAll = RandomBattles.HasAllGroups;
+            if (hasAll == _hasAllGroups) return;
+            _hasAllGroups = hasAll;
+            foreach (var area in new (WrapPanel Chosen, WrapPanel Never, Expander Hidden)[] { (Area1Chosen, Area1Never, Area1Hidden), (Area2Chosen, Area2Never, Area2Hidden), (Area3Chosen, Area3Never, Area3Hidden) })
+            {
+                // In the order of their numbers, no matter which of the two lists they are in now.
+                var fields = area.Chosen.Children.OfType<HexField>().Concat(area.Never.Children.OfType<HexField>()).OrderBy(f => (string)f.Header).ToList();
+                area.Chosen.Children.Clear();
+                area.Never.Children.Clear();
+                for (int i = 0; i < fields.Count; i++)
+                {
+                    bool isChosen = hasAll || i % 2 == 0;
+                    (isChosen ? area.Chosen : area.Never).Children.Add(fields[i]);
+                    fields[i].ToolTip = hasAll ? "A battle in this area is with one of its 8 groups."
+                        : isChosen ? "A battle in this area is with one of its groups 1, 3, 5 and 7. While walking without a stop, all four are equally likely."
+                        : "The game never chooses this one, because of a mistake in its random number. “Use all 8 groups of an area” on the page Global fixes that.";
+                }
+                area.Hidden.Visibility = hasAll ? Visibility.Collapsed : Visibility.Visible;
+            }
         }
 
         /// <summary>Every map has the background with its own number.</summary>

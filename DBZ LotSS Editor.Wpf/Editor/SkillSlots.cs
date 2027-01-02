@@ -29,7 +29,7 @@ namespace DBZ_LotSS_Editor
     }
 
     /// <summary>
-    /// The skill lists of the battlers. Every slot has a skill, an accuracy and a strength. Some skills have several versions,
+    /// The skill lists of the battlers. Every slot has a skill, an accuracy and a power. Some skills have several versions,
     /// for example for strong cards. These use the values of the slots behind them, which are empty in most lists for that reason.
     /// The versions are in DataEditor_Skills.json.
     /// </summary>
@@ -90,8 +90,8 @@ namespace DBZ_LotSS_Editor
             _hints = settings.Versions.ToDictionary(v => HexConvert.ToInt(v.Skill), v => v.Hint);
         }
 
-        /// <summary>False for skills which do no damage of their own, so the game never looks at their strength.</summary>
-        public static bool HasStrength(int skill) => !_withoutStrength.Contains(skill);
+        /// <summary>False for skills which do no damage of their own, so the game never looks at their power.</summary>
+        public static bool HasStrength(int skill) => !_withoutStrength.Contains(NewSkill.BaseOf(skill));
 
         /// <summary>
         /// The original game has the values of two skills of some battlers the wrong way round: the one with damage has 255, and the one without has the values of the other.
@@ -107,7 +107,7 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <summary>What the skill does besides damage, or null when nothing of that can be changed.</summary>
-        public static SkillEffect FindEffect(int skill) => _effects.TryGetValue(skill, out var effect) ? effect : null;
+        public static SkillEffect FindEffect(int skill) => _effects.TryGetValue(NewSkill.BaseOf(skill), out var effect) ? effect : null;
 
         /// <summary>The effects of the game which other skills can have as well, one of each kind.</summary>
         public static IEnumerable<KeyValuePair<int, SkillEffect>> SharedEffects => _effects.Where(e => !e.Value.IsFixed && !e.Value.IsCopy);
@@ -147,12 +147,12 @@ namespace DBZ_LotSS_Editor
             if (!rom.CanRead(list, 1 + count * 4)) return slots;
             for (int i = 0; i < count; i++)
             {
-                int accuracy = list + 1 + count + i, strength = list + 1 + count * 2 + i * 2;
+                int accuracy = list + 1 + count + i, power = list + 1 + count * 2 + i * 2;
                 slots.Add(new SkillSlot
                 {
                     Battler = battler, Number = i, Skill = rom.Data[list + 1 + i],
                     Accuracy = rom.Data[accuracy], AccuracyOffset = accuracy,
-                    Strength = rom.Data[strength], StrengthOffset = strength
+                    Strength = rom.Data[power], StrengthOffset = power
                 });
             }
             return slots;

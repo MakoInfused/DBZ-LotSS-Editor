@@ -1,0 +1,14 @@
+<UserControl x:Class="DBZ_LotSS_Editor.LargePicture"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer x:Name="Viewer" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ScrollViewer.Resources>
+            <!-- The corner between the two scroll bars. -->
+            <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
+        </ScrollViewer.Resources>
+        <Grid x:Name="Place" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent">
+            <Image x:Name="Picture" Stretch="Fill" />
+            <Canvas><Rectangle x:Name="Marker" Stroke="#FF9148" StrokeThickness="2" IsHitTestVisible="False" Visibility="Collapsed" /></Canvas>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

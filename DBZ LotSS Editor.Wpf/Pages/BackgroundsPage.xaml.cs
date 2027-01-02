@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using HexTools.Core;
 using HexTools.Wpf;
 using Microsoft.Win32;
@@ -21,8 +20,22 @@ namespace DBZ_LotSS_Editor.Pages
         public BackgroundsPage()
         {
             InitializeComponent();
-            Zoom.SelectedIndex = 0;
-            Zoom.SelectionChanged += (s, e) => ShowSize();
+            Scale.FitText = "Whole map";
+            Scale.FindFit = FindFit;
+            Picture.Connect(Scale);
+            TilesScale.Scale = 3;
+            TilesPicture.Connect(TilesScale);
+            Assembly.Changed += (s, e) =>
+            {
+                try { MapBackgrounds.Write(Source("Assembly"), Records.SelectedIndex, _background, null); }
+                catch (InvalidOperationException ex)
+                {
+                    Dialog.Error(this, "This was not changed", ex.Message);
+                    Show();
+                }
+            };
+            ExportTilesButton.Click += (s, e) => ExportTiles();
+            ImportTilesButton.Click += (s, e) => ImportTiles();
             Records.RecordLoaded += (s, e) => Show();
             // The page lives as long as the program.
             RomDocument.Current.Changed += (s, e) => { if (IsVisible) Show(); };
@@ -39,40 +52,86 @@ namespace DBZ_LotSS_Editor.Pages
             var rom = RomDocument.Current;
             int map = Records.SelectedIndex;
             _background = rom.IsOpen && map >= 0 ? MapBackgrounds.Read(rom.Data, rom.HeaderSize, map) : null;
-            ImportButton.IsEnabled = ExportButton.IsEnabled = _background != null;
+            ImportButton.IsEnabled = ExportButton.IsEnabled = ImportTilesButton.IsEnabled = ExportTilesButton.IsEnabled = Assembly.IsEnabled = _background != null;
             bool isOwn = _background != null && MapBackgrounds.IsOwn(rom.Data, rom.HeaderSize, map);
             ResetButton.Visibility = isOwn ? Visibility.Visible : Visibility.Collapsed;
-            Picture.Source = null;
             Colors.ItemsSource = null;
             if (_background == null)
             {
-                Info.Text = map < 0 ? "" : "There is no picture here.";
+                Picture.Show(null, false);
+                TilesPicture.Show(null, false);
+                TilesInfo.Text = Info.Text = map < 0 ? "" : "There is no picture here.";
                 return;
             }
             var image = _background.Render();
-            Picture.Source = ImageFile.ToBitmap(image, _background.Palette);
+            var picture = ImageFile.ToBitmap(image, _background.Palette);
+            // The same map is loaded again after undo, which should not scroll.
+            bool isSame = _shown == map;
+            _shown = map;
+            Picture.Show(picture, isSame);
+            TilesPicture.Show(ImageFile.ToBitmap(_background.RenderTiles(), _background.Palette), isSame);
+            Assembly.Show(_background, picture, isSame);
+            TilesInfo.Text = $"{_background.Tiles.Count} tiles of 8 × 8 pixels, and {_background.CountTiles()} of them are on this map. "
+                + (isOwn ? "They belong to this map only." : map < MapBackgrounds.FirstInside ? "All outdoor maps and caves share them. An import gives this map its own." : "All rooms share them. An import gives this one its own.")
+                + " A tile changes at every place where it is used.";
             Info.Text = $"{image.Width} × {image.Height} pixels with {_background.CountTiles()} different tiles of 8 × 8 pixels. There is room for {MapBackgrounds.MaximumTiles}. "
                 + (isOwn ? "This map has its own picture." : map < MapBackgrounds.FirstInside ? "All outdoor maps and caves share their tiles. An import gives this map its own." : "All rooms share their tiles. An import gives this one its own.")
                 + " Where you can walk does not change with the picture.";
             var choice = new ChoiceItem(MapBackgrounds.PaletteAddress(rom.Data, rom.HeaderSize, map), Records.RecordName, 6) { List = BackgroundPalettesPage.ListName, Index = map };
             Colors.ItemsSource = new[] { choice };
             Colors.SelectedItem = choice;
-            ShowSize();
-            // The same map is loaded again after undo, which should not scroll.
-            if (_shown == map) return;
-            _shown = map;
-            Viewer.ScrollToHome();
         }
 
-        private void ShowSize()
+        private double FindFit()
         {
-            if (_background == null) return;
-            int width = _background.Width * MapBackground.Tile, height = _background.Height * MapBackground.Tile;
-            double scale = Zoom.SelectedIndex > 0 ? Zoom.SelectedIndex : LargestPicture / Math.Max(width, height);
-            if (scale > 1) scale = Math.Floor(scale);
-            Picture.Width = width * scale;
-            Picture.Height = height * scale;
-            RenderOptions.SetBitmapScalingMode(Picture, scale < 1 ? BitmapScalingMode.HighQuality : BitmapScalingMode.NearestNeighbor);
+            if (_background == null) return 1;
+            double scale = LargestPicture / Math.Max(_background.Width, _background.Height) / MapBackground.Tile;
+            return scale > 1 ? Math.Floor(scale) : scale;
+        }
+
+        private void ExportTiles()
+        {
+            var dialog = new SaveFileDialog { Title = "Export tiles", Filter = ImageFile.SaveFilter, FileName = ExportNames.Create(MapBackgrounds.ListName, Records) + "_Tiles.png" };
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            try { ExportTiles(dialog.FileName); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { Dialog.Error(this, "The tiles could not be exported", ex.Message); }
+        }
+
+        public void ExportTiles(string path) => ImageFile.Save(ImageFile.ToBitmap(_background.RenderTiles(), _background.Palette), path);
+
+        private void ImportTiles()
+        {
+            var dialog = new OpenFileDialog { Title = "Import tiles", Filter = ImageFile.OpenFilter };
+            if (dialog.ShowDialog(Window.GetWindow(this)) == true) ImportTiles(dialog.FileName);
+        }
+
+        public void ImportTiles(string path)
+        {
+            try
+            {
+                var now = _background.RenderTiles();
+                var image = ImageFile.ReadColorImage(path);
+                if (image.Width != now.Width || image.Height != now.Height)
+                    throw new FormatException($"The picture has {image.Width} × {image.Height} pixels, but the tiles need exactly {now.Width} × {now.Height}.");
+                int changed = _background.ReadTiles(image, out int inexact);
+                if (changed == 0)
+                {
+                    Dialog.Message(this, "Nothing to import", "The picture is the same as the tiles in the ROM.");
+                    return;
+                }
+                if (inexact > 0 && !Dialog.Confirm(this, "Use the closest colors?",
+                    $"{inexact:N0} tiles have colors which are not in their palette. The closest ones of that palette are used instead. To bring new colors, import the whole map on the Spritesheet tab, or change them under Palettes: Maps.", "Import"))
+                {
+                    Show();
+                    return;
+                }
+                MapBackgrounds.Write(Source("Tiles"), Records.SelectedIndex, _background, null);
+            }
+            catch (Exception ex) when (ex is IOException || ex is FormatException || ex is NotSupportedException || ex is UnauthorizedAccessException || ex is InvalidOperationException)
+            {
+                Dialog.Error(this, "The tiles were not imported", ex.Message);
+                Show();
+            }
         }
 
         private void Export()

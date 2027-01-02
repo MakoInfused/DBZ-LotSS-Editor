@@ -34,6 +34,9 @@ namespace DBZ_LotSS_Editor
         /// <summary>Writes the ROM for the test and returns how to start it.</summary>
         public static ProcessStartInfo Create()
         {
+            // The test is always with the changes.
+            RomDocument.Current.EndPreview();
+            NarrowTexts.Refresh();
             var rom = RomDocument.Current;
             var project = RomFile.Project;
             // The same way as for everybody else who gets the patch.

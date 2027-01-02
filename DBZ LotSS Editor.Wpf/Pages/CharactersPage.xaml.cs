@@ -22,24 +22,23 @@ namespace DBZ_LotSS_Editor.Pages
         {
             InitializeComponent();
             Levels.Table.Rules = new LevelTableRules();
+            Levels.Fields[0].FindHighByte = (character, row) =>
+            {
+                var rom = RomDocument.Current;
+                int address = BattlePowerOptions.FindLevelByte(rom.Data, rom.HeaderSize, character, row);
+                return address < 0 ? (int?)null : rom.HeaderSize + address;
+            };
             Records.SelectionChanged += (s, e) => ShowOptions();
             // Also after somebody else leads a map.
             Records.RecordLoaded += (s, e) => ShowMapSprites();
             Records.RecordLoaded += (s, e) => ShowOptions();
-            MaxLevel.ValueEntered += (s, e) => SetLevels((int)MaxLevel.Value, LevelTables.ReadLength(Records.SelectedIndex), "Max level");
+            MaxLevel.ValueEntered += (s, e) => EnterMaxLevel((int)MaxLevel.Value);
             TableRows.ValueEntered += (s, e) => EnterRows((int)TableRows.Value);
             OwnLevels.Click += (s, e) => ChangeTable();
             ExportLevels.Click += (s, e) => Export();
+            AddStage.Click += (s, e) => ChooseStage();
             Fights.SelectionChanged += (s, e) => { if (!_isLoading) Change("Fights", source => LevelTables.SetFighting(source, Records.SelectedIndex, (LevelTables.Fighting)Fights.SelectedIndex)); };
-            Transformation.SelectionChanged += (s, e) =>
-            {
-                if (!_isLoading && Transformation.SelectedItem is ChoiceItem battler) Change("Transformation", source => LevelTables.SetTransformation(source, Records.SelectedIndex, (int)battler.Key));
-            };
-            ChangeTransformation.Click += (s, e) => AddOrRemoveTransformation();
-            StartsInBattle.Click += (s, e) => SetTrigger();
-            AfterLoss.Click += (s, e) => SetTrigger();
-            TriggerLevel.ValueEntered += (s, e) => SetTrigger();
-            TriggerGroup.SelectionChanged += (s, e) => { if (!_isLoading) SetTrigger(); };
+            AddStep.Click += (s, e) => ChooseStep();
             AddSprite.Click += (s, e) => ChooseSprite();
         }
 
@@ -63,28 +62,16 @@ namespace DBZ_LotSS_Editor.Pages
 
         private void ShowTransformation(int index)
         {
-            int battler = LevelTables.ReadTransformation(index);
-            var trigger = LevelTables.ReadTrigger(index);
-            // The number 0 means that there is no transformation.
-            Transformation.ItemsSource = Choices.Create("Battlers", AddressFormat.Index, 2, null).Where(i => i.Key != 0).ToList();
-            Transformation.SelectedItem = Transformation.Items.Cast<ChoiceItem>().FirstOrDefault(i => i.Key == battler);
-            TransformationFields.Visibility = battler >= 0 ? Visibility.Visible : Visibility.Collapsed;
-            ChangeTransformation.Content = battler >= 0 ? "Remove" : "Add a transformation…";
-            ChangeTransformation.ToolTip = battler >= 0 ? "This character does not transform anymore, not even in the story. The row of the level table for it is removed." : "Choose the battler which this character turns into. The level table gets a row with values for it. Needs the expanded storage.";
-            StartsInBattle.IsChecked = trigger != null;
-            TriggerFields.Visibility = trigger != null ? Visibility.Visible : Visibility.Collapsed;
-            if (trigger != null)
-            {
-                TriggerGroup.ItemsSource = Choices.Create("Groups", AddressFormat.Index, 2, null);
-                TriggerGroup.SelectedItem = TriggerGroup.Items.Cast<ChoiceItem>().FirstOrDefault(i => i.Key == trigger.Group);
-                TriggerLevel.Value = trigger.Level;
-                AfterLoss.IsChecked = trigger.AfterLoss;
-            }
-            TransformationHint.Text = battler < 0 ? "This character cannot transform."
-                : trigger != null ? "" : index == Piccolo ? "A scene of the story starts it." : "Nothing in the original game starts it.";
+            var steps = LevelTables.ReadSteps(index);
+            StepList.Children.Clear();
+            for (int i = 0; i < steps.Count; i++)
+                StepList.Children.Add(new TransformationCard(index, i, Change, i > 0 ? "Only a skill or an item can start it." : index == Piccolo ? "A scene of the story starts it." : "Nothing in the original game starts it.") { Margin = new Thickness(0, 0, 0, 8) });
+            AddStep.Content = steps.Count == 0 ? "Add a transformation…" : "Add the next transformation…";
+            AddStep.ToolTip = steps.Count == 0 ? "Choose the battler which this character turns into. The level table gets a row with values for it." : "Choose what the last form turns into. It gets its own values and levels behind the ones of the form before it.";
+            TransformationHint.Text = steps.Count == 0 ? "This character cannot transform." : "";
         }
 
-        private static string DescribeForeignRows() => LevelTables.IsMoved
+        private static string DescribeForeignRows(int index) => LevelTables.IsMoved(index)
             ? " Their numbers are the rest of something else which an older version of the editor stored there. You can set them to 0."
             : " Their numbers are no levels: an older version of the editor stored something else there, for example a longer name. It can still be in use, so do not change them.";
 
@@ -93,15 +80,76 @@ namespace DBZ_LotSS_Editor.Pages
             int levels = LevelTables.ReadLevels(index), rows = LevelTables.ReadLength(index);
             bool transforms = LevelTables.HasTransformedRow(index);
             MaxLevel.Value = levels;
-            TableRows.Value = rows;
+            int total = LevelTables.ReadTotalLength(index), needed = LevelTables.ReadNeededLength(index);
+            TableRows.Minimum = needed;
+            TableRows.Maximum = LevelTables.MaximumLevel + (transforms ? 1 : 0);
+            TableRows.Value = total;
+            ShowStages(index, levels);
             LevelFields.Visibility = Levels.Visibility = ExportLevels.Visibility = levels > 0 ? Visibility.Visible : Visibility.Collapsed;
             LevelHint.Text = levels == 0 ? "This character has no levels. The values are those of the base form." + (LevelTables.HasHealth(index) ? "" : " It has no health, so enter values for it under Database: Battlers, or create a level table.")
-                : transforms ? $"Row {rows} has the values of the transformation. " + (rows - 1 > levels ? $"The rows {levels + 1} to {rows - 1} are not used." : "Experience never leads there.")
-                : rows > levels ? $"Experience only leads to level {levels}. The rows behind it are not used." : "";
+                : transforms ? $"Row {rows} has the values of the transformation." + (rows - 1 > levels ? $" {NameRows(levels + 1, rows - 1)} not used." : ReadsStages(index) ? "" : " Experience never leads there.")
+                : "";
+            int first = transforms ? rows : levels;
+            if (levels > 0 && needed > first) LevelHint.Text = $"{LevelHint.Text} {NameRows(first + 1, needed)} for the battlers in the list above.".Trim();
+            var next = LevelTables.ReadSteps(index).Skip(1).Select(s => s.Row.ToString()).ToList();
+            if (next.Count > 0 && levels > 0) LevelHint.Text += next.Count == 1 ? $" Row {next[0]} has the values of the next transformation." : $" The rows {string.Join(", ", next)} have the values of the next transformations.";
+            if (levels > 0 && total > needed) LevelHint.Text = $"{LevelHint.Text} {NameRows(needed + 1, total)} not used: nobody reaches a level above {needed}.".Trim();
             if (levels > 0 && LevelTables.Lowest(index) > 1)
-                LevelHint.Text = $"{LevelHint.Text} The game never uses the rows 1 to {LevelTables.Lowest(index) - 1}.{(LevelTables.HasForeignRows(index) ? DescribeForeignRows() : "")}".Trim();
+                LevelHint.Text = $"{LevelHint.Text} The game never uses the rows 1 to {LevelTables.Lowest(index) - 1}.{(LevelTables.HasForeignRows(index) ? DescribeForeignRows(index) : "")}".Trim();
             OwnLevels.Content = levels == 0 ? "Create a level table" : "Remove the level table";
-            OwnLevels.ToolTip = levels == 0 ? "Gives this character levels of his own. The table starts with the values of the base form, and needs the expanded storage." : "This character does not get levels anymore and has the values of the base form. The same as a max level of 0. Needs the expanded storage.";
+            OwnLevels.ToolTip = levels == 0 ? $"Gives this character levels of their own. The table starts with the values of the base form, and needs some space in the ROM." : $"This character does not get levels anymore and has the values of the base form. The same as a max level of 0.";
+        }
+
+        private static string NameRows(int first, int last) => first == last ? $"Row {first} is" : $"The rows {first} to {last} are";
+
+        private static bool ReadsStages(int index) => LevelTables.ReadStages(index).Count > 0;
+
+        private static List<ChoiceItem> Battlers => Choices.Create("Battlers", AddressFormat.Index, 2, null).ToList();
+
+        /// <summary>One row for every battler with more levels, the lowest first.</summary>
+        private void ShowStages(int index, int levels)
+        {
+            StageFields.Visibility = levels > 0 ? Visibility.Visible : Visibility.Collapsed;
+            StageList.Children.Clear();
+            if (levels == 0) return;
+            var battlers = Battlers;
+            foreach (var stage in LevelTables.ReadStages(index).OrderBy(s => s.MaxLevel))
+            {
+                var battler = new ChoiceBox { ItemsSource = battlers, SelectedItem = battlers.FirstOrDefault(b => b.Key == stage.Battler) };
+                var level = new NumberBox { Minimum = 1, Maximum = LevelTables.MaximumLevel, Value = stage.MaxLevel };
+                var remove = new Button { Content = "Remove", VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 12), ToolTip = "This battler does not get more levels anymore. Rows of the table which nobody reaches then are removed." };
+                battler.SelectionChanged += (s, e) => { if (!_isLoading && battler.SelectedItem is ChoiceItem item) ChangeStage(stage, (int)item.Key, stage.MaxLevel); };
+                level.ValueEntered += (s, e) => ChangeStage(stage, stage.Battler, (int)level.Value);
+                remove.Click += (s, e) => SetStages(LevelTables.ReadStages(Records.SelectedIndex).Where(t => t.Battler != stage.Battler));
+                var row = new WrapPanel();
+                row.Children.Add(new HexField { Header = "As this battler", Width = 300, Content = battler, ToolTip = "The character has to be this battler. A change for only one attack does not count." });
+                row.Children.Add(new HexField { Header = "Can reach level", Content = level, ToolTip = "The highest level which this character can reach with experience as this battler" });
+                row.Children.Add(remove);
+                StageList.Children.Add(row);
+            }
+        }
+
+        private void ChangeStage(LevelStage stage, int battler, int level) => SetStages(LevelTables.ReadStages(Records.SelectedIndex)
+            .Select(s => s.Battler == stage.Battler ? new LevelStage { Character = s.Character, Battler = battler, MaxLevel = level } : s));
+
+        private void SetStages(IEnumerable<LevelStage> stages)
+        {
+            int index = Records.SelectedIndex;
+            var list = stages.ToList();
+            Change("Levels of another battler", source => LevelTables.SetStages(source, index, list));
+        }
+
+        private void ChooseStage()
+        {
+            int index = Records.SelectedIndex, form = LevelTables.ReadTransformation(index);
+            var stages = LevelTables.ReadStages(index);
+            var items = Battlers;
+            // The transformation is what most need first.
+            long? battler = ItemPicker.Ask(this, "More levels as", view => ItemPictures.CreateList(items), stages.Any(s => s.Battler == form) ? -1 : form, key => items.FirstOrDefault(i => i.Key == key)?.KeyText);
+            if (battler == null) return;
+            int highest = Math.Max(LevelTables.ReadLength(index), stages.Select(s => s.MaxLevel).DefaultIfEmpty(0).Max());
+            stages.Add(new LevelStage { Character = index, Battler = (int)battler, MaxLevel = Math.Min(LevelTables.MaximumLevel, highest + 10) });
+            SetStages(stages);
         }
 
         /// <summary>Its transformation is a part of the story.</summary>
@@ -120,17 +168,24 @@ namespace DBZ_LotSS_Editor.Pages
             else SetLevels(0, 0, "Level table");
         }
 
+        private void EnterMaxLevel(int level)
+        {
+            int index = Records.SelectedIndex, rows = LevelTables.ReadLength(index);
+            // A transformation which starts right behind the max level stays there.
+            bool follows = level > 0 && LevelTables.HasTransformedRow(index) && rows == LevelTables.ReadLevels(index) + 1;
+            SetLevels(level, follows ? level + 1 : rows, "Max level");
+        }
+
         private void EnterRows(int rows)
         {
-            int index = Records.SelectedIndex, highest = rows - (LevelTables.HasTransformedRow(index) ? 1 : 0);
-            // A shorter table has fewer levels, and there has to be at least one.
-            SetLevels(rows == 0 ? 0 : Math.Max(LevelTables.Lowest(index), Math.Min(LevelTables.ReadLevels(index), highest)), rows, "Rows in the table");
+            int index = Records.SelectedIndex;
+            Change("Rows in the table", source => LevelTables.SetRows(source, index, rows));
         }
 
         private void SetLevels(int levels, int rows, string name)
         {
             int index = Records.SelectedIndex;
-            if ((levels == 0 || rows == 0) && LevelTables.ReadLevels(index) > 0 && !Dialog.Confirm(this, "Remove the level table?", $"{Records.RecordName} does not get levels anymore and has the values of the base form. If that has none yet, it gets the ones of the first level. You can undo this.", "Remove"))
+            if ((levels == 0 || rows == 0) && LevelTables.ReadLevels(index) > 0 && !Dialog.Confirm(this, "Remove the level table?", $"{Records.RecordName} does not get levels anymore and has the values of the base form. If that has none yet, it gets the ones of the first level.{(NewCharacters.IsNew(index) || LevelTables.CanRestore(index) ? "" : " The values of the original game are not in the ROM anymore, so a new table later starts with the ones of somebody else.")} You can undo this.", "Remove"))
             {
                 ShowOptions();
                 return;
@@ -138,27 +193,19 @@ namespace DBZ_LotSS_Editor.Pages
             Change(name, source => LevelTables.SetLevels(source, index, levels, rows));
         }
 
-        private void AddOrRemoveTransformation()
+        private void ChooseStep()
         {
             int index = Records.SelectedIndex;
-            if (LevelTables.ReadTransformation(index) >= 0)
-            {
-                if (!Dialog.Confirm(this, "Remove the transformation?", $"{Records.RecordName} does not transform anymore, not even in the story, and the last row of the level table is removed. You can undo this.", "Remove")) return;
-                Change("Transformation", source => LevelTables.SetTransformation(source, index, -1));
-                return;
-            }
-            var items = ((IEnumerable<ChoiceItem>)Transformation.ItemsSource).ToList();
+            var steps = LevelTables.ReadSteps(index);
+            // The number 0 means that there is no transformation.
+            var items = Battlers.Where(b => b.Key != 0 && steps.All(s => s.Battler != b.Key)).ToList();
             long? battler = ItemPicker.Ask(this, "Turns into", view => ItemPictures.CreateList(items), -1, key => items.FirstOrDefault(i => i.Key == key)?.KeyText);
-            if (battler != null) Change("Transformation", source => LevelTables.SetTransformation(source, index, (int)battler));
-        }
-
-        private void SetTrigger()
-        {
-            var before = LevelTables.ReadTrigger(Records.SelectedIndex);
-            var trigger = StartsInBattle.IsChecked != true ? null
-                : before == null ? new LevelTables.Trigger { Level = 1 }
-                : new LevelTables.Trigger { Group = (int)((TriggerGroup.SelectedItem as ChoiceItem)?.Key ?? before.Group), Level = (int)TriggerLevel.Value, AfterLoss = AfterLoss.IsChecked == true };
-            Change("Start of the transformation", source => LevelTables.SetTrigger(source, Records.SelectedIndex, trigger));
+            if (battler == null) return;
+            Change("Transformation", source =>
+            {
+                if (steps.Count == 0) LevelTables.SetTransformation(source, index, (int)battler);
+                else LevelTables.AddStep(source, index, (int)battler);
+            });
         }
 
         #region Map sprites

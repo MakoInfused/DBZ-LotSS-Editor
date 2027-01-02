@@ -247,7 +247,7 @@ namespace DBZ_LotSS_Editor
         }
 
         private static int SetAddress(byte[] data, int header, SetSettings set) =>
-            HexConvert.SnesToPc(data[header + At(set.Bank)] << 16 | U16(data, header + At(set.Address)));
+            GameAddress.ToOffset(data[header + At(set.Bank)] << 16 | U16(data, header + At(set.Address)));
 
         /// <summary>Finds the parts of a set. Null when there is something else.</summary>
         private static List<Block> ReadBlocks(byte[] data, int header, SetSettings set)
@@ -448,7 +448,7 @@ namespace DBZ_LotSS_Editor
         private static byte[] CreateRoutine(int banks)
         {
             var code = Bytes(_settings.Routine.Code);
-            foreach (int place in _settings.Routine.BankAt) code[place] = (byte)(HexConvert.PcToSnes(banks + RoutineBank * BankSize) >> 16);
+            foreach (int place in _settings.Routine.BankAt) code[place] = (byte)(GameAddress.FromOffset(banks + RoutineBank * BankSize) >> 16);
             return code;
         }
 
@@ -481,7 +481,7 @@ namespace DBZ_LotSS_Editor
             if (at + RecordLength > data.Length || U16(data, at + 3) == 0) return null;
             return new OwnSound
             {
-                Address = HexConvert.SnesToPc(data[at + 2] << 16 | U16(data, at)), Chunks = U16(data, at + 3), LoopChunks = U16(data, at + 8),
+                Address = GameAddress.ToOffset(data[at + 2] << 16 | U16(data, at)), Chunks = U16(data, at + 3), LoopChunks = U16(data, at + 8),
                 Rate = Math.Min((int)data[at + 11], _settings.Rates.Count - 1), Original = U16(data, at + 12)
             };
         }
@@ -597,9 +597,9 @@ namespace DBZ_LotSS_Editor
                 var memory = ToMemory(work.Data, work.Header, ReadBlocks(work.Data, work.Header, set));
                 int pointer = Pointer(memory, isSound, number);
                 var record = new List<byte>();
-                record.AddRange(HexConvert.WriteNumber(HexConvert.PcToSnes(target), LongLength, Endian.Little));
+                record.AddRange(HexConvert.WriteNumber(GameAddress.FromOffset(target), LongLength, Endian.Little));
                 record.AddRange(HexConvert.WriteNumber(chunks, 2, Endian.Little));
-                record.AddRange(HexConvert.WriteNumber(loopChunks > 0 ? HexConvert.PcToSnes(loop) : 0, LongLength, Endian.Little));
+                record.AddRange(HexConvert.WriteNumber(loopChunks > 0 ? GameAddress.FromOffset(loop) : 0, LongLength, Endian.Little));
                 record.AddRange(HexConvert.WriteNumber(loopChunks, 2, Endian.Little));
                 // How much is sent in one frame when the game has no time in between.
                 record.Add((byte)(isSound ? 4 : rate + 2));
@@ -643,7 +643,7 @@ namespace DBZ_LotSS_Editor
                     throw new InvalidOperationException($"It needs the space from {HexConvert.ToAddress(address)} to {HexConvert.ToAddress(address + length - 1)}, and there is something else at {HexConvert.ToAddress(i)}.");
 
             work.Write(address, new byte[length]);
-            work.Reserve(DataModule, At(_settings.Sets[sets[0]].Address), address, length);
+            work.KeepPlace(DataModule, At(_settings.Sets[sets[0]].Address), address, length);
             int loop = address;
             for (int i = 0, at = address; i < own.Chunks; i++, at = Next(at))
             {
@@ -653,8 +653,8 @@ namespace DBZ_LotSS_Editor
             foreach (int set in sets)
             {
                 int record = Record(banks, isSound, set, number);
-                work.Write(record, HexConvert.WriteNumber(HexConvert.PcToSnes(address), LongLength, Endian.Little));
-                if (own.LoopChunks > 0) work.Write(record + 5, HexConvert.WriteNumber(HexConvert.PcToSnes(loop), LongLength, Endian.Little));
+                work.Write(record, HexConvert.WriteNumber(GameAddress.FromOffset(address), LongLength, Endian.Little));
+                if (own.LoopChunks > 0) work.Write(record + 5, HexConvert.WriteNumber(GameAddress.FromOffset(loop), LongLength, Endian.Little));
             }
             work.Commit(source);
         }
@@ -716,7 +716,7 @@ namespace DBZ_LotSS_Editor
             int banks = FindRoutine(work.Data, work.Header);
             if (banks >= 0) return IsUpToDate(work.Data, work.Header, banks) ? banks : Update(work, banks);
             var rom = RomDocument.Current;
-            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException("Music and sounds can only be imported into the expanded storage. " + ExpandedStorage.Advice(rom));
+            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException(ExpandedStorage.NeedsBank(rom, "copies of both sound sets of the game with room for more, and the routine which plays them", BankCount) + "The imported music or sound itself comes on top of that. " + ExpandedStorage.Advice(rom));
             var routine = _settings.Routine;
             foreach (var hook in routine.Hooks)
                 if (!work.Data.Skip(work.Header + At(hook.Address)).Take(Bytes(hook.Original).Length).SequenceEqual(Bytes(hook.Original)))
@@ -743,7 +743,7 @@ namespace DBZ_LotSS_Editor
             if (banks < 0) throw new InvalidOperationException($"There are no {BankCount} empty banks for the music. " + ExpandedStorage.Advice(rom));
             for (int i = 0; i < sets.Count; i++)
             {
-                int target = banks + i * SetBanks * BankSize, snes = HexConvert.PcToSnes(target);
+                int target = banks + i * SetBanks * BankSize, snes = GameAddress.FromOffset(target);
                 WriteSet(work, target, _settings.Sets[i], sets[i]);
                 work.Write(At(_settings.Sets[i].Address), HexConvert.WriteNumber(snes & 0xFFFF, 2, Endian.Little));
                 work.Write(At(_settings.Sets[i].Bank), new[] { (byte)(snes >> 16) });
@@ -759,7 +759,7 @@ namespace DBZ_LotSS_Editor
                 else
                 {
                     bytes[0] = call;
-                    HexConvert.WriteNumber(HexConvert.PcToSnes(bank) & 0xFF0000 | At(hook.Entry), LongLength, Endian.Little).CopyTo(bytes, 1);
+                    HexConvert.WriteNumber(GameAddress.FromOffset(bank) & 0xFF0000 | At(hook.Entry), LongLength, Endian.Little).CopyTo(bytes, 1);
                 }
                 work.Write(At(hook.Address), bytes);
             }
@@ -866,7 +866,7 @@ namespace DBZ_LotSS_Editor
             if (from < 0) throw new InvalidOperationException("The original music was not found.");
             foreach (var set in _settings.Sets)
             {
-                int snes = HexConvert.PcToSnes(from);
+                int snes = GameAddress.FromOffset(from);
                 work.Write(At(set.Address), HexConvert.WriteNumber(snes & 0xFFFF, 2, Endian.Little));
                 work.Write(At(set.Bank), new[] { (byte)(snes >> 16) });
                 var last = ReadBlocks(work.Data, work.Header, set)?.LastOrDefault() ?? throw new InvalidOperationException("The original music was not found.");

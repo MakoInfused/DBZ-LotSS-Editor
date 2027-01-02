@@ -179,7 +179,7 @@ namespace DBZ_LotSS_Editor
 
         private static int Nearest(int[] row, int color) => Enumerable.Range(1, RowColors - 1).OrderBy(i => Distance(row[i], color)).First();
 
-        private static int Distance(int one, int other)
+        internal static int Distance(int one, int other)
         {
             int red = (one & 31) - (other & 31), green = (one >> 5 & 31) - (other >> 5 & 31), blue = (one >> 10 & 31) - (other >> 10 & 31);
             // Eyes see green best.

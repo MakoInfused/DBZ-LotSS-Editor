@@ -60,7 +60,7 @@ namespace DBZ_LotSS_Editor
 
         /// <param name="swap">Null when the item always stays what it is.</param>
         /// <exception cref="InvalidOperationException">There is no space for the routine, or the program was changed there.</exception>
-        public static void Set(IChangeSource source, int item, Swap? swap)
+        public static void Set(IChangeSource source, int item, Swap? swap) => PlacePlan.Run(() =>
         {
             var work = new RomWorkspace();
             var swaps = Read(work) ?? throw new InvalidOperationException("The program is not the one of the original game there, probably because of a patch.");
@@ -87,6 +87,6 @@ namespace DBZ_LotSS_Editor
                 work.Write(block, Enumerable.Range(0, CommandRoutine.Swaps.Routine.DataLength / 2).SelectMany(i => swaps.TryGetValue(i, out var s) ? new[] { Mask(s.Bits), (byte)s.Item } : new[] { None, None }).ToArray());
             }
             work.Commit(source);
-        }
+        });
     }
 }

@@ -26,6 +26,15 @@ Snes9x needs no more arguments than `"{rom}"`, which stands for the path of this
 
 The editor asks before it starts a program which was not chosen on this computer, because a project from somebody else could name any program.
 
+## See the original values
+
+**Show original** (F8, next to the title of a page or under **Tools**) shows the base ROM on all pages instead of your version. The page, the tab and the entry stay the same. F8 again, or **Back to my version**, goes back.
+
+* The original can only be viewed. Your changes, also those which are not saved yet, and the history stay as they are.
+* Entries which you have added are not in the original, so another entry is shown for them.
+* **Save**, **Export ROM…** and **Test** always use your version, and go back to it.
+* A ROM which is opened without a project has no original to show.
+
 ## Other files
 
 * **Save as…** saves a copy of the project with its own patch.

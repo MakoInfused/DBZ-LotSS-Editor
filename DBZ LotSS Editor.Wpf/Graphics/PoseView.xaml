@@ -11,7 +11,7 @@
                     <Button x:Name="PreviousButton" ToolTip="Shows the pose before this one" Content="Previous" />
                     <Button x:Name="NextButton" ToolTip="Shows the pose behind this one" Content="Next" Margin="8,0,0,0" />
                     <CheckBox x:Name="Play" ToolTip="Shows all poses one after the other" Content="Play all" Margin="16,0,0,0" VerticalAlignment="Center" />
-                    <CheckBox x:Name="Mirrored" ToolTip="Shows the pose the other way around, like for a fighter on the other side" Content="Mirrored" Margin="16,0,0,0" VerticalAlignment="Center" />
+                    <CheckBox x:Name="Mirrored" ToolTip="Shows the pose the other way around, like for a battler on the other side" Content="Mirrored" Margin="16,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </WrapPanel>
             <Border Background="Black" CornerRadius="4" HorizontalAlignment="Left" ClipToBounds="True">

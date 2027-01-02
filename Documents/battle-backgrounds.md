@@ -13,8 +13,8 @@ the expanded storage, and all backgrounds which shared the tiles before point to
 
 | Picture | Size | What |
 | --- | --- | --- |
-| Front | 512 x 168 | The ground. It moves away downwards when a fighter flies up |
-| Back | 512 x 512 | The sky. Row 344 is at the top of the screen when both fighters stand |
+| Front | 512 x 168 | The ground. It moves away downwards when a battler flies up |
+| Back | 512 x 512 | The sky. Row 344 is at the top of the screen when both battlers stand |
 
 The table at `0x0E85F1` has 24 bytes for each background, 8 pointers with 3 bytes: the colors of the front and the back, 2 maps for the front, and
 4 maps for the back. A map has 32 tiles in a row with 2 bytes each and is compressed. The colors are 8 palettes with 4 colors for each picture. The first one of

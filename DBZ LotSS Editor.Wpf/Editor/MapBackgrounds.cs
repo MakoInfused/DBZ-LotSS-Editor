@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using HexTools.Core;
+using HexTools.Wpf;
 using Newtonsoft.Json;
 
 namespace DBZ_LotSS_Editor
@@ -136,7 +137,7 @@ namespace DBZ_LotSS_Editor
 
         private static Kind KindOf(int map) => map < FirstInside ? _settings.Outside : _settings.Inside;
         private static int U16(byte[] data, int at) => at >= 0 && at + 1 < data.Length ? data[at] | data[at + 1] << 8 : 0;
-        private static int Long(byte[] data, int at) => at + 2 < data.Length ? HexConvert.SnesToPc(data[at + 2] << 16 | U16(data, at)) : 0;
+        private static int Long(byte[] data, int at) => at + 2 < data.Length ? GameAddress.ToOffset(data[at + 2] << 16 | U16(data, at)) : 0;
 
         /// <summary>The number of a block in the tile map of the blocks, which is 16 blocks wide.</summary>
         private static int ToNumber(int block) => (block & BlockBits) >> 1 & 0xF | (block & BlockBits) >> 2 & 0xFF0;
@@ -182,6 +183,50 @@ namespace DBZ_LotSS_Editor
             Enumerable.Range(0, Count).Where(i => i != map && PaletteAddress(data, header, i) == PaletteAddress(data, header, map)).ToList();
 
         private static int Layout(byte[] data, int header, int map) => At(_settings.Layouts) & ~0x7FFF | U16(data, header + At(_settings.Layouts) + map * 2) & 0x7FFF;
+
+        /// <summary>The parts of the original area which only belong to some of the maps, with the names of these maps.</summary>
+        public static IEnumerable<StorageRegion> FindParts(byte[] data, int header)
+        {
+            var maps = DefinitionCatalog.Find(ListName).Items;
+            StorageRegion Create(int address, int length, string name, IReadOnlyList<int> users) => new StorageRegion
+            {
+                Address = address, Length = length, Kind = "Maps", Name = $"{name}: {(users.Count == 0 ? "no map uses it" : users.Count == 1 ? maps[users[0]].Name : $"{users.Count} maps")}",
+                State = users.Count == 0 ? StorageState.MaybeFree : StorageState.Used,
+                Description = users.Count == 0 ? "This is part of the original game, but it is not in the layout of any map." : users.Count == 1 ? null : "Used by " + string.Join(", ", users.Select(u => maps[u].Name)) + ".",
+                Open = users.Count == 0 ? (Action)null : () => EditLink.Open(ListName, users[0])
+            };
+            var layouts = Enumerable.Range(0, Count).GroupBy(m => Layout(data, header, m)).ToList();
+            var screens = new Dictionary<int, List<int>>();
+            foreach (var layout in layouts)
+            {
+                if (header + layout.Key + 2 > data.Length) continue;
+                int count = data[header + layout.Key] * data[header + layout.Key + 1], next = layouts.Select(l => l.Key).Where(l => l > layout.Key).DefaultIfEmpty(layout.Key).Min();
+                if (next > layout.Key && data.Skip(header + layout.Key).Take(next - layout.Key).All(b => b == 0xFF))
+                {
+                    var removed = Create(layout.Key, next - layout.Key, "Layout", layout.ToList());
+                    removed.State = StorageState.MaybeFree;
+                    removed.Description = "There is only FF here, so these maps do not work anymore. " + removed.Description;
+                    yield return removed;
+                    continue;
+                }
+                if (count == 0 || count > 0x100 || header + layout.Key + 2 + count > data.Length) continue;
+                yield return Create(layout.Key, 2 + count, "Layout", layout.ToList());
+                foreach (int screen in data.Skip(header + layout.Key + 2).Take(count).Distinct())
+                {
+                    int address = ToScreen(U16(data, header + At(_settings.Screens) + screen * 2));
+                    if (!screens.TryGetValue(address, out var users)) screens.Add(address, users = new List<int>());
+                    users.AddRange(layout);
+                }
+            }
+            var done = new HashSet<int>();
+            for (int screen = 0; screen < (At(_settings.Layouts) - At(_settings.Screens)) / 2; screen++)
+            {
+                int address = ToScreen(U16(data, header + At(_settings.Screens) + screen * 2));
+                if (address <= 0 || address >= ExpandedStorage.NormalSize || !done.Add(address)) continue;
+                screens.TryGetValue(address, out var users);
+                yield return Create(address, ScreenLength, "Screen", users?.Distinct().OrderBy(u => u).ToList() ?? new List<int>());
+            }
+        }
 
         /// <summary>Reads a map. Returns null when there is none.</summary>
         public static MapBackground Read(byte[] data, int header, int map)
@@ -231,7 +276,7 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <summary>The upper two bytes of the address of a screen.</summary>
-        private static int ToScreen(int value) => HexConvert.SnesToPc(value << 8);
+        private static int ToScreen(int value) => GameAddress.ToOffset(value << 8);
 
         public static Rgb[] ReadPalette(byte[] data, int header, int address)
         {
@@ -363,14 +408,14 @@ namespace DBZ_LotSS_Editor
                 if (i % MapBackground.RowColors != 0) work.Write(own + i * 2, HexConvert.WriteNumber(colors[FirstRow * MapBackground.RowColors + i].ToSnes(), 2, Endian.Little));
         }
 
-        private static byte[] Address(int offset) => HexConvert.WriteNumber(HexConvert.PcToSnes(offset), LongLength, Endian.Little);
+        private static byte[] Address(int offset) => HexConvert.WriteNumber(GameAddress.FromOffset(offset), LongLength, Endian.Little);
 
         private static int Install(RomWorkspace work)
         {
             int bank = FindRoutine(work.Data, work.Header);
             if (bank >= 0) return bank;
             var rom = RomDocument.Current;
-            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException("A map can only have its own background in the expanded storage. " + ExpandedStorage.Advice(rom));
+            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException(ExpandedStorage.NeedsBank(rom, "the routine for own backgrounds and its lists for all maps") + "The tiles and screens of the map come on top of that. " + ExpandedStorage.Advice(rom));
             var routine = _settings.Routine;
             foreach (var hook in routine.Hooks)
                 if (!work.Data.Skip(work.Header + At(hook.Address)).Take(Bytes(hook.Original).Length).SequenceEqual(Bytes(hook.Original)))
@@ -378,7 +423,7 @@ namespace DBZ_LotSS_Editor
             bank = work.ReserveBank(Module, At(routine.Hooks[0].Address));
             if (bank < 0) throw new InvalidOperationException("There is no empty bank for the backgrounds. " + ExpandedStorage.Advice(rom));
 
-            int snes = HexConvert.PcToSnes(bank);
+            int snes = GameAddress.FromOffset(bank);
             var code = Bytes(routine.Code);
             foreach (int place in routine.BankAt) code[place] = (byte)(snes >> 16);
             work.Write(bank, code);
@@ -528,7 +573,7 @@ namespace DBZ_LotSS_Editor
                 foreach (var screen in piece)
                 {
                     work.Write(address, screen.Cells[0].Value);
-                    foreach (var cell in screen.Cells) pointers[cell.Key] = HexConvert.PcToSnes(address) >> 8;
+                    foreach (var cell in screen.Cells) pointers[cell.Key] = GameAddress.FromOffset(address) >> 8;
                     address += ScreenLength;
                 }
             }

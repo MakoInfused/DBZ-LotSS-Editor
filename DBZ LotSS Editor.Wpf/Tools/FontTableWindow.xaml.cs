@@ -29,7 +29,7 @@ namespace DBZ_LotSS_Editor.Tools
         {
             InitializeComponent();
             ThemeManager.Register(this);
-            ShowEntries(TextTable.Current.Entries);
+            ShowEntries(TextTable.Current.FileEntries);
             AddButton.Click += (s, e) => Add();
             RemoveButton.Click += (s, e) =>
             {

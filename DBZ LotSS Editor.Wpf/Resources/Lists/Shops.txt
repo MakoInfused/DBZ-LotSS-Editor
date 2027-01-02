@@ -28,3 +28,7 @@ Namek 05 - A
 Namek 05 - B
 Namek 05 - C
 Namek 05 - D
+Namek 05 (Copy) - A
+Namek 05 (Copy) - B
+Namek 05 (Copy) - C
+Namek 05 (Copy) - D

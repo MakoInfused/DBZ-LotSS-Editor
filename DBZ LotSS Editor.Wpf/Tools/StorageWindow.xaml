@@ -1,0 +1,118 @@
+<Window x:Class="DBZ_LotSS_Editor.Tools.StorageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+        Title="Storage monitor" Width="1180" Height="800" MinWidth="900" MinHeight="620" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Close" ToolTip="Closes this window (Esc)" MinWidth="88" IsCancel="True" Style="{DynamicResource Hex.AccentButton}" />
+                <TextBlock x:Name="Summary" Style="{DynamicResource Hex.Hint}" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+        <TabControl x:Name="Tabs" Margin="20,12,20,16">
+            <TabItem>
+                <TabItem.Header><TextBlock Text="Map" ToolTip="The whole ROM in one picture" /></TabItem.Header>
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="300" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="Auto" /><RowDefinition Height="118" /></Grid.RowDefinitions>
+                    <hex:StorageGraph x:Name="Graph" />
+                    <TextBlock x:Name="BankTitle" Grid.Row="1" Style="{DynamicResource Hex.Section}" Margin="0,12,0,8" />
+                    <hex:StorageGraph x:Name="BankGraph" Grid.Row="2" />
+                    <DockPanel Grid.Column="1" Grid.RowSpan="3" Margin="20,0,0,0">
+                        <Border DockPanel.Dock="Bottom" Style="{DynamicResource Hex.Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="SelectedName" TextWrapping="Wrap" FontWeight="SemiBold" Text="Click a place to see more" />
+                                <TextBlock x:Name="SelectedPlace" TextWrapping="Wrap" FontFamily="Consolas" Margin="0,8,0,0" />
+                                <ScrollViewer x:Name="SelectedScroll" MaxHeight="130" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><TextBlock x:Name="SelectedText" TextWrapping="Wrap" Style="{DynamicResource Hex.Hint}" /></ScrollViewer>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button x:Name="OpenButton" Content="Go there" ToolTip="Closes this window and opens the page where this can be changed" Margin="0,0,8,0" />
+                                    <Button x:Name="CopyButton" Content="Copy address" ToolTip="Copies the address in the file, without the header" Margin="0,0,8,0" />
+                                    <Button x:Name="ClearButton" Content="Make free…" ToolTip="Removes this data, so that something else can use its place" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Legend" /></ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header><TextBlock Text="Free Space" ToolTip="Every place which is free or may be free" /></TabItem.Header>
+                <DockPanel Margin="0,12,0,0">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <hex:HexField DockPanel.Dock="Left" Header="Smallest size" ToolTip="Hides smaller places" Width="160"><hex:NumberBox x:Name="SmallestSize" Minimum="1" Maximum="32768" /></hex:HexField>
+                        <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Free means that it is the unused end of a bank, or a part of the expanded storage which is not in the table of the editor. Maybe free means that it looks empty, or that nothing known uses it. Double-click a row to see it on the map." />
+                    </DockPanel>
+                    <DataGrid x:Name="FreeList" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" CanUserResizeRows="False" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Address" Binding="{Binding Address}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Where it starts in the file, without the header" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="In the Game" Binding="{Binding Console}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The same address as the game has it" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Bytes" Binding="{Binding Size}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How much room there is" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="State" Binding="{Binding State}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Whether it is free for sure" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Why" Binding="{Binding Why}" Width="*">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Why it is in this list" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header><TextBlock Text="Routines" ToolTip="Where the routines of the options are" /></TabItem.Header>
+                <DockPanel Margin="0,12,0,0">
+                    <TextBlock DockPanel.Dock="Top" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" Text="Some options add a small routine to the game. They do not need the expanded storage: each of them can be at any address with enough room. The options themselves are on the page Database: Global. When one is turned on without expanded storage, the editor asks for the place." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="MoveButton" Content="Move…" ToolTip="Chooses another address for the selected routine. Its settings stay the same." MinWidth="88" />
+                        <Button x:Name="ExpandButton" Content="Move to expanded storage" ToolTip="Puts the selected routine into the first free place of the expanded storage" Margin="8,0,0,0" />
+                        <Button x:Name="ShowButton" Content="Show on map" ToolTip="Shows the selected routine on the map" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <DataGrid x:Name="RoutineList" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" CanUserResizeRows="False" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Routine" Binding="{Binding Name}" Width="*">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="What the routine is for" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Bytes" Binding="{Binding Size}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How much room it needs, in one bank" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Address" Binding="{Binding Address}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Where it is in the file, without the header" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Area" Binding="{Binding Area}">
+                                <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Whether it needs the expanded storage" /></Style></DataGridTextColumn.HeaderStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header><TextBlock Text="Saved Games" ToolTip="What the memory of the cartridge is used for, in which the game saves" /></TabItem.Header>
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="320" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /><RowDefinition Height="Auto" /><RowDefinition Height="200" /></Grid.RowDefinitions>
+                    <TextBlock x:Name="SaveHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <hex:StorageGraph x:Name="SaveGraph" Grid.Row="1" />
+                    <TextBlock x:Name="SlotTitle" Grid.Row="2" Style="{DynamicResource Hex.Section}" Margin="0,12,0,8" />
+                    <hex:StorageGraph x:Name="SlotGraph" Grid.Row="3" />
+                    <DockPanel Grid.Column="1" Grid.RowSpan="4" Margin="20,0,0,0">
+                        <Border DockPanel.Dock="Bottom" Style="{DynamicResource Hex.Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="SaveName" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                <TextBlock x:Name="SavePlace" TextWrapping="Wrap" FontFamily="Consolas" Margin="0,8,0,0" />
+                                <ScrollViewer x:Name="SaveScroll" MaxHeight="150" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><TextBlock x:Name="SaveText" TextWrapping="Wrap" Style="{DynamicResource Hex.Hint}" /></ScrollViewer>
+                                <Button x:Name="SaveOpenButton" Content="Go there" ToolTip="Closes this window and opens the page of this character" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="SaveLegend" /></ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

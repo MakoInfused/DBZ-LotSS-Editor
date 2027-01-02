@@ -32,7 +32,7 @@ namespace DBZ_LotSS_Editor
             new EffectKind
             {
                 Name = "Change battler", HasChanges = true,
-                Hint = "The user becomes another battler until the battle is over, like Goku with the Kaioken. He gets the sprite, portrait, name and skills of that one, but keeps his HP and KI. The first line which fits him counts, and nothing happens when both are the same. For a new form, change a battler which the game does not use on the Battlers page. In the script, “Change battler” can show it during the skill already.",
+                Hint = "The user becomes another battler until the battle is over, like Goku with the Kaioken. The sprite, portrait, name and skills are the ones of the new battler, but HP and KI stay. The first line which fits counts, and nothing happens when both are the same. For a new form, change a battler which the game does not use on the Battlers page. In the script, “Change battler” can show it during the skill already.",
                 IsOn = a => a.Changes.Count > 0, Add = a => a.Changes.Add(new BattlerChange()), Remove = a => a.Changes.Clear()
             },
             new EffectKind
@@ -42,8 +42,8 @@ namespace DBZ_LotSS_Editor
                 Values = new[]
                 {
                     new EffectKindValue { Name = "More battle power (%)", Hint = "50 makes 150 % of the battle power at that time", Minimum = 0, Maximum = SkillBoost.MostPercent, Get = a => a.Percent, Set = (a, v) => a.Percent = v },
-                    new EffectKindValue { Name = "More battle power (points)", Hint = "Is added on top of the percentage. The highest battle power is 9,999,999.", Minimum = 0, Maximum = SkillBoost.MostPoints, Get = a => a.Points, Set = (a, v) => a.Points = v },
-                    new EffectKindValue { Name = "In each battle", Choice = "Only once", Hint = "Nothing happens when the battle power of the fighter was raised before in this battle, also by an item. Without this, it goes up with every use.", Get = a => a.IsOnce ? 1 : 0, Set = (a, v) => a.IsOnce = v != 0 }
+                    new EffectKindValue { Name = "More battle power (points)", Hint = "Is added on top of the percentage. The highest battle power is 9,999,999, or the limit on the Global page.", Minimum = 0, Maximum = SkillBoost.MostPoints, Get = a => a.Points, Set = (a, v) => a.Points = v },
+                    new EffectKindValue { Name = "In each battle", Choice = "Only once", Hint = "Nothing happens when the battle power of the battler was raised before in this battle, also by an item. Without this, it goes up with every use.", Get = a => a.IsOnce ? 1 : 0, Set = (a, v) => a.IsOnce = v != 0 }
                 }
             },
             new EffectKind
@@ -53,7 +53,7 @@ namespace DBZ_LotSS_Editor
                 Values = new[]
                 {
                     new EffectKindValue { Name = "More defense", Hint = "The highest defense is 255.", Get = a => a.MoreDefense, Set = (a, v) => a.MoreDefense = v },
-                    new EffectKindValue { Name = "For whom", Choice = "Anybody on this side", Hint = "Chooses one of the fighters on the side of the user at random. Without this, it is for the user.", Get = a => a.IsForAnybody ? 1 : 0, Set = (a, v) => a.IsForAnybody = v != 0 }
+                    new EffectKindValue { Name = "For whom", Choice = "Anybody on this side", Hint = "Chooses one of the battlers on the side of the user at random. Without this, it is for the user.", Get = a => a.IsForAnybody ? 1 : 0, Set = (a, v) => a.IsForAnybody = v != 0 }
                 }
             },
             new EffectKind
@@ -74,7 +74,7 @@ namespace DBZ_LotSS_Editor
             },
             new EffectKind
             {
-                Name = "Drain HP", Hint = "When the skill hits, the user takes HP of the target, up to his own maximum. It never defeats anybody.",
+                Name = "Drain HP", Hint = "When the skill hits, the user takes HP of the target, up to the own maximum. It never defeats anybody.",
                 IsOn = a => a.DrainedHealth > 0, Add = a => a.DrainedHealth = 25, Remove = a => a.DrainedHealth = 0,
                 Values = new[] { new EffectKindValue { Name = "Part of the HP (%)", Hint = "Counts from what the target has left after the damage.", Maximum = SkillBoost.MostDrained, Get = a => a.DrainedHealth, Set = (a, v) => a.DrainedHealth = v } }
             },

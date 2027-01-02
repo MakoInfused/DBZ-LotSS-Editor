@@ -160,6 +160,10 @@ namespace DBZ_LotSS_Editor
         #region What only lists with addresses have
 
         public int TableOffset => 0;
+        // New entries are in the ROM already, and SoundSets takes care of them.
+        public IListAddition Addition { get; set; }
+        public int FileCount => Items.Count;
+        public DefinitionItem ItemAt(int index) => new DefinitionItem { Name = Items[index].Name };
         public Func<int, int?> FindMoved { get; set; }
         public Func<int, int, bool> IsOutdated { get; set; }
         public void RefreshMoved() { }

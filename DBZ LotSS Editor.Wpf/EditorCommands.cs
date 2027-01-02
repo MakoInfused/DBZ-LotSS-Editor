@@ -19,6 +19,8 @@ namespace DBZ_LotSS_Editor
         public static readonly RoutedUICommand DataEditor = Create("Data editor", Key.F4);
         public static readonly RoutedUICommand Graphics = Create("Graphics editor", Key.F5);
         public static readonly RoutedUICommand History = Create("History", Key.F6);
+        public static readonly RoutedUICommand Storage = Create("Storage monitor", Key.F7);
+        public static readonly RoutedUICommand ShowOriginal = Create("Show original", Key.F8);
         public static readonly RoutedUICommand Preferences = Create("Preferences", Key.F12);
         public static readonly RoutedUICommand About = Create("About", Key.F1);
         public static readonly RoutedUICommand NextPage = Create("Next page");

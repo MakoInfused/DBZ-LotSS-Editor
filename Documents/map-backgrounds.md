@@ -40,6 +40,17 @@ of them, the editor does not install the routine. It is removed again when no ma
 
 This was checked in an emulator: loading maps and rooms, walls and walking, going in and out.
 
+## Tiles and assembly
+
+The page has the same tabs as the other sprites:
+
+* **Tiles:** the whole set of tiles. Each one is shown with the palette which it has most often on this map, and keeps it with an import.
+* **Assembly:** which block is at a place, and the tile, the palette and the direction of each of its four parts. A change is for every place with the same block, or only for one.
+  Walls and ground stay as they are.
+* **Spritesheet:** the whole map as one picture.
+
+All of them give the map its own background, as described above. This was checked in an emulator with a changed tile and a changed block.
+
 ## The palette which changes
 
 On outdoor maps, the routine at `06:EBC1` replaces the third palette every 8 frames, which moves the water. It goes through four steps: the palette itself, the

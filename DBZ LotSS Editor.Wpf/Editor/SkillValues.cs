@@ -93,13 +93,12 @@ namespace DBZ_LotSS_Editor
         {
             var rom = RomDocument.Current;
             var list = new List<PickerItem>();
-            int table = rom.HeaderSize + GameLayout.Get("BattleMessages.TextPointers"), bank = rom.HeaderSize + GameLayout.Get("BattleMessages.TextBank");
-            for (int i = 0, count = GameLayout.Get("BattleMessages.Count"); i < count && rom.CanRead(table + i * 2, 2); i++)
+            foreach (var message in MessageTexts.Numbers.Items.Where(m => m.Enabled))
             {
-                int address = rom.Data[table + i * 2] | rom.Data[table + i * 2 + 1] << 8;
-                if (address < 0x8000) continue;
+                int address = TextStorage.ReadRow(MessageTexts.Rows, message.Index);
+                if (address < 0) continue;
                 // The number of a portrait and its side are behind it.
-                list.Add(new PickerItem { Number = i, Name = ReadText(bank + address - 0x8000, 2) });
+                list.Add(new PickerItem { Number = message.Index, Name = ReadText(rom.HeaderSize + address + TextStorage.Distance(MessageTexts.MessageList, address), 2) });
             }
             return list;
         }

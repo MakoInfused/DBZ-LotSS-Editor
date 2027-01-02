@@ -22,9 +22,22 @@
                                         </hex:HexField>
                                     </local:TextTableScope>
                                     <hex:HexScope Stride="1">
-                                        <hex:HexField Header="Ki" ToolTip="How much KI it needs. A fighter with less cannot use it."><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Skills.Ki}" Length="1" /></hex:HexField>
+                                        <hex:HexField Header="Ki" ToolTip="How much KI it needs. A battler with less cannot use it."><hex:HexNumberBox x:Name="Ki" Offset="{local:Address Skills.Ki}" Length="1" /></hex:HexField>
                                     </hex:HexScope>
+                                    <hex:HexField x:Name="BaseField" Header="Works like" Width="340" ToolTip="A new skill does the same as one of the game: it has its script and its effect, and it can hit all enemies when that one can. The pencil opens that skill. For a script of its own, choose one of the unused skills and change the script of that one.">
+                                        <hex:ChoiceBox x:Name="Base" />
+                                    </hex:HexField>
                                 </WrapPanel>
+                                <Grid x:Name="QuoteRow">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition MaxWidth="716" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="NewQuote" Grid.Column="1" Content="New" Margin="0,0,0,14" VerticalAlignment="Bottom" ToolTip="Adds a new text and gives it to this skill. The other skills with the text from before keep that one." />
+                                    <hex:HexField Header="Quote" Width="Auto" ToolTip="What the battler says when using the skill. Other skills can have the same text. The pencil opens the text itself, to change what it says.">
+                                        <hex:ChoiceBox x:Name="Quote" />
+                                    </hex:HexField>
+                                </Grid>
                             </StackPanel>
                         </Border>
                         <Border x:Name="EffectCard" Style="{DynamicResource Hex.Card}">
@@ -32,7 +45,40 @@
                                 <TextBlock Text="Effects" Style="{DynamicResource Hex.Section}" />
                                 <TextBlock x:Name="NoEffect" Text="This skill does nothing besides its damage." Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
                                 <StackPanel x:Name="Effects" />
-                                <Button x:Name="AddEffect" Content="Add effect…" ToolTip="Lets the skill do more, such as raising the battle power or stunning the target. The first change adds a small routine to the expanded storage." HorizontalAlignment="Left" />
+                                <Button x:Name="AddEffect" Content="Add effect…" ToolTip="Lets the skill do more, such as raising the battle power or stunning the target. The first change adds a small routine to the ROM." HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="KaiokenUserCard" Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="Who can use it" Style="{DynamicResource Hex.Section}" />
+                                <CheckBox x:Name="HasKaiokenUsers" Content="Choose who can use it" Margin="0,0,0,8" HorizontalAlignment="Left" ToolTip="In the original game, everybody who uses the Kaioken becomes Goku. This adds a routine which keeps it for every character by himself: his battle power from before, his form, and whether he goes on with it. Several characters can have it at the same time then." />
+                                <StackPanel x:Name="KaiokenUserList" />
+                                <Button x:Name="AddKaiokenUser" Content="Add a battler…" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="Choose a battler who can use the Kaioken. The other versions of the same character cannot use it, as long as they are not in the list." />
+                                <TextBlock x:Name="KaiokenUserHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="KaiokenCard" Style="{DynamicResource Hex.Card}">
+                            <StackPanel>
+                                <TextBlock Text="More battle power (%)" Style="{DynamicResource Hex.Section}" />
+                                <TextBlock Style="{DynamicResource Hex.Hint}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,12" Text="How much the Kaioken adds to the battle power, by the level of the user and the attack value of the card. 50 makes 1.5 times the battle power, 100 twice as much, and 1,000 eleven times as much. The game stores it in steps of 50." />
+                                <TextBlock x:Name="KaiokenProblem" Style="{DynamicResource Hex.Hint}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                                <CheckBox x:Name="KaiokenLevels" Content="Levels above 48 use the last row" Margin="0,0,0,14" HorizontalAlignment="Left" ToolTipService.ShowOnDisabled="True" ToolTip="The table ends with level 48. On higher levels, the original game reads other data behind it as numbers, so the battle power gets much too high or too low. This changes a few bytes of the program, and needs no space." />
+                                <hex:HexField Header="Number in the quote" Width="340" HorizontalAlignment="Left" ToolTip="What the quote of the Kaioken shows where its text has the code &lt;$F8&gt;. The original game has no number there. This needs a short routine."><ComboBox x:Name="KaiokenNumber" /></hex:HexField>
+                                <TextBlock x:Name="KaiokenNumberHint" Style="{DynamicResource Hex.Hint}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,14" />
+                                <hex:HexScope Offset="{local:Address Skills.KaiokenPower}">
+                                    <hex:HexTable x:Name="KaiokenPower" NumberHeader="Level" NumberHint="The level of the user. The first row is also for all lower levels." FirstNumber="11" RowLength="8" Count="38" MaxHeight="420">
+                                        <hex:HexTable.Fields>
+                                        <hex:HexTableColumn Header="Card 1" ToolTip="More battle power when the card has the attack value 1" Width="*" Offset="0" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 2" ToolTip="More battle power when the card has the attack value 2" Width="*" Offset="1" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 3" ToolTip="More battle power when the card has the attack value 3" Width="*" Offset="2" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 4" ToolTip="More battle power when the card has the attack value 4" Width="*" Offset="3" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 5" ToolTip="More battle power when the card has the attack value 5" Width="*" Offset="4" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 6" ToolTip="More battle power when the card has the attack value 6" Width="*" Offset="5" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card 7" ToolTip="More battle power when the card has the attack value 7" Width="*" Offset="6" Length="1" Unit="50" />
+                                        <hex:HexTableColumn Header="Card Z" ToolTip="More battle power when the card has the attack value Z" Width="*" Offset="7" Length="1" Unit="50" />
+                                        </hex:HexTable.Fields>
+                                    </hex:HexTable>
+                                </hex:HexScope>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -40,15 +86,19 @@
             </TabItem>
             <TabItem x:Name="StrengthTab">
                 <TabItem.Header>
-                    <TextBlock Text="Strength" ToolTip="How strong and how accurate the skill is for every battler" />
+                    <TextBlock Text="Power" ToolTip="The power and accuracy of the skill for every battler" />
                 </TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ScrollViewer x:Name="StrengthScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+                    <ScrollViewer.Resources>
+                        <!-- The corner between the two scroll bars. -->
+                        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
+                    </ScrollViewer.Resources>
                     <StackPanel Margin="0,0,4,0">
                         <Border Style="{DynamicResource Hex.Card}">
                             <StackPanel>
-                                <TextBlock Text="Strength" Style="{DynamicResource Hex.Section}" />
+                                <TextBlock Text="Power" Style="{DynamicResource Hex.Section}" />
                                 <TextBlock x:Name="StrengthHint" Style="{DynamicResource Hex.Hint}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,12" />
-                                <Button x:Name="SetAll" ToolTip="Enters the same strength and accuracy for all battlers which have this skill" Content="Set for all battlers…" HorizontalAlignment="Left" Margin="0,0,0,14" />
+                                <Button x:Name="SetAll" ToolTip="Enters the same power and accuracy for all battlers which have this skill" Content="Set for all battlers…" HorizontalAlignment="Left" Margin="0,0,0,14" />
                                 <Grid x:Name="Strengths" />
                             </StackPanel>
                         </Border>

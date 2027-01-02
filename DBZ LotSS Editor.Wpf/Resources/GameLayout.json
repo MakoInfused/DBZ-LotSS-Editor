@@ -1,4 +1,11 @@
 {
+	"Banks": {
+		"Size": "0x8000",
+		"Window": "0x8000",
+		"First": "0x00",
+		"Mask": "0x7F",
+		"Limit": "0x3F0000"
+	},
 	"Characters": {
 		"Name": "0x012B66",
 		"MaxLevel": "0x01850E",
@@ -9,6 +16,7 @@
 		"Name": "0x012CE8",
 		"Level": "0x013215",
 		"BattlePower": "0x013218",
+		"Length": "0x0E",
 		"Experience": "0x01321F",
 		"Health": "0x013216",
 		"Ki": "0x01321B",
@@ -17,8 +25,10 @@
 		"FavoriteCard": "0x013214",
 		"SkillBank": "0x010000",
 		"SkillPointers": "0x0137D2",
+		"Reactions": "0x018A11",
 		"Palette": "0x0F4B06",
-		"Flyer": "0x0E8C67"
+		"Flyer": "0x0E8C67",
+		"Flight": "0x0683D9"
 	},
 	"Portraits": {
 		"Pointers": "0x0123B4",
@@ -31,6 +41,8 @@
 	"Skills": {
 		"Name": "0x012EA6",
 		"Ki": "0x01884B",
+		"Quote": "0x0E8E3A",
+		"KaiokenPower": "0x0E8E7B",
 		"FirstScript": "0x1F"
 	},
 	"Items": {
@@ -40,19 +52,25 @@
 		"Effects": "0x00C584",
 		"Portrait": "0x0124EF",
 		"PortraitPalette": "0x012356",
-		"PortraitHalf": "0x012589",
+		"HalfCopy": "0x01258F",
 		"SwapItem": "0x008C67",
 		"SwapChance": "0x008C7D",
 		"SwapBranch": "0x008C7E",
-		"SwapTo": "0x008C81"
+		"SwapTo": "0x008C81",
+		"ScouterPower": "0x00F410",
+		"ScouterUses": "0x01531F",
+		"ScouterFirstUse": "0x00E82F"
 	},
 	"OtherPortraits": {
 		"Portrait": "0x012567",
 		"Palette": "0x0123A6",
-		"Half": "0x01258E"
+		"Half": "0x01258E",
+		"HalfCopy": "0x012595",
+		"HalfCopyFirst": "0x07"
 	},
 	"Shops": {
 		"WareBank": "0x010000",
+		"Places": "0x01982F",
 		"WarePointers": "0x019851"
 	},
 	"BattleMessages": {
@@ -78,7 +96,37 @@
 		"Battler2": "0x013F0D",
 		"Battler3": "0x013F0B",
 		"Battler4": "0x013F0E",
-		"Battler5": "0x013F0F"
+		"Battler5": "0x013F0F",
+		"Drops": "0x0E934E",
+		"LastChanceGroup": "0x02B183",
+		"LastChanceItem": "0x02B18E",
+		"ExtraGroup": "0x02B194",
+		"ExtraItem": "0x02B198"
+	},
+	"Training": {
+		"Groups": "0x015915",
+		"Houses": "0x0158B5",
+		"HouseMaps": "0x03798D",
+		"Uses": "0x01F04F",
+		"Fights": "0x01DA7E",
+		"Fee1": "0x01A631",
+		"Fee2": "0x01A632",
+		"Fee3": "0x01A633",
+		"Fee4": "0x01A634",
+		"Fee5": "0x01A635",
+		"FeeLevel2": "0x01A5AA",
+		"FeeLevel3": "0x01A5B0",
+		"FeeLevel4": "0x01A5B6",
+		"FeeLevel5": "0x01A5BC",
+		"Ki1": "0x029366",
+		"Ki2": "0x029367",
+		"Ki3": "0x029368",
+		"Ki4": "0x029369",
+		"Ki5": "0x02936A",
+		"KiPresses2": "0x029352",
+		"KiPresses3": "0x029357",
+		"KiPresses4": "0x02935C",
+		"KiPresses5": "0x029361"
 	},
 	"Maps": {
 		"MapBank": "0x010000",
@@ -90,12 +138,25 @@
 	"Global": {
 		"RomSize": "0x007FD7",
 		"StorageRegister": "0x3F0000",
-		"DebugMenu1": "0x00180D",
-		"DebugMenu2": "0x016232",
 		"RandomBattlePower": "0x00F7F2",
+		"TrainingLevels": "0x028E36",
 		"Party1": "0x01EA96",
 		"Party2": "0x01EAA2",
-		"PartySize": "0x01EAAE"
+		"PartySize": "0x01EAAE",
+		"FlightWeaker": "0x00F8B1",
+		"FlightStronger": "0x00F8F8",
+		"FlightTwice": "0x00F8D0",
+		"FlightUnused": "0x00F8F3",
+		"LevelUpRestore": "0x01848F",
+		"EscapeWeaker": "0x0180D8",
+		"EscapeStronger": "0x0180E7",
+		"EscapeTwice": "0x0180FA",
+		"EscapeFourTimes": "0x0180FF",
+		"EncounterTime": "0x015222",
+		"EncounterSlot": "0x015370",
+		"EncounterFollow": "0x015281",
+		"DamageAttackCard": "0x02B826",
+		"DamageDefenseCard": "0x02B8AE"
 	},
 	"Cards": {
 		"Stamps": "0x015A16",
@@ -144,8 +205,10 @@
 	},
 	"Messages": {
 		"Font": "0x040000",
+		"Digits": "0x80",
 		"FontPatchJump": "0x004704",
 		"FontPatchCopy": "0x08201C",
+		"FontPatchSwitch": "0x08200F",
 		"FontPalette": "0x045D4C",
 		"BorderPalette": "0x045D54",
 		"Windows": "0x0160F2",
@@ -154,6 +217,10 @@
 		"DialogueText": "0x02",
 		"DescriptionWindow": "0x0C",
 		"DescriptionText": "0x00",
+		"BattlesWindow": "0x1D",
+		"BattlesText": "0x01",
+		"StoryWindow": "0x09",
+		"StoryText": "0x03",
 		"BorderTopLeft": "0x32",
 		"BorderTop": "0x33",
 		"BorderTopRight": "0x34",

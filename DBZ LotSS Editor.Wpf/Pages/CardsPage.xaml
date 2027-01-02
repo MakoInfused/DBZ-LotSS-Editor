@@ -4,7 +4,7 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Cards">
-    <hex:RecordPage x:Name="Records" ItemSource="Cards">
+    <hex:RecordPage FixedReason="The game draws its cards from exactly these parts." x:Name="Records" ItemSource="Cards">
         <Border Style="{DynamicResource Hex.Card}">
             <!-- The order is the one PoseTabs expects. -->
             <TabControl x:Name="Tabs">

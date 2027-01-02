@@ -76,6 +76,16 @@ namespace DBZ_LotSS_Editor.Pages
             if (kind == SpriteKind.System)
             {
                 foreach (var tab in Tabs.Items.OfType<TabItem>()) tab.Visibility = tab == Tabs.Items[0] ? Visibility.Visible : Visibility.Collapsed;
+                Records.RecordLoaded += (s, e) =>
+                {
+                    // Only for the graphics which the game really uses for its menus.
+                    var rom = RomDocument.Current;
+                    bool hasIcons = rom.IsOpen && Records.RecordOffset == GameText.FindFont(rom, out _) - rom.HeaderSize;
+                    IconTab.Visibility = hasIcons ? Visibility.Visible : Visibility.Collapsed;
+                    if (!hasIcons && Tabs.SelectedItem == IconTab) Tabs.SelectedIndex = 0;
+                    if (hasIcons) ShowIcons();
+                };
+                RomDocument.Current.Changed += (s, e) => { if (IsVisible && IconTab.Visibility == Visibility.Visible) ShowIcons(); };
                 return;
             }
 
@@ -144,6 +154,36 @@ namespace DBZ_LotSS_Editor.Pages
         }
 
         private SpriteItem Selected => Records.SelectedIndex >= 0 && Records.SelectedIndex < _file.List.Count ? _file.List[Records.SelectedIndex] : null;
+
+        public void ShowIconTab()
+        {
+            if (IconTab.Visibility == Visibility.Visible) Tabs.SelectedItem = IconTab;
+        }
+
+        private void ShowIcons()
+        {
+            var icons = Statuses.All.Select(s => new { s.Name, Tile = Statuses.ReadTile(s), Palette = Statuses.ReadPalette(s) })
+                .Concat(Statuses.Icons.Select(i => new { i.Name, Tile = HexConvert.ToInt(i.Tile), i.Palette })).ToList();
+            while (Icons.Children.Count < icons.Count)
+            {
+                var panel = new StackPanel { Width = 190, Margin = new Thickness(0, 0, 16, 16) };
+                var title = new TextBlock { Margin = new Thickness(0, 0, 0, 6) };
+                title.SetResourceReference(StyleProperty, "Hex.Section");
+                panel.Children.Add(title);
+                panel.Children.Add(new HexImage { Header = "", Zoom = 8 });
+                Icons.Children.Add(panel);
+            }
+            for (int i = 0; i < icons.Count; i++)
+            {
+                var panel = (StackPanel)Icons.Children[i];
+                var image = (HexImage)panel.Children[1];
+                string name = icons[i].Name;
+                ((TextBlock)panel.Children[0]).Text = name;
+                image.Field.Name = name;
+                image.ExportName = () => name;
+                Statuses.Show(image, icons[i].Tile, icons[i].Palette, Records.RecordOffset);
+            }
+        }
 
         private bool IsGreatApe => GreatApePoses.IsGreatApe(Records.SelectedIndex);
 

@@ -42,6 +42,9 @@ namespace DBZ_LotSS_Editor
         /// <summary>The addresses of the palettes which the game uses instead. The user can edit these with the battler.</summary>
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public List<string> FixedPalettes { get; set; }
 
+        /// <summary>For a battle sprite which was added: the number of the original one which it was made from. It has the same size and the same kind of poses.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public int? Like { get; set; }
+
         /// <summary>Height of the tile sheet in pixels. Not used for battlers, whose graphics are found with their poses.</summary>
         public int Size { get; set; }
 
@@ -122,13 +125,56 @@ namespace DBZ_LotSS_Editor
         {
             string problem = GameLayout.Load(Path.Combine(Folder, GameLayout.FileName), Resource(GameLayout.FileName));
             if (problem != null) Errors.Add(problem);
+            RomDocument.Current.ExpectedLayout = GameAddress.Default;
             problem = TextButtons.Load(Path.Combine(Folder, TextButtons.FileName), Resource(TextButtons.FileName));
             if (problem != null) Errors.Add(problem);
 
             problem = TextStorage.Load(Path.Combine(Folder, TextStorage.FileName), Resource(TextStorage.FileName));
             if (problem != null) Errors.Add(problem);
 
-            foreach (string name in new[] { "Battlers", "Skills", "Items", "Shops", "Dialogues", "Groups", "Maps", MapLeaders.ListName, "CardSymbols", "OtherPortraits" })
+            problem = Statuses.Load(Path.Combine(Folder, Statuses.FileName), Resource(Statuses.FileName));
+            if (problem != null) Errors.Add(problem);
+            DefinitionCatalog.Register(Statuses.ListName, new StaticItemSource(Statuses.All.Select(s => s.Name)));
+            problem = StoragePlaces.Load(Path.Combine(Folder, StoragePlaces.FileName), Resource(StoragePlaces.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = GameTables.Load(Path.Combine(Folder, GameTables.FileName), Resource(GameTables.FileName));
+            if (problem != null) Errors.Add(problem);
+            foreach (var (name, title) in new[] { ("Shops", "shop"), ("Groups", "group"), (NewBattler.List, "battler"), (NewSkill.List, "skill"), (NewItem.List, "item") })
+                DefinitionCatalog.Register(name, new GameList(name, title, ReadLines(name + ".txt")));
+
+            var groups = (GameList)DefinitionCatalog.Find("Groups");
+            groups.Remark = RandomBattles.NeverChosen;
+            groups.HidesRemark = () => RandomBattles.HasAllGroups;
+            ((GameList)DefinitionCatalog.Find(NewBattler.List)).Create = NewBattler.Create;
+            ((GameList)DefinitionCatalog.Find(NewSkill.List)).Create = NewSkill.Create;
+            var newItems = (GameList)DefinitionCatalog.Find(NewItem.List);
+            newItems.Create = NewItem.Create;
+            newItems.FirstNew = NewItem.FirstNew;
+            DefinitionCatalog.Register(MessageTexts.Rows, new GameList(MessageTexts.Rows, "message", Enumerable.Repeat("", GameLayout.Get("BattleMessages.Count")))
+            {
+                Maximum = () => TextStorage.MaximumRows(MessageTexts.Rows),
+                Create = (work, index, like) => TextStorage.CopyRow(work, MessageTexts.Rows, index, like),
+                Delete = (work, index) => TextStorage.RemoveRow(work, MessageTexts.Rows, index)
+            });
+            // These portraits come behind the ones of the battlers and the items, in the same tables.
+            var portraits = ReadLines("OtherPortraits.txt").ToList();
+            int firstPortrait = GameTables.Find("OtherPortraits").Rows - portraits.Count;
+            DefinitionCatalog.Register("OtherPortraits", new GameList("OtherPortraits", "portrait", portraits)
+            {
+                Maximum = () => GameTables.Find("OtherPortraits").Maximum - firstPortrait,
+                Create = (work, index, like) => GameTables.WriteRow(work, "OtherPortraits", firstPortrait + index, firstPortrait + like)
+            });
+            // New ones have to be there for the texts too.
+            DefinitionCatalog.Find("OtherPortraits").Changed += (s, e) => TextTable.Current.Added = DefinitionCatalog.Find("OtherPortraits").Items.Where(i => i.Enabled && i.Index >= portraits.Count)
+                .GroupBy(i => i.Name).ToDictionary(g => PortraitCode << 8 | firstPortrait + g.First().Index, g => $"<{g.Key.Replace("<", "").Replace(">", "")}>");
+            DefinitionCatalog.Register(DialogueTexts.Dialogues, new GameList(DialogueTexts.Dialogues, "dialogue", ReadLines("Dialogues.txt"))
+            {
+                Maximum = () => TextStorage.MaximumRows(DialogueTexts.Dialogues),
+                Create = (work, index, like) => TextStorage.AddRow(work, DialogueTexts.Dialogues, index),
+                Delete = (work, index) => TextStorage.RemoveRow(work, DialogueTexts.Dialogues, index)
+            });
+
+            foreach (string name in new[] { "Maps", MapLeaders.ListName, "CardSymbols", "Training" })
                 DefinitionCatalog.Register(name, new StaticItemSource(ReadLines(name + ".txt")));
 
             DefinitionCatalog.Register(SoundSets.MusicList, new AudioList(false, Path.Combine(Folder, "AudioEditor_Music.json"), ReadLines(SoundSets.MusicList + ".txt")));
@@ -149,6 +195,10 @@ namespace DBZ_LotSS_Editor
             foreach (string name in new[] { "System", "Characters", "Battlers", "Flyers", "Attacks" }) File<SpriteItem>("SpriteEditor", name);
             foreach (string name in new[] { "System", "Characters", "Portraits", "Battlers", "GreatApes", "Flyers", "Attacks" }) File<DefinitionItem>("PaletteEditor", name);
             foreach (string name in new[] { "Characters", "Battlers", "Skills", "Items", "Dialogues", "Descriptions" }) File<DefinitionItem>("TextEditor", name);
+            DefinitionCatalog.Get(DialogueTexts.List).Addition = new DialogueTexts();
+            DefinitionCatalog.Register(DialogueTexts.Choices, new ListPart(DefinitionCatalog.Find(DialogueTexts.List), i => i.Address < TextStorage.BankSize));
+            DefinitionCatalog.Register(MessageTexts.MessageList, new MessageTexts(false));
+            DefinitionCatalog.Register(MessageTexts.QuoteList, new MessageTexts(true));
             File<PlayerPaletteItem>("PaletteEditor", "Players");
             problem = SkillScripts.Load(Path.Combine(Folder, SkillScripts.FileName), Resource(SkillScripts.FileName));
             if (problem != null) Errors.Add(problem);
@@ -163,12 +213,16 @@ namespace DBZ_LotSS_Editor
             if (problem != null) Errors.Add(problem);
             problem = HiddenSprites.Load(Path.Combine(Folder, HiddenSprites.FileName), Resource(HiddenSprites.FileName));
             if (problem != null) Errors.Add(problem);
+            problem = GameOption.Load(Path.Combine(Folder, GameOption.FileName), Resource(GameOption.FileName));
+            if (problem != null) Errors.Add(problem);
             Errors.AddRange(CommandRoutine.All.Select(r => r.Load(Path.Combine(Folder, r.FileName), Resource(r.FileName))).Where(p => p != null));
             problem = BattleBackgrounds.Load(Path.Combine(Folder, BattleBackgrounds.FileName), Resource(BattleBackgrounds.FileName));
             if (problem != null) Errors.Add(problem);
             problem = MapBackgrounds.Load(Path.Combine(Folder, MapBackgrounds.FileName), Resource(MapBackgrounds.FileName));
             if (problem != null) Errors.Add(problem);
             problem = PieceBanks.Load(Path.Combine(Folder, PieceBanks.FileName), Resource(PieceBanks.FileName));
+            if (problem != null) Errors.Add(problem);
+            problem = EnemyInfo.Load(Path.Combine(Folder, EnemyInfo.FileName), Resource(EnemyInfo.FileName));
             if (problem != null) Errors.Add(problem);
             problem = LevelTables.Load(Path.Combine(Folder, LevelTables.FileName), Resource(LevelTables.FileName));
             if (problem != null) Errors.Add(problem);
@@ -189,6 +243,9 @@ namespace DBZ_LotSS_Editor
             DefinitionCatalog.Register($"{editor}.{name}", file);
             return file;
         }
+
+        /// <summary>The code in the texts in front of the number of a portrait.</summary>
+        private const int PortraitCode = 0xF4;
 
         private static BattlerActionLayout LoadBattlerActions()
         {

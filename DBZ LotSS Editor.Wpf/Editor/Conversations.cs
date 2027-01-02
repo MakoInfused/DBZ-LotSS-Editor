@@ -48,7 +48,7 @@ namespace DBZ_LotSS_Editor
                 {
                     Number = number,
                     Name = texts.Count == 0 ? "(No text)" : string.Join(" / ", texts),
-                    Description = texts.Count == 0 ? null : canEdit ? "This text can be changed on the page Text: Dialogues." : "A text of the menus and battles. It has no page for editing yet."
+                    Description = texts.Count == 0 ? null : canEdit ? "This text can be changed on the page Text: Dialogues." : "This text can be changed on the pages Text: Dialogues and Text: Messages."
                 };
             }).ToList();
         }
@@ -59,7 +59,7 @@ namespace DBZ_LotSS_Editor
             var rom = RomDocument.Current;
             int entry = rom.HeaderSize + GameLayout.Get("Conversations.TextTables") + kind * 3;
             if (!rom.CanRead(entry, 3)) return null;
-            int list = HexConvert.SnesToPc((int)HexConvert.ReadNumber(rom.Read(entry, 3), Endian.Little));
+            int list = GameAddress.ToOffset((int)HexConvert.ReadNumber(rom.Read(entry, 3), Endian.Little));
             int start = rom.HeaderSize + (list & ~0x7FFF) + (Word(rom.HeaderSize + list + number * 2) & 0x7FFF);
             return SkillValues.ReadText(start, kind == GameLayout.Get("Conversations.KindOfBattle") ? 2 : 1);
         }

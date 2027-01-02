@@ -2,33 +2,57 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Map Pictures">
-    <hex:RecordPage x:Name="Records" ItemSource="Backgrounds">
+    <hex:RecordPage FixedReason="Every map has the background with its own number, and the number of maps is fixed." x:Name="Records" ItemSource="Backgrounds">
         <Border Style="{DynamicResource Hex.Card}">
             <StackPanel>
-                <DockPanel Margin="0,0,0,12">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                        <Button x:Name="ResetButton" Content="Use the original" Margin="0,0,8,0" ToolTip="Removes the picture which belongs to this map only, and shows the one of the game again" />
-                        <Button x:Name="ImportButton" Content="Import…" ToolTip="Reads an edited picture of the whole map. Only this map changes, even though the game shares its tiles with others." />
-                        <Button x:Name="ExportButton" Content="Export…" Margin="8,0,0,0" ToolTip="Saves the whole map as one picture which can be edited and imported again" />
-                    </StackPanel>
-                    <TextBlock x:Name="Info" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
-                </DockPanel>
-                <WrapPanel>
-                    <hex:HexField Header="Colors" Width="340" ToolTip="The palettes of this map. The pencil opens them.">
+                <DockPanel>
+                    <Button x:Name="ResetButton" DockPanel.Dock="Right" Content="Use the original" VerticalAlignment="Bottom" Margin="0,0,0,14" ToolTip="Removes the tiles, the assembly and the picture which belong to this map only, and shows the ones of the game again" />
+                    <hex:HexField Header="Preview palette" Width="300" HorizontalAlignment="Left" ToolTip="The colors to show and export the graphics with. These are always the palettes of this map, which the pencil opens.">
                         <hex:ChoiceBox x:Name="Colors" IsFixed="True" />
                     </hex:HexField>
-                    <hex:HexField Header="Size of the picture" Width="180" ToolTip="Only for this page. It does not change the exported picture.">
-                        <ComboBox x:Name="Zoom">
-                            <ComboBoxItem Content="Whole map" />
-                            <ComboBoxItem Content="100%" />
-                            <ComboBoxItem Content="200%" />
-                        </ComboBox>
-                    </hex:HexField>
-                </WrapPanel>
-                <ScrollViewer x:Name="Viewer" MaxHeight="620" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                    <Image x:Name="Picture" Stretch="Fill" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip="The map without the characters and objects on it" />
-                </ScrollViewer>
+                </DockPanel>
+                <TabControl x:Name="Tabs" SelectedIndex="2">
+                    <TabItem>
+                        <TabItem.Header>
+                            <TextBlock Text="Tiles" ToolTip="The graphics as they are in the ROM, in squares of 8 x 8 pixels" />
+                        </TabItem.Header>
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                    <Button x:Name="ImportTilesButton" Content="Import…" ToolTip="Reads an edited picture of the tiles. Only this map changes, even though the game shares its tiles with others." />
+                                    <Button x:Name="ExportTilesButton" Content="Export…" Margin="8,0,0,0" ToolTip="Saves all tiles as one picture which can be edited and imported again" />
+                                </StackPanel>
+                                <TextBlock x:Name="TilesInfo" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <local:ScaleBox x:Name="TilesScale" />
+                            <local:LargePicture x:Name="TilesPicture" MaxHeight="620" HorizontalAlignment="Left" ToolTip="All tiles of this map, with the palette each of them has most often" />
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem>
+                        <TabItem.Header>
+                            <TextBlock Text="Assembly" ToolTip="The blocks and tiles the map is put together from, and where they are" />
+                        </TabItem.Header>
+                        <local:MapAssemblyView x:Name="Assembly" />
+                    </TabItem>
+                    <TabItem>
+                        <TabItem.Header>
+                            <TextBlock Text="Spritesheet" ToolTip="The whole map in one picture, to export, edit and import it" />
+                        </TabItem.Header>
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                    <Button x:Name="ImportButton" Content="Import…" ToolTip="Reads an edited picture of the whole map. Only this map changes, even though the game shares its tiles with others." />
+                                    <Button x:Name="ExportButton" Content="Export…" Margin="8,0,0,0" ToolTip="Saves the whole map as one picture which can be edited and imported again" />
+                                </StackPanel>
+                                <TextBlock x:Name="Info" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <local:ScaleBox x:Name="Scale" />
+                            <local:LargePicture x:Name="Picture" MaxHeight="620" HorizontalAlignment="Left" ToolTip="The map without the characters and objects on it. Drag it to move it." />
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
             </StackPanel>
         </Border>
     </hex:RecordPage>

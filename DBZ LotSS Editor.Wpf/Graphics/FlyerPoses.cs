@@ -73,7 +73,83 @@ namespace DBZ_LotSS_Editor
 
         private static int GraphicsTable => GameLayout.Get("Flyers.Graphics");
         private static int Maps => GameLayout.Get("Flyers.Maps");
-        private static int Count => GameLayout.Get("Flyers.Count");
+        private const string Numbers = "PaletteEditor.Flyers", Sprites = "SpriteEditor.Flyers";
+
+        /// <summary>Flyers of the original game. There can be more of them, see <see cref="Create"/>.</summary>
+        private static int OriginalCount => GameLayout.Get("Flyers.Count");
+        private static int Count => Math.Max(OriginalCount, DefinitionCatalog.Get(Numbers).Items.Count);
+
+        #region New flyers
+
+        /// <summary>The number of the first flyer with these graphics, or -1.</summary>
+        public static int FindNumber(int graphics)
+        {
+            var rom = RomDocument.Current;
+            return Enumerable.Range(0, Count).Cast<int?>().FirstOrDefault(i => Graphics(rom.Data, rom.HeaderSize, GraphicsPointer(rom.Data, rom.HeaderSize, i.Value)) == graphics) ?? -1;
+        }
+
+        /// <summary>The first flyer with the same graphics as this one.</summary>
+        public static int FirstWithGraphicsOf(int number)
+        {
+            var rom = RomDocument.Current;
+            return FindNumber(Graphics(rom.Data, rom.HeaderSize, GraphicsPointer(rom.Data, rom.HeaderSize, number)));
+        }
+
+        /// <summary>Makes a flyer like another one, with graphics, an assembly and colors of its own.</summary>
+        /// <returns>The address of its graphics and the one of its colors.</returns>
+        public static KeyValuePair<int, int> Create(RomWorkspace work, int number, int like)
+        {
+            const int palette = 32;
+            var owner = GameTables.Find(Numbers);
+            if (number >= owner.Maximum) throw new InvalidOperationException($"The game cannot use more than {owner.Maximum} flyers.");
+            byte[] Bytes(int address, int length) => work.Data.Skip(work.Header + address).Take(length).ToArray();
+            var map = Decode(work.Data, work.Header + Map(work.Data, work.Header, like), out int mapLength) == null
+                ? throw new InvalidOperationException("The assembly of the selected flyer cannot be read. Select another one.") : Bytes(Map(work.Data, work.Header, like), mapLength);
+            var used = FindMaps(work);
+            // The addresses of the assemblies stay in their bank, where the old place of the addresses of the colors is behind them.
+            int maps = GameLayout.Get("Flyers.Maps");
+            PieceBanks.Reserve(work, PieceBanks.Flyers, new MemoryChunk(maps + OriginalCount * 2, (owner.Maximum - OriginalCount) * 2), used);
+            // Everything can be somewhere else now.
+            used = FindMaps(work);
+            PieceBanks.Store(work, PieceBanks.Flyers, null, map, new[] { maps + number * 2 }, used);
+
+            GameTables.WriteRow(work, Numbers, number, like);
+            int Copy(GameTables.Table table, int place, string module, Func<int, int> measure)
+            {
+                int cell = GameTables.ContentsAt(work, table, place, number), from = GameAddress.ToOffset((int)HexConvert.ReadNumber(Bytes(cell, 3), Endian.Little)), length = measure(from);
+                int target = work.Reserve(module, AddressEntry.Unknown, length);
+                if (target < 0) throw new InvalidOperationException($"A new flyer needs {length:N0} bytes. " + ExpandedStorage.Advice(RomDocument.Current));
+                work.Write(target, Bytes(from, length));
+                work.Write(cell, HexConvert.WriteNumber(GameAddress.FromOffset(target), 3, Endian.Little));
+                return target;
+            }
+            var places = GameTables.Move(work, owner);
+            return new KeyValuePair<int, int>(
+                Copy(owner.Tables[0], places[owner.Tables[0]], Sprites, from => CharacterSheets.Block(work.Data, work.Header, from)?.CompressedLength ?? throw new InvalidOperationException("The graphics of the selected flyer cannot be read. Select another one.")),
+                Copy(owner.Tables[1], places[owner.Tables[1]], Numbers, from => palette));
+        }
+
+        /// <summary>Takes the last flyer away again. The addresses lead to the first one then.</summary>
+        public static void Delete(RomWorkspace work, int number)
+        {
+            var owner = GameTables.Find(Numbers);
+            foreach (var place in GameTables.Move(work, owner))
+            {
+                int cell = GameTables.ContentsAt(work, place.Key, place.Value, number), first = GameTables.ContentsAt(work, place.Key, place.Value, 0);
+                int old = GameAddress.ToOffset((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + cell).Take(3).ToArray(), Endian.Little));
+                work.Write(cell, work.Data.Skip(work.Header + first).Take(3).ToArray());
+                if (work.IsAdded(old)) work.Release(old, 0);
+            }
+            int maps = GameLayout.Get("Flyers.Maps");
+            PieceBanks.Point(work, PieceBanks.Flyers, maps + number * 2, Map(work.Data, work.Header, 0));
+        }
+
+        #endregion
+
+
+        /// <summary>The assemblies of all flyers.</summary>
+        private static List<MemoryChunk> FindMaps(RomWorkspace work) => Enumerable.Range(0, Count).Select(i => Map(work.Data, work.Header, i)).Distinct()
+            .Select(a => Decode(work.Data, work.Header + a, out int length) == null ? null : new MemoryChunk(a, length)).Where(c => c != null).ToList();
 
         /// <summary>The maps can be in a bank of the expanded storage.</summary>
         private static int Locate(byte[] data, int header, int address) => PieceBanks.Locate(PieceBanks.Flyers, data, header, address);
@@ -86,7 +162,7 @@ namespace DBZ_LotSS_Editor
         public static IEnumerable<int> GraphicsPointers(byte[] data, int header) => Enumerable.Range(0, Count).Select(i => GraphicsPointer(data, header, i)).Distinct();
 
         private static int Graphics(byte[] data, int header, int pointer) =>
-            header + pointer + 3 > data.Length ? -1 : HexConvert.SnesToPc(data[header + pointer + 2] << 16 | U16(data, header + pointer));
+            header + pointer + 3 > data.Length ? -1 : GameAddress.ToOffset(data[header + pointer + 2] << 16 | U16(data, header + pointer));
 
         internal static List<SpritePiece> Decode(byte[] data, int start, out int length)
         {
@@ -176,19 +252,17 @@ namespace DBZ_LotSS_Editor
             }
             int old = 0x8000 | _map & 0x7FFF;
             var pointers = Enumerable.Range(0, Count).Select(i => Maps + i * 2).Where(at => U16(work.Data, work.Header + Locate(work.Data, work.Header, at)) == old).ToArray();
-            var used = Enumerable.Range(0, Count).Select(i => Map(work.Data, work.Header, i)).Distinct()
-                .Select(a => Decode(work.Data, work.Header + a, out int length) == null ? null : new MemoryChunk(a, length)).Where(c => c != null).ToList();
-            PieceBanks.Store(work, PieceBanks.Flyers, new MemoryChunk(_map, _mapLength), bytes, pointers, used);
+            PieceBanks.Store(work, PieceBanks.Flyers, new MemoryChunk(_map, _mapLength), bytes, pointers, FindMaps(work));
         }
 
-        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)
+        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces) => PlacePlan.Run(() =>
         {
             if (pieces.Any(p => p.FlipX || p.FlipY)) throw new InvalidOperationException("The console cannot mirror single tiles of this kind of picture.");
             var list = pieces.Select(p => new SpritePiece { X = Snap(p.X), Y = Snap(p.Y), Tile = p.Tile, Attributes = 0 }).ToList();
             var work = new RomWorkspace();
             WriteMap(work, list);
             work.Commit(new ChangeSource(pose.Name, _owner));
-        }
+        });
 
         private static int Snap(int position) => (int)Math.Round((position + Origin) / 8.0) * 8 - Origin;
 
@@ -220,7 +294,7 @@ namespace DBZ_LotSS_Editor
             return pieces;
         }
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var picture = pictures[0];
             var work = new RomWorkspace();
@@ -253,6 +327,6 @@ namespace DBZ_LotSS_Editor
                 }
             }
             work.Commit(new ChangeSource("Spritesheet", _owner));
-        }
+        });
     }
 }

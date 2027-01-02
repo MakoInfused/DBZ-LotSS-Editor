@@ -67,7 +67,7 @@ namespace DBZ_LotSS_Editor.Pages
             try
             {
                 if (!own && !Dialog.Confirm(this, $"Share the palette of {player.Name} again?",
-                    $"{player.Name} gets the colors of the shared palette, and the ones he has now are removed. You can undo this.", "Share"))
+                    $"{player.Name} gets the colors of the shared palette, and the ones from now are removed. You can undo this.", "Share"))
                 {
                     Own.IsChecked = true;
                     return;

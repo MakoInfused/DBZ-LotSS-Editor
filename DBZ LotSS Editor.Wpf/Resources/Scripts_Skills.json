@@ -48,7 +48,7 @@
 			{ "Number": "0x69", "Name": "Scene: Piccolo Protects Gohan", "Description": "Nappa attacks Gohan, and Piccolo steps in between. The user is Nappa." },
 			{ "Number": "0x6A", "Name": "Scene: Piccolo Merges with Nail" },
 			{ "Number": "0x6B", "Name": "Yajirobe Attacks", "Description": "Yajirobe appears and attacks instead of the user." },
-			{ "Number": "0x6C", "Name": "Scene: Aura with New Portrait", "Description": "A battler from the party glows, and his portrait is updated." },
+			{ "Number": "0x6C", "Name": "Scene: Aura with New Portrait", "Description": "A battler from the party glows, and the portrait is updated." },
 			{ "Number": "0x6D", "Name": "Great Ape Attacks", "Description": "For all normal attacks of a great ape." },
 			{ "Number": "0x6E", "Name": "Great Ape Is Attacked", "Description": "For all normal attacks on a great ape." },
 			{ "Number": "0x6F", "Name": "Great Ape Against Great Ape" },
@@ -411,7 +411,7 @@
 			{ "Name": "Distance", "Default": 32, "Unit": "pixels" } ] },
 		{ "Code": "0x27", "Name": "Load graphics", "Group": "Graphics", "Description": "Loads a set of graphics for the attack: a background, a beam, a ball and so on. It has to be made visible with “Show layers”.", "Arguments": [
 			{ "Name": "Graphics", "IsHex": true, "Values": "Graphics" },
-			{ "Name": "Place", "Type": "Choice", "Choices": {"0x02": "Background 2", "0x03": "Background 3", "0x04": "Background 4", "0x10": "Effect, instead of this battler", "0x11": "Effect, instead of the other battler", "0x90": "Effect, instead of this battler (second)", "0x91": "Effect, instead of the other battler (second)"}, "Description": "Every set of graphics is made for a certain place, which its description says. An effect takes the memory of the graphics of that battler, who looks broken if he is not hidden or out of the picture." } ] },
+			{ "Name": "Place", "Type": "Choice", "Choices": {"0x02": "Background 2", "0x03": "Background 3", "0x04": "Background 4", "0x10": "Effect, instead of this battler", "0x11": "Effect, instead of the other battler", "0x90": "Effect, instead of this battler (second)", "0x91": "Effect, instead of the other battler (second)"}, "Description": "Every set of graphics is made for a certain place, which its description says. An effect takes the memory of the graphics of that battler, which looks broken if it is not hidden or out of the picture." } ] },
 		{ "Code": "0x28", "Arguments": [
 			{ "Name": "Value", "IsHex": true } ] },
 		{ "Code": "0x29", "Name": "Clear effects", "Group": "Graphics", "Description": "Removes the effects of the skill." },
@@ -447,7 +447,7 @@
 			{ "Name": "Pose", "IsHex": true, "Values": "Poses" } ] },
 		{ "Code": "0x34", "Name": "Change graphics", "Group": "Graphics", "Description": "Loads the picture of another set of graphics.", "Arguments": [
 			{ "Name": "Graphics", "IsHex": true, "Values": "Graphics" },
-			{ "Name": "Place", "Type": "Choice", "Choices": {"0x02": "Background 2", "0x03": "Background 3", "0x04": "Background 4", "0x10": "Effect, instead of this battler", "0x11": "Effect, instead of the other battler", "0x90": "Effect, instead of this battler (second)", "0x91": "Effect, instead of the other battler (second)"}, "Description": "Every set of graphics is made for a certain place, which its description says. An effect takes the memory of the graphics of that battler, who looks broken if he is not hidden or out of the picture." } ] },
+			{ "Name": "Place", "Type": "Choice", "Choices": {"0x02": "Background 2", "0x03": "Background 3", "0x04": "Background 4", "0x10": "Effect, instead of this battler", "0x11": "Effect, instead of the other battler", "0x90": "Effect, instead of this battler (second)", "0x91": "Effect, instead of the other battler (second)"}, "Description": "Every set of graphics is made for a certain place, which its description says. An effect takes the memory of the graphics of that battler, which looks broken if it is not hidden or out of the picture." } ] },
 		{ "Code": "0x35", "Name": "Play sound", "Group": "Sound and messages", "Description": "Plays a sound. Some of them go on until they are stopped: with FF, or with the number of the sound plus 80.", "Arguments": [
 			{ "Name": "Sound", "IsHex": true, "Values": "Sounds" } ] },
 		{ "Code": "0x36", "Name": "If battler is", "Group": "Flow", "Description": "Goes to another command when the battler who runs this script is this one, or has this sprite. Otherwise the next command runs.", "Arguments": [
@@ -499,7 +499,7 @@
 			{ "Name": "Go to", "Type": "Address", "Length": 2 } ] },
 		{ "Code": "0x4D", "Arguments": [
 			{ "Name": "Go to", "Type": "Skip" } ] },
-		{ "Code": "0x4E", "Name": "Change portrait", "Group": "Battler", "Description": "Shows the portrait of any battler on one side of the panel. Only the picture changes: the fighter himself, his level and his values stay. The party is on the left. The number FE stands for the fighter who is really there.", "Arguments": [
+		{ "Code": "0x4E", "Name": "Change portrait", "Group": "Battler", "Description": "Shows the portrait of any battler on one side of the panel. Only the picture changes: the battler, the level and the values stay. The party is on the left. The number FE stands for the battler who is really there.", "Arguments": [
 			{ "Name": "Side", "Type": "Choice", "Choices": {"0": "Left", "1": "Right"} },
 			{ "Name": "Battler", "Type": "List", "ItemSource": "Battlers" } ] },
 		{ "Code": "0x4F", "Name": "Show message", "Group": "Sound and messages", "Description": "Shows a message. There has to be room for it, see “Show panel”.", "Arguments": [
@@ -629,7 +629,7 @@
 			{ "Name": "Go to", "Type": "Skip" } ] },
 		{ "Code": "0x84", "Arguments": [
 			{ "Name": "Go to", "Type": "Address", "Length": 2 } ] },
-		{ "Code": "0x85", "Name": "Transform for good", "Group": "Battler", "Needs": "SkillCommands", "Description": "A character of the party becomes the battler of the field “Transformation” on the page Characters, like Goku in the story: he gets the last row of his level table, all HP and KI, and stays like that after the battle. Nothing happens for enemies, guests, and somebody without a transformation or who has it already. Use “Update portrait” behind it.", "Arguments": [
+		{ "Code": "0x85", "Name": "Transform for good", "Group": "Battler", "Needs": "SkillCommands", "Description": "A character of the party becomes the battler of the field “Transformation” on the page Characters, like Goku in the story: with the last row of the level table and all HP and KI, also after the battle. Nothing happens for enemies, guests, and somebody without a transformation or who has it already. Use “Update portrait” behind it.", "Arguments": [
 			{ "Name": "Lowest level", "Default": 1, "Minimum": 1, "Maximum": 99, "Description": "Nothing happens when the character has a lower level." } ] },
 		{ "Code": "0x86", "Name": "Raise battle power", "Group": "Battler", "Needs": "SkillCommands", "Description": "Raises the battle power of the battler who runs this script until the end of the battle: by a percentage, by points or by both, up to 9,999,999. Often this is not needed: every skill can also do it without a command, with “Effects” on its General tab. That happens after the skill. Use the command to choose the moment yourself. When both are used, “Only once” counts for both together.", "Arguments": [
 			{ "Name": "Only once in a battle", "Type": "Check", "Bits": "0", "Default": 1, "Description": "Nothing happens when the battle power of this battler was raised before, also by an item or by Power Up (BP)." },

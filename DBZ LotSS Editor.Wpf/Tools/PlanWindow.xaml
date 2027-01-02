@@ -1,0 +1,87 @@
+<Window x:Class="DBZ_LotSS_Editor.Tools.PlanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+        Title="Places in the ROM" Width="960" Height="760" MinWidth="720" MinHeight="560" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
+            <DockPanel>
+                <Button x:Name="SuggestButton" DockPanel.Dock="Left" Content="Suggest again" ToolTip="Puts everything back to the places which the editor suggests" MinWidth="88" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="AcceptButton" ToolTip="Makes the change and stores everything there (Enter)" Content="Use these places" MinWidth="88" IsDefault="True" Style="{DynamicResource Hex.AccentButton}" />
+                    <Button Content="Cancel" ToolTip="Closes this window without changing anything (Esc)" MinWidth="88" Margin="8,0,0,0" IsCancel="True" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Margin="24,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" MaxHeight="300" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="Heading" Style="{DynamicResource Hex.Heading}" TextWrapping="Wrap" />
+            <TextBlock x:Name="Description" Grid.Row="1" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,8,0,12" />
+            <DataGrid x:Name="Needs" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserSortColumns="False" HeadersVisibility="Column" CanUserResizeRows="False" SelectionMode="Single">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource Hex.Row}"><Setter Property="ToolTip" Value="{Binding Why}" /></Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="What" Binding="{Binding Title}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="What is stored. Hold the mouse over a row to see what it is for." /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Parts" Binding="{Binding Parts}" Width="60">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Every part has to be in one piece, but they can be in different places" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Bytes" Binding="{Binding Size}" Width="75">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How much room all parts need together" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Largest" Binding="{Binding Largest}" Width="75">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="The largest part. A place has to have at least this much room in one piece to take all kinds of parts." /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Goes to" Binding="{Binding Target}" Width="230">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Where it will be in the file, without the header" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="State" Binding="{Binding State}" Width="95">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Whether that place is free for sure" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Grid.Row="3" Margin="0,16,0,8">
+                <TextBlock x:Name="PlacesTitle" Style="{DynamicResource Hex.Section}" TextWrapping="Wrap" />
+                <TextBlock x:Name="Explanation" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+            </StackPanel>
+            <DataGrid x:Name="Places" Grid.Row="4" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserSortColumns="False" HeadersVisibility="Column" CanUserResizeRows="False" SelectionMode="Single">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource Hex.Row}"><Setter Property="ToolTip" Value="{Binding Why}" /></Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Address" Binding="{Binding Address}" Width="95">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Where the place starts in the file, without the header" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Bytes" Binding="{Binding Size}" Width="75">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How much room there is, without what the other rows above put there" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Fits" Binding="{Binding Fits}" Width="80">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How many parts of the selected row have room there. The others stay where they are." /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Left" Binding="{Binding Left}" Width="75">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="How much room is left after this change, when the selected row goes there" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="State" Binding="{Binding State}" Width="95">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Whether it is free for sure" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn ElementStyle="{StaticResource Hex.CellText}" Header="Why" Binding="{Binding Why}" Width="*">
+                        <DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Hex.ColumnHeader}"><Setter Property="ToolTip" Value="Why it is in this list" /></Style></DataGridTextColumn.HeaderStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <DockPanel Grid.Row="5" Margin="0,16,0,0">
+                <hex:HexField DockPanel.Dock="Left" Header="Own address" ToolTip="Puts everything of the selected row behind each other at this address, which does not have to be in the list. It is where it starts in the file, without the header." Width="180"><hex:NumberBox x:Name="Address" HexDigits="6" /></hex:HexField>
+                <TextBlock x:Name="Result" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,14,0,0" />
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

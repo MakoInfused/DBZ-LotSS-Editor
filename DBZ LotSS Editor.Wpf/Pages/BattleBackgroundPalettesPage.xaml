@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              hex:FieldHost.Page="Battle Background Palettes">
-    <hex:RecordPage x:Name="Records" ItemSource="BattleBackgroundPalettes">
+    <hex:RecordPage FixedReason="Every background has the colors with its own number, and the number of backgrounds is fixed." x:Name="Records" ItemSource="BattleBackgroundPalettes">
         <Border Style="{DynamicResource Hex.Card}">
             <StackPanel>
                 <DockPanel Margin="0,0,0,12" HorizontalAlignment="Left">

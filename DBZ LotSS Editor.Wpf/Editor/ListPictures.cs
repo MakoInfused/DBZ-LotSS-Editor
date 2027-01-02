@@ -13,6 +13,8 @@ namespace DBZ_LotSS_Editor
         private const string Battlers = "Battlers", BattlerSprites = "SpriteEditor.Battlers", Portraits = "SpriteEditor.Portraits", Flyers = "PaletteEditor.Flyers", Groups = "Groups";
         // The fighting stance.
         private const int UsualPose = 5;
+        // Gohan attacks with his head.
+        private const int HeadPose = 0x1E;
 
         private static readonly Dictionary<int, List<BattlerPose>> _poses = new Dictionary<int, List<BattlerPose>>();
         private static readonly Dictionary<Tuple<string, int>, ImageSource> _pictures = new Dictionary<Tuple<string, int>, ImageSource>();
@@ -28,7 +30,7 @@ namespace DBZ_LotSS_Editor
                     case Battlers: return i => Get(list, i, () => DrawBattler(i));
                     case BattlerSprites: return i => Get(list, i, () => GreatApePoses.IsGreatApe(i) ? DrawApe(i) : ReadPoses(i) is var poses && poses.Count > 0 ? Draw(Usual(poses), null) : null);
                     case Portraits: return i => Get(list, i, () => DrawPortraits(i));
-                    case Flyers: return i => Get(list, i, () => DrawFlyer(i));
+                    case Flyers: return i => Get(list, i, () => DrawFlyer(i, i));
                     case Groups: return i => Get(list, i, () => DrawGroup(i));
                     case MapLeaders.ListName: return i => Get(list, i, () => MapLeaders.Draw(i));
                     case CardPoses.Symbols: return i => Get(list, i, () => CardPoses.DrawSymbol(i) is ColorImage image ? ImageFile.ToBitmap(image) : null);
@@ -80,20 +82,34 @@ namespace DBZ_LotSS_Editor
             var poses = ReadPoses(sprite);
             if (poses.Count == 0) return null;
             var rom = RomDocument.Current;
-            int address = HexConvert.SnesToPc((int)HexConvert.ReadNumber(rom.Read(Entry(battler), 3), Endian.Little));
+            int address = GameAddress.ToOffset((int)HexConvert.ReadNumber(rom.Read(Entry(battler), 3), Endian.Little));
             // Many battlers only differ by their colors, but some sprites have colors of their own.
             bool hasOwn = string.IsNullOrEmpty(((DefinitionFile<SpriteItem>)DefinitionCatalog.Get(BattlerSprites)).List[sprite].FixedPalette);
             return Draw(Usual(poses), hasOwn && address > 0 && rom.CanRead(rom.HeaderSize + address, 32) ? GameText.ReadPalette(rom, address) : null);
         }
 
-        /// <summary>The battlers of a group next to each other.</summary>
+        /// <summary>Gohan as he attacks with his head, which has a palette of its own. Another sprite without this pose is shown in its fighting stance.</summary>
+        public static ImageSource DrawBabyGohan(int palette)
+        {
+            if (!(ReadSprite(BabyGohan.Battler) is int sprite) || GreatApePoses.IsGreatApe(sprite)) return null;
+            var rom = RomDocument.Current;
+            var poses = ReadPoses(sprite);
+            if (poses.Count == 0 || !rom.CanRead(rom.HeaderSize + palette, 32)) return null;
+            return Draw(poses.FirstOrDefault(p => p.Slots.Contains(HeadPose)) ?? Usual(poses), GameText.ReadPalette(rom, palette));
+        }
+
+        /// <summary>The places of the battlers of a group from left to right. The game puts the third one in the middle, and the others around him.</summary>
+        public static readonly int[] GroupOrder = { 3, 0, 2, 1, 4 };
+
+        /// <summary>The battlers of a group next to each other, like in a battle.</summary>
         private static ImageSource DrawGroup(int group)
         {
             const int size = 5, none = 0xFF, gap = 4;
             var rom = RomDocument.Current;
             int at = rom.HeaderSize + GameLayout.Get("Groups.First") + group * size;
             if (!rom.CanRead(at, size)) return null;
-            var pictures = rom.Read(at, size).Where(b => b != none).Select(b => Get(Battlers, b, () => DrawBattler(b))).Where(p => p != null).ToList();
+            var battlers = rom.Read(at, size);
+            var pictures = GroupOrder.Select(i => battlers[i]).Where(b => b != none).Select(b => Get(Battlers, b, () => DrawBattler(b))).Where(p => p != null).ToList();
             if (pictures.Count == 0) return null;
             double height = pictures.Max(p => p.Height), left = 0;
             var drawing = new DrawingGroup();
@@ -122,10 +138,10 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <summary>The list of the palettes has one entry for every flyer.</summary>
-        private static ImageSource DrawFlyer(int index)
+        public static ImageSource DrawFlyer(int index, int palette)
         {
             var items = DefinitionCatalog.Find(Flyers).Items;
-            var pose = index < items.Count ? FlyerPoses.Read(index, GameText.ReadPalette(RomDocument.Current, items[index].Address ?? 0)) : null;
+            var pose = palette < items.Count ? FlyerPoses.Read(index, GameText.ReadPalette(RomDocument.Current, items[palette].Address ?? 0)) : null;
             if (pose == null) return null;
             var bounds = pose.Bounds;
             var image = new ColorImage(bounds.Width, bounds.Height);
@@ -141,12 +157,12 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <summary>Shows the portrait which the game shows: one of the two, with the selected palette.</summary>
-        public static void ShowPortrait(ItemPicture picture, HexComboBox palette, HexPackedCheckBox isSecond, RecordPage records)
+        public static void ShowPortrait(ItemPicture picture, HexComboBox palette, System.Windows.Controls.CheckBox isSecond, RecordPage records)
         {
             picture.DrawItem = item =>
             {
                 // Read from the address in the ROM, which is not always in the list.
-                var tiles = PortraitPoses.ReadTiles(HexConvert.SnesToPc((int)item.Key));
+                var tiles = PortraitPoses.ReadTiles(GameAddress.ToOffset((int)item.Key));
                 if (tiles == null || !(palette.SelectedItem is ChoiceItem choice)) return null;
                 var image = new ColorImage(32, 32);
                 image.Draw(PortraitPoses.Assemble(tiles, isSecond.IsChecked == true), GameText.ReadPalette(RomDocument.Current, GameLayout.Get("Portraits.PaletteBank") + (int)choice.Key), 0, 0);

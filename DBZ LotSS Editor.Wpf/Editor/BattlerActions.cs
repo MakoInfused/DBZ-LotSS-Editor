@@ -45,7 +45,7 @@ namespace DBZ_LotSS_Editor
         /// <summary>The name of a skill which changes with the card.</summary>
         public static string NameSelector(int skill) => $"“{SkillSlots.NameSkill(skill)}”";
 
-        private int At(string offset) => _rom.HeaderSize + HexConvert.ToInt(offset);
+        private int At(string offset) => _rom.HeaderSize + GameTables.Locate("", HexConvert.ToInt(offset));
 
         // Two battlers share a byte, the even one has the high half.
         public int ReadTurnProfile(int battler)
@@ -86,7 +86,7 @@ namespace DBZ_LotSS_Editor
             var actions = new List<int>();
             int pointer = At(_layout.SkillPointerOffset) + battler * 2;
             if (!_rom.CanRead(pointer, 2)) return actions;
-            int list = _rom.HeaderSize + HexConvert.SnesToPc(_layout.SkillPointerBank << 16 | (int)HexConvert.ReadNumber(_rom.Read(pointer, 2), Endian.Little));
+            int list = _rom.HeaderSize + GameAddress.ToOffset(_layout.SkillPointerBank << 16 | (int)HexConvert.ReadNumber(_rom.Read(pointer, 2), Endian.Little));
             if (!_rom.CanRead(list, 1)) return actions;
             int count = _rom.Data[list];
             for (int i = 1; i <= count && _rom.CanRead(list + i, 1); i++) actions.Add(_rom.Data[list + i]);
@@ -135,10 +135,10 @@ namespace DBZ_LotSS_Editor
     public sealed class LevelTableRules : ITableRules
     {
         public bool IsDisabled(int record) => LevelTables.ReadLevels(record) == 0;
-        public int ExtraRows(int record) => LevelTables.ReadLength(record) - LevelTables.ReadLevels(record);
+        public int ExtraRows(int record) => LevelTables.ReadTotalLength(record) - LevelTables.ReadCountByte(record);
         public int FirstRow(int record) => LevelTables.Start(record) - 1;
 
-        // The transformation has its own values.
-        public bool IsTotal(int record, int row) => LevelTables.HasTransformedRow(record) && row == LevelTables.ReadLength(record) - 1 || LevelTables.IsWhole(record, row);
+        // The transformations have their own values.
+        public bool IsTotal(int record, int row) => LevelTables.IsStep(record, row) || LevelTables.IsWhole(record, row);
     }
 }

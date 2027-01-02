@@ -13,8 +13,8 @@ Earth 1 Random B
 Earth 1 Random C
 Earth 1 Cave Random A
 Earth 1 Event
-House Ambush A
-House Ambush B
+Training House A
+Training House B
 Earth 2 Random B
 Earth 2 Boss A
 Earth 2 Boss B

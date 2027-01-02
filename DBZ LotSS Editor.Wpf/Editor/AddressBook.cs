@@ -36,6 +36,9 @@ namespace DBZ_LotSS_Editor
             public int Id { get; set; }
             public string Key { get; set; }
             public string Name { get; set; }
+
+            /// <summary>What it is for, when the user is asked about a place. Null for what never needs one.</summary>
+            public string Why { get; set; }
         }
 
         private sealed class Settings
@@ -45,7 +48,18 @@ namespace DBZ_LotSS_Editor
             public string ModuleList { get; set; }
             public string Content { get; set; }
             public string End { get; set; }
+            public Small SmallTable { get; set; }
             public List<Module> Modules { get; set; }
+        }
+
+        /// <summary>The table for a ROM without expanded storage. It is somewhere in the original area, and a pointer says where.</summary>
+        private sealed class Small
+        {
+            /// <summary>4 bytes: a mark and the offset of the table.</summary>
+            public string Pointer { get; set; }
+            public string ModuleList { get; set; }
+            public string Content { get; set; }
+            public string Size { get; set; }
         }
 
         private sealed class Original
@@ -100,6 +114,10 @@ namespace DBZ_LotSS_Editor
             };
             if (layout.Header < ExpandedStorage.NormalSize || layout.ModuleList <= layout.Header + layout.Signature.Length || layout.Content <= layout.ModuleList || layout.End <= layout.Content)
                 throw new FormatException("The parts of the table have to follow each other.");
+            var small = file.SmallTable;
+            if (small?.Pointer == null || HexConvert.ToInt(small.ModuleList) <= layout.Signature.Length || HexConvert.ToInt(small.Content) <= HexConvert.ToInt(small.ModuleList) || HexConvert.ToInt(small.Size) <= HexConvert.ToInt(small.Content))
+                throw new FormatException("The settings of the small table are missing.");
+            _small = small;
             _modules = file.Modules;
             Layout = layout;
         }
@@ -114,8 +132,12 @@ namespace DBZ_LotSS_Editor
             _originals = originals;
         }
 
+        public static string NameOf(int id) => _modules.FirstOrDefault(m => m.Id == id)?.Name;
+        public static string ReasonOf(string key) => _modules.FirstOrDefault(m => m.Key == key)?.Why;
+        public static string KeyOf(int id) => _modules.FirstOrDefault(m => m.Id == id)?.Key;
+
         private static bool IsText(string key) => key.StartsWith("TextEditor.");
-        private static int Id(string key) => _modules.FirstOrDefault(m => m.Key == key)?.Id ?? 0;
+        public static int Id(string key) => _modules.FirstOrDefault(m => m.Key == key)?.Id ?? 0;
 
         #endregion
 
@@ -190,15 +212,86 @@ namespace DBZ_LotSS_Editor
         private static int ReadLong(byte[] data, int header, int pointer)
         {
             int address = CharacterSheets.U16(data, header + pointer);
-            return address < 0x8000 || header + pointer + 3 > data.Length ? -1 : HexConvert.SnesToPc(data[header + pointer + 2] << 16 | address);
+            return address < 0x8000 || header + pointer + 3 > data.Length ? -1 : GameAddress.ToOffset(data[header + pointer + 2] << 16 | address);
         }
 
         #region Table
 
-        /// <summary>The table of the ROM, or null.</summary>
-        public static AddressTable ReadTable(byte[] data, int header) => AddressTable.Read(data, header, Layout);
+        private static Small _small;
+        private const byte SmallMark = 0x5A;
 
-        public static void WriteTable(byte[] data, int header, AddressTable table) => table.Write(data, header, Layout);
+        /// <summary>Where the table of this ROM is, or null when it has none.</summary>
+        public static AddressTableLayout FindLayout(byte[] data, int header)
+        {
+            if (AddressTable.FindVersion(data, header, Layout) != 0) return Layout;
+            int pointer = header + HexConvert.ToInt(_small.Pointer);
+            if (pointer + 4 > data.Length || data[pointer] != SmallMark) return null;
+            var layout = CreateSmallLayout(data[pointer + 1] | data[pointer + 2] << 8 | data[pointer + 3] << 16);
+            return AddressTable.FindVersion(data, header, layout) == 0 ? null : layout;
+        }
+
+        private static AddressTableLayout CreateSmallLayout(int address) => new AddressTableLayout
+        {
+            Signature = Layout.Signature, Header = address, ModuleList = address + HexConvert.ToInt(_small.ModuleList), Content = address + HexConvert.ToInt(_small.Content), End = address + HexConvert.ToInt(_small.Size)
+        };
+
+        /// <summary>Adds an empty table to the original area.</summary>
+        /// <returns>False when there is no place for it.</returns>
+        public static bool CreateSmallTable(RomWorkspace work)
+        {
+            int address = work.FindOriginalPlace("Table of the editor", HexConvert.ToInt(_small.Size), -1, "Here the editor keeps track of everything it adds to this ROM. It is only needed once.");
+            if (address < 0) return false;
+            var layout = CreateSmallLayout(address);
+            new AddressTable().Write(work.Data, work.Header, layout);
+            work.Write(HexConvert.ToInt(_small.Pointer), new[] { SmallMark, (byte)address, (byte)(address >> 8), (byte)(address >> 16) });
+            return true;
+        }
+
+        /// <summary>What has to change when a ROM gets its expanded storage: the table there takes over everything from the small one.</summary>
+        /// <returns>Addresses without the header, and their new bytes.</returns>
+        public static Dictionary<int, byte[]> Expand(byte[] data, int header)
+        {
+            var layout = FindLayout(data, header);
+            if (layout == null) return new Dictionary<int, byte[]> { { Layout.Header, EmptyTable } };
+            return new Dictionary<int, byte[]>
+            {
+                { Layout.Header, (ReadTable(data, header) ?? new AddressTable()).ToBytes(Layout) },
+                { layout.Header, Enumerable.Repeat((byte)0xFF, layout.End - layout.Header).ToArray() },
+                { HexConvert.ToInt(_small.Pointer), new byte[] { 0xFF, 0xFF, 0xFF, 0xFF } }
+            };
+        }
+
+        /// <summary>The opposite of <see cref="Expand"/>, when something of the table is in the original area. Null when there is no room for the small table.</summary>
+        public static Dictionary<int, byte[]> Shrink(byte[] data, int header)
+        {
+            var table = ReadTable(data, header);
+            var blocks = table?.Blocks.Where(b => b.Address < ExpandedStorage.NormalSize).ToList();
+            if (blocks == null || blocks.Count == 0) return new Dictionary<int, byte[]>();
+            foreach (var block in table.Blocks.Where(b => b.Address >= ExpandedStorage.NormalSize).ToList()) table.Remove(block.Address);
+            int size = HexConvert.ToInt(_small.Size);
+            var place = StoragePlaces.FindPlaces(new RomWorkspace(), StoragePlaces.Read(data, header), size).Where(p => p.State == StorageState.Free && p.Address < ExpandedStorage.NormalSize).OrderBy(p => p.Length).FirstOrDefault();
+            if (place == null) return null;
+            int address = place.Address;
+            return new Dictionary<int, byte[]>
+            {
+                { address, table.ToBytes(CreateSmallLayout(address)) },
+                { HexConvert.ToInt(_small.Pointer), new[] { SmallMark, (byte)address, (byte)(address >> 8), (byte)(address >> 16) } }
+            };
+        }
+
+        /// <summary>The table of the ROM, or null.</summary>
+        public static AddressTable ReadTable(byte[] data, int header) => FindLayout(data, header) is AddressTableLayout layout ? AddressTable.Read(data, header, layout) : null;
+
+        /// <exception cref="InvalidOperationException">It has no room for more.</exception>
+        public static void WriteTable(byte[] data, int header, AddressTable table)
+        {
+            var layout = FindLayout(data, header) ?? Layout;
+            try { table.Write(data, header, layout); }
+            catch (InvalidOperationException ex) when (layout != Layout)
+            {
+                throw new InvalidOperationException("The table in which the editor keeps track of what it adds is full. Without expanded storage, it only has room for a few sprites. " + ExpandedStorage.Advice(RomDocument.Current), ex);
+            }
+        }
 
         /// <summary>For a storage where nothing is yet.</summary>
         public static byte[] EmptyTable => new AddressTable().ToBytes(Layout);
@@ -210,6 +303,10 @@ namespace DBZ_LotSS_Editor
 
         /// <summary>Where the only entry of a module was in the original game, or -1.</summary>
         public static int FindOriginal(AddressTable table, string module) => table.Modules.Where(m => m.Key == Id(module)).SelectMany(m => m.Value).Select(e => e.Original).Where(o => o != AddressEntry.Unknown).DefaultIfEmpty(-1).First();
+
+        /// <summary>The current places of the blocks of a module by their original ones.</summary>
+        public static Dictionary<int, int> FindMoved(AddressTable table, string module) => table.Modules.Where(m => m.Key == Id(module)).SelectMany(m => m.Value)
+            .Where(e => e.Original != AddressEntry.Unknown && e.Blocks.Count > 0).GroupBy(e => e.Original).ToDictionary(g => g.Key, g => g.First().Blocks[0].Address);
 
         public static bool Has(AddressTable table, string module, int address) => table.Modules.Any(m => m.Key == Id(module) && m.Value.Any(e => e.Blocks.Any(b => b.Address == address)));
         public static void Remove(AddressTable table, string module, int address) => table.Remove(address, Id(module));
@@ -251,7 +348,7 @@ namespace DBZ_LotSS_Editor
 
             foreach (var block in first)
             {
-                var space = SpaceRegister.Remove(Relocation.Candidates(work.Data, work.Header, block.Length, Layout.End),
+                var space = SpaceRegister.Remove(Relocation.Candidates(work.Data, work.Header, GameAddress.Layout, block.Length, Layout.End),
                     FindStored(work.Data, work.Header).Select(b => new MemoryChunk(b.Address, b.Length)).Concat(register)).FirstOrDefault(c => c.Length >= block.Length);
                 if (space == null) throw new InvalidOperationException("The table of the moved data needs space. " + ExpandedStorage.Advice(RomDocument.Current));
                 work.Write(space.Address, work.Data.Skip(work.Header + block.Address).Take(block.Length).ToArray());
@@ -300,7 +397,7 @@ namespace DBZ_LotSS_Editor
                 Module = module,
                 Address = g.Key,
                 Length = CharacterSheets.Block(data, header, g.Key)?.CompressedLength ?? 0,
-                Repoint = (work, target) => { foreach (int pointer in g) work.Write(pointer, HexConvert.WriteNumber(HexConvert.PcToSnes(target), 3, Endian.Little)); }
+                Repoint = (work, target) => { foreach (int pointer in g) work.Write(pointer, HexConvert.WriteNumber(GameAddress.FromOffset(target), 3, Endian.Little)); }
             }).ToList();
 
         #endregion

@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 namespace DBZ_LotSS_Editor.Pages
 {
-    /// <summary>What is behind the fighters in battles.</summary>
+    /// <summary>What is behind the battlers in battles.</summary>
     public partial class BattleBackgroundsPage : UserControl
     {
         private BattleBackgroundLayer _front, _back;

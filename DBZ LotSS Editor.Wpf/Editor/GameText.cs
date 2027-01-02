@@ -12,16 +12,17 @@ namespace DBZ_LotSS_Editor
         private static int PortraitPaletteBank => GameLayout.Get("Portraits.PaletteBank");
         private static int PortraitHalves => GameLayout.Get("Portraits.Halves");
 
-        /// <summary>All battlers, followed by all items.</summary>
-        public static int PortraitCount => new[] { "Battlers", "Items", "OtherPortraits" }.Sum(list => DefinitionCatalog.Find(list).Items.Count);
+        /// <summary>All battlers of the original game, followed by all items.</summary>
+        public static int PortraitCount => NewBattler.First + NewItem.First + DefinitionCatalog.Find("OtherPortraits").Items.Count;
 
         /// <summary>The window of the dialogues, as it is in this ROM.</summary>
-        public static MessageStyle Dialogue(RomDocument rom) => Window(rom, "Dialogue", ReadPortrait);
+        public static MessageStyle Dialogue(RomDocument rom) => Window(rom, "Dialogue", ReadPortrait, NarrowTextKinds.Dialogues);
 
-        /// <summary>The window below the item list.</summary>
-        public static MessageStyle Description(RomDocument rom) => Window(rom, "Description", null);
+        /// <summary>The usual window for a kind of text: the one of the dialogues, below the item list, of the messages in battles, or at the bottom of a map.</summary>
+        public static MessageStyle Find(RomDocument rom, NarrowTextKinds kind) => kind == NarrowTextKinds.Dialogues ? Dialogue(rom)
+            : Window(rom, kind == NarrowTextKinds.Battles || kind == NarrowTextKinds.Story ? kind.ToString() : "Description", kind == NarrowTextKinds.Battles ? ReadPortrait : (Func<RomDocument, int, MessagePortrait>)null, kind);
 
-        private static MessageStyle Window(RomDocument rom, string name, Func<RomDocument, int, MessagePortrait> portrait)
+        private static MessageStyle Window(RomDocument rom, string name, Func<RomDocument, int, MessagePortrait> portrait, NarrowTextKinds kind)
         {
             // Every window has a width, a height, and a position in the tile map. The first character has a position there too.
             var window = rom.Read(rom.HeaderSize + GameLayout.Get("Messages.Windows") + GameLayout.Get($"Messages.{name}Window") * 4, 4);
@@ -41,7 +42,10 @@ namespace DBZ_LotSS_Editor
                 Height = valid ? window[1] : 28,
                 TextLeft = valid ? left : 1,
                 TextTop = valid ? top : 1,
-                Portrait = portrait
+                Letters = r => NarrowTexts.FindLetters(kind),
+                Portrait = portrait,
+                HasSides = kind == NarrowTextKinds.Battles,
+                PortraitTop = kind == NarrowTextKinds.Battles ? 1 : 2
             };
         }
 
@@ -52,19 +56,25 @@ namespace DBZ_LotSS_Editor
         private static int Font => GameLayout.Get("Messages.Font");
         private const int FontTiles = 0x180;
 
+        /// <summary>Without compression.</summary>
+        public const int FontLength = FontTiles * 16;
+
         // The English translation lets the game unpack its Japanese font, and then copies its own over it:
         // $00:C704 jumps to $00:F400, which calls $10:A000, and that has LDA.L font,X / TXY / STA.B [$86],Y / INX / CPX.W #length.
         private static int FontPatchJump => GameLayout.Get("Messages.FontPatchJump");
         private static int FontPatchCopy => GameLayout.Get("Messages.FontPatchCopy");
 
         /// <summary>Headerless offset of the uncompressed font of the translation, or null when the game uses the original font.</summary>
-        public static int? FindEnglishFont(RomDocument rom)
+        public static int? FindEnglishFont(RomDocument rom) => SystemGraphics.IsCopyOff(rom) ? null : FindPatchFont(rom);
+
+        /// <summary>What the translation would copy, also when that is turned off. Null when the ROM does not have its code.</summary>
+        public static int? FindPatchFont(RomDocument rom)
         {
             int header = rom.HeaderSize;
             if (!rom.CanRead(header + FontPatchCopy, 11) || rom.Data[header + FontPatchJump] != 0x4C) return null;
             var code = rom.Read(header + FontPatchCopy, 11);
             if (code[0] != 0xBF || code[4] != 0x9B || code[5] != 0x97 || code[8] != 0xE0) return null;
-            return HexConvert.SnesToPc((int)HexConvert.ReadNumber(code.Skip(1).Take(3).ToArray(), Endian.Little));
+            return GameAddress.ToOffset((int)HexConvert.ReadNumber(code.Skip(1).Take(3).ToArray(), Endian.Little));
         }
 
         /// <summary>
@@ -72,12 +82,13 @@ namespace DBZ_LotSS_Editor
         /// and without it no text could be read anymore.
         /// </summary>
         public static bool HasPatchCode(RomDocument rom, int address, int length) =>
-            address < FontPatchCopy + 16 && address + length > FontPatchCopy - 0x1C && FindEnglishFont(rom).HasValue;
+            address < FontPatchCopy + 16 && address + length > FontPatchCopy - 0x1C && FindPatchFont(rom).HasValue;
 
-        private static int FindFont(RomDocument rom, out bool compressed)
+        public static int FindFont(RomDocument rom, out bool compressed)
         {
-            // The list decides. Without an entry there, use what the game would.
-            var entry = (DefinitionCatalog.Get("SpriteEditor.System") as DefinitionFile<SpriteItem>)?.List.FirstOrDefault(i => i.TextFont == true);
+            // What the game does. For ROMs with other code, an entry of the list can say that it is the font.
+            bool isKnown = FindPatchFont(rom).HasValue;
+            var entry = isKnown ? null : (DefinitionCatalog.Get("SpriteEditor.System") as DefinitionFile<SpriteItem>)?.List.FirstOrDefault(i => i.TextFont == true);
             int? english = entry == null ? FindEnglishFont(rom) : null;
             compressed = entry == null ? !english.HasValue : entry.Compressed != false;
             return rom.HeaderSize + (entry?.Address ?? english ?? Font);
@@ -86,7 +97,7 @@ namespace DBZ_LotSS_Editor
         /// <summary>The tiles of the menu: the font, the borders and the cards.</summary>
         public static byte[] ReadFont(RomDocument rom)
         {
-            int length = FontTiles * 16, address = FindFont(rom, out bool compressed);
+            int length = FontLength, address = FindFont(rom, out bool compressed);
             if (!rom.CanRead(address, 2)) return new byte[0];
             return compressed
                 ? Lz77Rle.Decompress(rom.Data, address, length, true).SelectMany(b => b.Data).ToArray()
@@ -117,7 +128,7 @@ namespace DBZ_LotSS_Editor
         {
             if (number >= PortraitCount) return null;
             int header = rom.HeaderSize;
-            int address = HexConvert.SnesToPc((int)HexConvert.ReadNumber(rom.Read(header + PortraitPointers + number * 3, 3), Endian.Little));
+            int address = GameAddress.ToOffset((int)HexConvert.ReadNumber(rom.Read(header + PortraitPointers + number * 3, 3), Endian.Little));
             int palette = PortraitPaletteBank + (int)HexConvert.ReadNumber(rom.Read(header + PortraitPalettes + number * 2, 2), Endian.Little);
             bool second = (rom.Read(header + PortraitHalves + number / 8, 1)[0] >> number % 8 & 1) != 0;
             if (!rom.CanRead(header + address, 2)) return null;

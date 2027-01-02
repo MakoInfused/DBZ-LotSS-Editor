@@ -1,0 +1,42 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.StatusPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             hex:FieldHost.Page="Status">
+    <hex:RecordPage FixedReason="A status is a part of the program: a bit in the memory, and code which looks at it in many places. A new one would do nothing without new code. The effects of a skill can be added to any skill instead." x:Name="Records" ItemSource="Statuses">
+        <StackPanel>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Icon" Style="{DynamicResource Hex.Section}" />
+                    <DockPanel>
+                        <hex:HexImage x:Name="Icon" Header="" IsPreview="True" Zoom="8" DockPanel.Dock="Left" Margin="0,0,24,0" VerticalAlignment="Top" />
+                        <StackPanel>
+                            <hex:HexField Header="System" Width="340" HorizontalAlignment="Left" ToolTip="The graphics which have the icon. The game takes all icons from the ones of the menus, so this cannot be different for one status. Database: Global, Menus has which ones the whole game uses. The pencil opens them under Sprites: System, where every icon can be exported and imported.">
+                                <hex:ChoiceBox x:Name="Sheet" IsFixed="True" />
+                            </hex:HexField>
+                            <WrapPanel>
+                                <hex:HexField Header="Tile" ToolTip="Which tile of the menu graphics the icon is, from 000 to 17F" Width="140"><hex:NumberBox x:Name="Tile" HexDigits="3" Maximum="383" /></hex:HexField>
+                                <hex:HexField Header="Palette" ToolTip="One of the palettes of the menus. The pencil opens it under Palettes: System." Width="340"><hex:ChoiceBox x:Name="Palette" /></hex:HexField>
+                            </WrapPanel>
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Tile and palette only change this status. Changes to the graphics and the palette themselves apply to everything which uses them." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Effect" Style="{DynamicResource Hex.Section}" />
+                    <TextBlock x:Name="Description" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <WrapPanel x:Name="Values" />
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource Hex.Card}">
+                <StackPanel>
+                    <TextBlock Text="Referenced by" Style="{DynamicResource Hex.Section}" />
+                    <ContentControl x:Name="Sources" Focusable="False" />
+                    <TextBlock x:Name="SourceHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </hex:RecordPage>
+</UserControl>

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              hex:FieldHost.Page="Actions">
-    <hex:RecordPage x:Name="Records" ItemSource="BattleActions" IsContentScrolled="False">
+    <hex:RecordPage FixedReason="The program starts every one of these by its number at a certain moment, so nothing would start a new one. A new skill can be added under Database: Skills." x:Name="Records" ItemSource="BattleActions" IsContentScrolled="False">
         <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0">
             <DockPanel>
                 <TextBlock x:Name="Description" DockPanel.Dock="Top" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />

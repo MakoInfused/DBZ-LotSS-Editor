@@ -60,13 +60,10 @@ Light Grenade
 Energy Blast x4
 Split Form (4)
 Spirit Ball
-Multi-Blast
+Multi Destructo Disc
 Super Blast
 Copy
 Unused
 Unused
 Unused
 Heal
-Unused
-Unused
-Unused

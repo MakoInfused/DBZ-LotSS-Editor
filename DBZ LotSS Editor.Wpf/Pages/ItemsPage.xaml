@@ -26,6 +26,9 @@
                                             <hex:HexComboBox x:Name="Description" ItemSource="TextEditor.Descriptions" Length="2" />
                                         </hex:HexField>
                                     </local:TextTableScope>
+                                    <hex:HexField x:Name="BaseField" Header="Works like" Width="340" ToolTip="A new item does the same as one of the game when it is used: it has its script. The pencil opens that item. For commands of its own, choose an item which is not used otherwise, such as Saibaman (Unused), and change the script of that one.">
+                                        <hex:ChoiceBox x:Name="Base" />
+                                    </hex:HexField>
                                 </WrapPanel>
                                 <hex:HexScope Stride="1">
                                     <StackPanel>
@@ -45,6 +48,20 @@
                                 </hex:HexScope>
                             </StackPanel>
                         </Border>
+                        <Border x:Name="ScouterCard" Style="{DynamicResource Hex.Card}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="Scouter" Style="{DynamicResource Hex.Section}" />
+                                <WrapPanel>
+                                    <hex:HexField Header="Highest battle power" ToolTip="The scouter explodes when it measures an enemy with more battle power than this. Up to 16,777,215 is possible, and up to 4,294,967,295 with “Higher limit” under Global &gt; Battles. More than 999,999 adds a small routine to the ROM." Width="200">
+                                        <hex:NumberBox x:Name="ScouterPower" Minimum="1" Increment="1000" />
+                                    </hex:HexField>
+                                    <hex:HexField Header="Battles" ToolTip="How many battles the scouter lasts, with the one it is used in. When it is used on a map, that already counts as the first one." Width="140">
+                                        <hex:NumberBox x:Name="ScouterBattles" Minimum="1" Maximum="126" />
+                                    </hex:HexField>
+                                </WrapPanel>
+                                <TextBlock x:Name="ScouterHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
                         <Border x:Name="SwapCard" Style="{DynamicResource Hex.Card}" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="Turns Into Another Item" Style="{DynamicResource Hex.Section}" />
@@ -54,7 +71,7 @@
                                         <hex:ChoiceBox x:Name="SwapTo" />
                                     </hex:HexField>
                                 </WrapPanel>
-                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="In the original game, only Launch does this: when she sneezes, the other one only shows a text and is used up. Choose “Never” to turn it off. The first other item with this adds a small routine to the expanded storage." />
+                                <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="In the original game, only Launch does this: when she sneezes, the other one only shows a text and is used up. Choose “Never” to turn it off. The first other item with this adds a small routine to the ROM." />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -71,28 +88,26 @@
                                 <TextBlock Text="Portrait" Style="{DynamicResource Hex.Section}" />
                                 <hex:ItemPicture x:Name="PortraitPreview" ToolTip="The picture as the game shows it" Source="{Binding ElementName=PortraitSprite}" Zoom="2" Width="64" Height="64" HorizontalAlignment="Left" Margin="0,0,0,8" />
                                 <WrapPanel>
-                                    <hex:HexScope Offset="{local:Address Items.Portrait}" Stride="3">
+                                    <local:ItemPortraitScope Table="Portrait" Stride="3">
                                         <hex:HexField Header="Portrait" ToolTip="The picture of the item card. Every entry of the list holds two portraits." Width="340">
-                                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="Console" Length="3" />
                                         </hex:HexField>
-                                    </hex:HexScope>
-                                    <hex:HexScope Offset="{local:Address Items.PortraitHalf}" BitStride="1">
+                                    </local:ItemPortraitScope>
                                         <hex:HexField Header="Index" ToolTip="Which of the two portraits of the entry is shown: the first one, or the second one when this is on." Width="140">
-                                            <hex:HexPackedCheckBox x:Name="PortraitSpriteIndex" Order="1" Content="Alternate" />
+                                            <CheckBox x:Name="PortraitSpriteIndex" Content="Alternate" VerticalAlignment="Center" />
                                         </hex:HexField>
-                                    </hex:HexScope>
-                                    <hex:HexScope Offset="{local:Address Items.PortraitPalette}" Stride="2">
+                                    <local:ItemPortraitScope Table="PortraitPalette" Stride="2">
                                         <hex:HexField Header="Palette" ToolTip="The 16 colors of the portrait. The pencil opens them. Other portraits can use the same colors." Width="340">
                                             <hex:HexComboBox x:Name="PortraitPalette" ItemSource="PaletteEditor.Portraits" Length="2" />
                                         </hex:HexField>
-                                    </hex:HexScope>
+                                    </local:ItemPortraitScope>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem>
+            <TabItem x:Name="ScriptTab">
                 <TabItem.Header>
                     <TextBlock Text="Script" ToolTip="What the item does when it is used" />
                 </TabItem.Header>

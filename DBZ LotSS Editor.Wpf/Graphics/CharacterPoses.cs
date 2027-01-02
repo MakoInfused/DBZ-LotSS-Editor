@@ -215,7 +215,7 @@ namespace DBZ_LotSS_Editor
             return bytes.ToArray();
         }
 
-        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces)
+        public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces) => PlacePlan.Run(() =>
         {
             var frame = (Frame)pose;
             var bytes = ToBytes(pieces, _base, frame.StoredPage, frame.Large);
@@ -227,16 +227,16 @@ namespace DBZ_LotSS_Editor
                 StoreFrame(work, new MemoryChunk(frame.Address, frame.Length), bytes, Pointers(work.Data, work.Header, frame.Address));
             }
             work.Commit(new ChangeSource(pose.Name, _owner));
-        }
+        });
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var work = new RomWorkspace();
             var tiles = Retile(sheet, pictures) ?? Rebuild(work, sheet, pictures);
 
             if (!tiles.SequenceEqual(_block.Data)) CharacterSheets.Store(work, _item.Address, _block.CompressedLength, Lz77Rle.Compress(tiles));
             work.Commit(new ChangeSource("Spritesheet", _owner));
-        }
+        });
 
         /// <summary>Changes only the tiles. Returns null when the pictures need other pieces.</summary>
         private byte[] Retile(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)

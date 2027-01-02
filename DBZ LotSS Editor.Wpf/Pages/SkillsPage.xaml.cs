@@ -27,22 +27,74 @@ namespace DBZ_LotSS_Editor.Pages
         public SkillsPage()
         {
             InitializeComponent();
+            StrengthScroll.ScrollChanged += (s, e) => { if (e.ViewportWidthChange != 0) FitNotes(); };
+            _page = this;
             SkillScripts.Connect(Script);
+            Quote.SelectionChanged += (s, e) => WriteQuote();
+            Base.SelectionChanged += (s, e) => WriteBase();
+            NewQuote.Click += (s, e) => AddQuote();
             Records.RecordLoaded += (s, e) =>
             {
+                ShowTexts();
                 ShowEffects();
+                ShowKaioken();
                 ShowStrengths();
                 Script.Show($"Skills - {Records.RecordName}", SkillScripts.ForSkill(Records.SelectedIndex));
             };
             AddEffect.Click += (s, e) => AskEffect();
             SetAll.Click += (s, e) => AskAll();
+            HasKaiokenUsers.Click += (s, e) => ChangeUsers(source => GameOption.Kaioken.Set(source, HasKaiokenUsers.IsChecked == true));
+            AddKaiokenUser.Click += (s, e) => ChooseUser();
+            KaiokenNumber.ItemsSource = new[] { "None, like the original game", "Level: the percent divided by 50", "Power: how many times as strong, rounded down" };
+            KaiokenNumber.SelectionChanged += (s, e) =>
+            {
+                if (_isShowingNumber || KaiokenNumber.SelectedIndex < 0) return;
+                int kind = KaiokenNumber.SelectedIndex;
+                try { GameOption.KaiokenNumber.Write(Source("Number in the Quote"), kind == 0 ? null : new[] { (byte)(kind - 1) }); }
+                catch (InvalidOperationException ex) { Dialog.Error(this, "This was not changed", ex.Message); }
+                // Not while the drop-down is still changing.
+                Dispatcher.BeginInvoke(new Action(ShowKaiokenNumber));
+            };
+            // The table and the text of the quote can change too.
+            RomDocument.Current.Changed += (s, e) => { if (IsVisible) Dispatcher.BeginInvoke(new Action(ShowKaiokenNumber)); };
+            KaiokenLevels.Click += (s, e) =>
+            {
+                try
+                {
+                    var work = new RomWorkspace();
+                    GameOption.KaiokenLevels.Set(work, KaiokenLevels.IsChecked == true);
+                    work.Commit(Source("Levels above 48"));
+                }
+                catch (InvalidOperationException ex) { Dialog.Error(this, "This was not changed", ex.Message); }
+                ShowKaioken();
+            };
+        }
+
+        private static SkillsPage _page;
+
+        /// <summary>Goes to an effect of a skill.</summary>
+        /// <param name="name">The name of the effect, as it is on this page.</param>
+        public static void OpenEffect(int skill, string name)
+        {
+            EditLink.Open("Skills", skill);
+            _page?.Dispatcher.BeginInvoke(new Action(() => _page.ShowEffect(name)), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void ShowEffect(string name)
+        {
+            Tabs.SelectedIndex = 0;
+            var panel = Effects.Children.OfType<Panel>().FirstOrDefault(p => (string)p.Tag == name || ((string)p.Tag).StartsWith(name + ", as "));
+            if (panel == null) return;
+            // Stays until the page shows something else.
+            panel.SetResourceReference(Panel.BackgroundProperty, "Hex.Selection");
+            panel.BringIntoView();
         }
 
         // The value to go to when the page is opened by a link.
         private static int _wanted = -1;
 
-        /// <summary>Goes to the strength of a skill for one battler.</summary>
-        /// <param name="offset">Where that strength is in the file.</param>
+        /// <summary>Goes to the power of a skill for one battler.</summary>
+        /// <param name="offset">Where that power is in the file.</param>
         public static void Open(int skill, int offset)
         {
             _wanted = offset;
@@ -50,7 +102,7 @@ namespace DBZ_LotSS_Editor.Pages
             _wanted = -1;
         }
 
-        /// <summary>Shows the strength for a battler, or the script without one.</summary>
+        /// <summary>Shows the power for a battler, or the script without one.</summary>
         public void ShowFor(int battler)
         {
             int wanted = _wanted;
@@ -64,6 +116,171 @@ namespace DBZ_LotSS_Editor.Pages
                 box.Focus();
             }), System.Windows.Threading.DispatcherPriority.Background);
         }
+
+        private bool _isLoading;
+
+        /// <summary>The quote, and for a new skill the one of the game which it works like.</summary>
+        private void ShowTexts()
+        {
+            int skill = Records.SelectedIndex;
+            _isLoading = true;
+            bool isNew = skill >= NewSkill.First;
+            BaseField.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
+            if (isNew)
+            {
+                var bases = NewSkill.Bases.Select(b => new ChoiceItem(b.Index, b.Name, 2) { List = NewSkill.List, Index = b.Index }).ToList();
+                Base.ItemsSource = bases;
+                Base.SelectedItem = bases.FirstOrDefault(b => b.Key == NewSkill.BaseOf(skill));
+            }
+            // The first one is the normal attack, which has messages for every case.
+            QuoteRow.Visibility = skill > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (skill > 0 && RomDocument.Current.IsOpen)
+            {
+                var quotes = new[] { MessageTexts.QuoteList, MessageTexts.MessageList }
+                    .SelectMany(list => DefinitionCatalog.Find(list).Items.Where(i => i.Enabled).Select(i => new ChoiceItem(i.Index, ItemDetails.Describe(list, i), 3) { List = list, Index = i.Index })).ToList();
+                quotes.Insert(0, new ChoiceItem(SkillQuotes.None, "None", 3));
+                Quote.ItemsSource = quotes;
+                Quote.SelectedItem = quotes.FirstOrDefault(q => q.Key == SkillQuotes.Read(skill) && (q.List != null || q.Key == SkillQuotes.None));
+            }
+            _isLoading = false;
+        }
+
+        private void Change(string name, Action<IChangeSource> change)
+        {
+            if (_isLoading) return;
+            try { change(Source(name)); }
+            catch (InvalidOperationException ex) { Dialog.Error(this, "This was not changed", ex.Message); }
+            // Not while the drop-down is still changing.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                ShowTexts();
+                ShowEffects();
+                ShowKaioken();
+            }));
+        }
+
+        /// <summary>The game raises the battle power together with the quote of the Kaioken, and not because of the number of the skill.</summary>
+        private const int Kaioken = 0x33, KaiokenQuote = 0x0E;
+
+        private void ShowKaioken()
+        {
+            int skill = Records.SelectedIndex;
+            var rom = RomDocument.Current;
+            bool hasQuote = skill > 0 && rom.IsOpen && SkillQuotes.Read(skill) == KaiokenQuote, isKaioken = NewSkill.BaseOf(skill) == Kaioken;
+            KaiokenCard.Visibility = hasQuote || isKaioken ? Visibility.Visible : Visibility.Collapsed;
+            KaiokenUserCard.Visibility = skill == Kaioken ? Visibility.Visible : Visibility.Collapsed;
+            if (skill == Kaioken) ShowUsers();
+            if (!hasQuote && !isKaioken) return;
+            KaiokenLevels.IsChecked = rom.IsOpen && GameOption.KaiokenLevels.IsOn(rom.Data, rom.HeaderSize);
+            KaiokenProblem.Text = !hasQuote ? $"The game only raises the battle power together with the quote {KaiokenQuote:X3}. This skill has another one, so the table has no effect. To say something else, change the text of that quote with the pencil."
+                : isKaioken ? "" : $"The game raises the battle power for every skill with the quote {KaiokenQuote:X3}, so this one does it as well. The table is the same for all of them.";
+            KaiokenProblem.Visibility = KaiokenProblem.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+            ShowKaiokenNumber();
+        }
+
+        private bool _isShowingNumber;
+
+        private void ShowKaiokenNumber()
+        {
+            var rom = RomDocument.Current;
+            if (!rom.IsOpen || KaiokenCard.Visibility != Visibility.Visible) return;
+            var option = GameOption.KaiokenNumber;
+            _isShowingNumber = true;
+            KaiokenNumber.SelectedIndex = option.IsOn ? option.Data[0] == 0 ? 1 : 2 : 0;
+            _isShowingNumber = false;
+
+            const int rows = 38, cards = 8;
+            int table = rom.HeaderSize + GameLayout.Get("Skills.KaiokenPower");
+            var levels = rom.CanRead(table, rows * cards) ? rom.Read(table, rows * cards) : new byte[1];
+            int Number(int level) => option.Data[0] == 0 ? level : 1 + level / 2;
+            bool hasCode = HasNumber(KaiokenQuote);
+            KaiokenNumberHint.Text = option.IsOn
+                ? $"With this table, the quote shows {Number(levels.Min())} to {Number(levels.Max())}." + (hasCode ? "" : " But its text has no place for the number yet. Open the quote with the pencil and write <$F8> there, for example “Kaioken x<$F8>!”.")
+                : hasCode ? "The text of the quote has the code <$F8>. Without a choice here, it shows the number of an earlier message, such as the last damage." : "";
+            KaiokenNumberHint.Visibility = KaiokenNumberHint.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        /// <summary>True when a message has a place for a number.</summary>
+        private static bool HasNumber(int message)
+        {
+            const byte number = 0xF8, portrait = 0xF4, end = 0xFF;
+            var rom = RomDocument.Current;
+            int address = TextStorage.ReadRow(MessageTexts.Rows, message);
+            if (address < 0) return false;
+            for (int at = rom.HeaderSize + address + TextStorage.Distance(MessageTexts.MessageList, address); rom.CanRead(at, 2) && !(rom.Data[at] == end && rom.Data[at + 1] == end); at++)
+            {
+                if (rom.Data[at] == number) return true;
+                if (rom.Data[at] == portrait) at += 2;
+            }
+            return false;
+        }
+
+        private static List<ChoiceItem> Battlers => Choices.Create("Battlers", AddressFormat.Index, 2, null).ToList();
+
+        private void ShowUsers()
+        {
+            bool isOn = GameOption.Kaioken.IsOn;
+            HasKaiokenUsers.IsChecked = isOn;
+            KaiokenUserList.Children.Clear();
+            KaiokenUserList.Visibility = AddKaiokenUser.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
+            var users = isOn ? KaiokenUsers.Read() : new List<KaiokenUser>();
+            var battlers = Battlers;
+            foreach (var user in users)
+            {
+                var battler = new ChoiceBox { ItemsSource = battlers, SelectedItem = battlers.FirstOrDefault(b => b.Key == user.Battler) };
+                var form = new ChoiceBox { ItemsSource = battlers, SelectedItem = battlers.FirstOrDefault(b => b.Key == user.Form) };
+                var remove = new Button { Content = "Remove", VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 12), ToolTip = "This battler cannot use the Kaioken anymore" };
+                battler.SelectionChanged += (s, e) => { if (battler.SelectedItem is ChoiceItem item && item.Key != user.Battler) SetUser(user, (int)item.Key, user.Form == user.Battler ? (int)item.Key : user.Form); };
+                form.SelectionChanged += (s, e) => { if (form.SelectedItem is ChoiceItem item && item.Key != user.Form) SetUser(user, user.Battler, (int)item.Key); };
+                remove.Click += (s, e) => ChangeUsers(source => KaiokenUsers.Write(source, KaiokenUsers.Read().Where(u => u.Battler != user.Battler).ToList()));
+                var row = new WrapPanel();
+                row.Children.Add(new HexField { Header = "Battler", Width = 262, Content = battler, ToolTip = "Who can use the Kaioken. He also needs the skill under Database: Battlers." });
+                row.Children.Add(new HexField { Header = "Becomes", Width = 262, Content = form, ToolTip = "Who he is while he has the Kaioken: his sprite, portrait, name and skills. Choose the same battler to keep all of that." });
+                row.Children.Add(remove);
+                KaiokenUserList.Children.Add(row);
+            }
+            string NameOf(int number) => battlers.FirstOrDefault(b => b.Key == number)?.Name ?? $"battler {number:X2}";
+            var without = users.Where(u => !KaiokenUsers.HasSkill(u.Battler)).Select(u => NameOf(u.Battler)).ToList();
+            KaiokenUserHint.Text = !isOn ? "In the original game, only Goku can use it. Anybody else becomes Goku, and stays him."
+                : (without.Count == 0 ? "" : $"Still without this skill: {string.Join(", ", without)}. Add it under Database: Battlers, on the tab with the skills. ")
+                + "Somebody who becomes himself keeps his own look. Everybody pays the extra KI, is asked every round whether he goes on, and has his own battle power back afterwards.";
+        }
+
+        private void SetUser(KaiokenUser user, int battler, int form) => ChangeUsers(source =>
+            KaiokenUsers.Write(source, KaiokenUsers.Read().Where(u => u.Battler != user.Battler).Concat(new[] { new KaiokenUser { Battler = battler, Form = form } }).ToList()));
+
+        private void ChooseUser()
+        {
+            var users = KaiokenUsers.Read();
+            var items = Battlers.Where(b => users.All(u => u.Battler != b.Key)).ToList();
+            long? battler = ItemPicker.Ask(this, "Can use the Kaioken", view => ItemPictures.CreateList(items), -1, key => items.FirstOrDefault(i => i.Key == key)?.KeyText);
+            if (battler == null) return;
+            users.Add(new KaiokenUser { Battler = (int)battler, Form = (int)battler });
+            ChangeUsers(source => KaiokenUsers.Write(source, users));
+        }
+
+        private void ChangeUsers(Action<IChangeSource> change)
+        {
+            try { change(Source("Who can use the Kaioken")); }
+            catch (InvalidOperationException ex) { Dialog.Error(this, "This was not changed", ex.Message); }
+            // Not while the drop-down is still changing.
+            Dispatcher.BeginInvoke(new Action(ShowUsers));
+        }
+
+        private void WriteQuote()
+        {
+            if (Quote.SelectedItem is ChoiceItem item && item.Key != SkillQuotes.Read(Records.SelectedIndex)) Change("Quote", source => SkillQuotes.Write(source, Records.SelectedIndex, (int)item.Key));
+        }
+
+        private void WriteBase()
+        {
+            int skill = Records.SelectedIndex;
+            if (!(Base.SelectedItem is ChoiceItem item) || item.Key == NewSkill.BaseOf(skill)) return;
+            Change("Works like", source => NewSkill.SetBase(source, skill, (int)item.Key));
+            Script.Show($"Skills - {Records.RecordName}", SkillScripts.ForSkill(skill));
+        }
+
+        private void AddQuote() => Change("New quote", source => EditLink.Open(MessageTexts.QuoteList, SkillQuotes.Create(source, Records.SelectedIndex)));
 
         /// <summary>What the skill does besides damage: the effect of the game, and those which were added.</summary>
         private void ShowEffects()
@@ -165,7 +382,7 @@ namespace DBZ_LotSS_Editor.Pages
             }
             var text = new TextBlock { Text = hint, MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 10) };
             text.SetResourceReference(StyleProperty, "Hex.Hint");
-            return new StackPanel { Margin = new Thickness(0, 0, 0, 14), Children = { header, text } };
+            return new StackPanel { Tag = name.Replace(" (original)", ""), Margin = new Thickness(0, 0, 0, 14), Children = { header, text } };
         }
 
         private UIElement CreateOriginal(SkillEffect effect, string name, string more)
@@ -253,7 +470,7 @@ namespace DBZ_LotSS_Editor.Pages
                 Add("Becomes", "Who he is until the end of the battle", 300, Choose(change.To, false, (c, v) => c.To = v));
                 var percent = new NumberBox { Maximum = SkillBoost.MostChangePercent, Value = change.Percent };
                 percent.ValueEntered += (s, e) => ChangeEffects(a => a.Changes[number].Percent = (int)percent.Value);
-                Add("More battle power (%)", "50 makes 150 % of his battle power at that time, 900 ten times as much. The battle power of the new battler does not count.", 180, percent);
+                Add("More battle power (%)", "50 makes 150 % of the battle power at that time, 900 ten times as much. The battle power of the new battler does not count.", 180, percent);
                 var delete = new Button { ToolTip = "Removes this line", VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 17) };
                 delete.SetResourceReference(StyleProperty, "Hex.IconButton");
                 delete.SetResourceReference(TagProperty, "Icon.Delete");
@@ -314,7 +531,7 @@ namespace DBZ_LotSS_Editor.Pages
             }
         }
 
-        private const string StrengthHelp = "How strong the skill of this battler is. Twice the strength is about twice the damage; the battle power of both fighters changes it as well.";
+        private const string StrengthHelp = "The power of the skill when this battler uses it. Twice the power is about twice the damage; the battle power of both battlers changes it as well.";
 
         // See Documents/hit-chance.md.
         private const string AccuracyHint = "An attack hits when two of these three are true:\n"
@@ -327,15 +544,16 @@ namespace DBZ_LotSS_Editor.Pages
         private void ShowStrengths()
         {
             FindRows();
+            _notes.Clear();
             Strengths.Children.Clear();
             Strengths.RowDefinitions.Clear();
             Strengths.ColumnDefinitions.Clear();
             bool hasVersions = _cases.Count > 1;
             SetAll.IsEnabled = _rows.Count > 0;
             StrengthHint.Text = _rows.Count == 0 ? "No battler has this skill in its list."
-                : !HasStrength ? "This skill does no damage of its own, so its strength has no effect. The accuracy of each battler still counts."
-                : hasVersions ? (SkillSlots.FindHint(Records.SelectedIndex) + " Each version has its own strength. Twice the strength does twice the damage.").TrimStart()
-                : "The game has no general strength for a skill. Each battler who has it brings its own value. Twice the strength does twice the damage.";
+                : !HasStrength ? "This skill does no damage of its own, so its power has no effect. The accuracy of each battler still counts."
+                : hasVersions ? (SkillSlots.FindHint(Records.SelectedIndex) + " Each version has its own power. Twice the power does twice the damage.").TrimStart()
+                : "The game has no general power for a skill. Each battler who has it brings its own value. Twice the power does twice the damage.";
             if (_rows.Count == 0) return;
 
             Strengths.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = 150, MaxWidth = 420 });
@@ -356,7 +574,7 @@ namespace DBZ_LotSS_Editor.Pages
             Add(Muted("Battler"), 0);
             for (int i = 0; i < _cases.Count; i++)
             {
-                Add(Muted("Strength"), 1 + i * 2);
+                Add(Muted("Power"), 1 + i * 2);
                 var accuracy = Muted("Accuracy");
                 accuracy.ToolTip = AccuracyHint;
                 Add(accuracy, 2 + i * 2);
@@ -386,7 +604,7 @@ namespace DBZ_LotSS_Editor.Pages
                         Add(missing, 1 + i * 2, 2);
                         continue;
                     }
-                    Add(CreateBox(r, slot.Strength, slot.StrengthOffset, HasStrength ? null : NoStrength, "Strength", 4), 1 + i * 2);
+                    Add(CreateBox(r, slot.Strength, slot.StrengthOffset, HasStrength ? null : NoStrength, "Power", 4), 1 + i * 2);
                     var box = CreateBox(r, slot.Accuracy, slot.AccuracyOffset, AlwaysHits, "Accuracy", 16);
                     box.ToolTip = AccuracyHint;
                     Add(box, 2 + i * 2);
@@ -396,9 +614,23 @@ namespace DBZ_LotSS_Editor.Pages
                 AddRow();
                 var note = Muted(row.Note + ".");
                 note.TextWrapping = TextWrapping.Wrap;
+                note.HorizontalAlignment = HorizontalAlignment.Left;
                 note.Margin = new Thickness(26, 0, 0, 8);
                 Add(note, 0, Strengths.ColumnDefinitions.Count);
+                _notes.Add(note);
             }
+            FitNotes();
+        }
+
+        /// <summary>Texts below the values. They stay as wide as the window, while a wide table can be scrolled.</summary>
+        private readonly List<FrameworkElement> _notes = new List<FrameworkElement>();
+
+        private void FitNotes()
+        {
+            // The margins and the border of the card.
+            double width = Math.Max(200, StrengthScroll.ViewportWidth - 48);
+            StrengthHint.MaxWidth = Math.Min(820, width);
+            foreach (var note in _notes) note.MaxWidth = width - note.Margin.Left - note.Margin.Right;
         }
 
         private const string NoStrength = "None", AlwaysHits = "Always hits";
@@ -410,13 +642,15 @@ namespace DBZ_LotSS_Editor.Pages
             string other = SkillSlots.NameSkill(row.Other.Skill);
             AddRow();
             var text = Muted($"Looks like a mistake in the original game: these values belong to {other} of this battler, and the other way round."
-                + (row.Wrong.Strength == 0xFF ? " The game really uses the strength 255 here, about ten times as much as usual." : ""));
+                + (row.Wrong.Strength == 0xFF ? " The game really uses the power 255 here, about ten times as much as usual." : ""));
             text.TextWrapping = TextWrapping.Wrap;
             text.VerticalAlignment = VerticalAlignment.Center;
-            var button = new Button { Content = "Swap", Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Exchanges strength and accuracy with {other}, as one undo step" };
+            var button = new Button { Content = "Swap", Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Exchanges power and accuracy with {other}, as one undo step" };
             button.Click += (s, e) => Swap(row.Wrong, row.Other);
             DockPanel.SetDock(button, Dock.Right);
-            Add(new DockPanel { Margin = new Thickness(26, 0, 16, 10), Children = { button, text } }, 0, Strengths.ColumnDefinitions.Count - 1);
+            var panel = new DockPanel { Margin = new Thickness(26, 0, 16, 10), HorizontalAlignment = HorizontalAlignment.Left, Children = { button, text } };
+            Add(panel, 0, Strengths.ColumnDefinitions.Count - 1);
+            _notes.Add(panel);
         }
 
         private void Swap(SkillSlot first, SkillSlot second)
@@ -476,19 +710,19 @@ namespace DBZ_LotSS_Editor.Pages
             window.AddMessage($"This changes {_rows.Select(r => r.Battler).Distinct().Count()} battler(s) who have {Records.RecordName}, as one undo step.");
             var version = new ComboBox { ItemsSource = _cases.Select(c => c.When).ToList(), SelectedIndex = 0 };
             if (_cases.Count > 1) window.Add(new HexField { Header = "Version", Content = version, Margin = new Thickness(0, 14, 0, 0) });
-            var strength = new NumberBox { Maximum = 0xFF, SpecialValue = 0xFF, SpecialText = HasStrength ? null : NoStrength, Width = 140 };
+            var power = new NumberBox { Maximum = 0xFF, SpecialValue = 0xFF, SpecialText = HasStrength ? null : NoStrength, Width = 140 };
             var accuracy = new NumberBox { Maximum = 0xFF, SpecialValue = 0xFF, SpecialText = AlwaysHits, Width = 140 };
-            var useStrength = new CheckBox { Content = "Strength", IsChecked = true, Width = 110 };
+            var useStrength = new CheckBox { Content = "Power", IsChecked = true, Width = 110 };
             var useAccuracy = new CheckBox { Content = "Accuracy", Width = 110 };
             void Start()
             {
                 var slot = _rows.Select(r => r.Slots[version.SelectedIndex]).FirstOrDefault(s => s != null);
-                strength.Value = slot?.Strength ?? 0;
+                power.Value = slot?.Strength ?? 0;
                 accuracy.Value = slot?.Accuracy ?? 0;
             }
             version.SelectionChanged += (s, e) => Start();
             Start();
-            foreach (var pair in new[] { new { Check = useStrength, Box = strength }, new { Check = useAccuracy, Box = accuracy } })
+            foreach (var pair in new[] { new { Check = useStrength, Box = power }, new { Check = useAccuracy, Box = accuracy } })
             {
                 pair.Box.IsEnabled = pair.Check.IsChecked == true;
                 pair.Check.Click += (s, e) => pair.Box.IsEnabled = pair.Check.IsChecked == true;
@@ -497,20 +731,20 @@ namespace DBZ_LotSS_Editor.Pages
             window.AddButton("Set", true, false);
             window.AddButton("Cancel", false, true);
             if (window.ShowDialog() != true) return;
-            strength.Accept();
+            power.Accept();
             accuracy.Accept();
-            SetForAll(version.SelectedIndex, useStrength.IsChecked == true ? (byte?)strength.Value : null, useAccuracy.IsChecked == true ? (byte?)accuracy.Value : null);
+            SetForAll(version.SelectedIndex, useStrength.IsChecked == true ? (byte?)power.Value : null, useAccuracy.IsChecked == true ? (byte?)accuracy.Value : null);
         }
 
         /// <summary>Writes the same values for every battler with this skill. Null leaves them as they are.</summary>
-        public void SetForAll(int version, byte? strength, byte? accuracy)
+        public void SetForAll(int version, byte? power, byte? accuracy)
         {
-            var source = Source("Strength for all battlers");
+            var source = Source("Power for all battlers");
             RomDocument.Current.Group(source, rom =>
             {
                 foreach (var slot in _rows.Select(r => r.Slots[version]).Where(s => s != null))
                 {
-                    if (strength != null) rom.Write(source, slot.StrengthOffset, new[] { strength.Value });
+                    if (power != null) rom.Write(source, slot.StrengthOffset, new[] { power.Value });
                     if (accuracy != null) rom.Write(source, slot.AccuracyOffset, new[] { accuracy.Value });
                 }
             });

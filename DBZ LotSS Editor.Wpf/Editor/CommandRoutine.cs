@@ -74,15 +74,29 @@ namespace DBZ_LotSS_Editor
         public int Install(RomWorkspace work) => Routine.Install(work, Module, _what);
         public void Uninstall(RomWorkspace work) => Routine.Uninstall(work, Module);
 
+        /// <summary>Replaces the routine of an older version of the editor with the current one. Its data stays.</summary>
+        /// <exception cref="InvalidOperationException">There is no space for the routine.</exception>
+        public void Update(RomWorkspace work)
+        {
+            int block = Find(work);
+            if (block < 0 || Routine.IsCurrent(work.Data, work.Header, block)) return;
+            var data = new byte[Routine.DataLength];
+            Buffer.BlockCopy(work.Data, work.Header + block, data, 0, data.Length);
+            Uninstall(work);
+            work.Write(Install(work), data);
+        }
+
         /// <summary>Adds the routine or removes it, when that is not done yet.</summary>
         /// <exception cref="InvalidOperationException">There is no space for the routine, or the program was changed there.</exception>
-        public void Set(IChangeSource source, bool isNeeded)
+        public void Set(IChangeSource source, bool isNeeded) => PlacePlan.Run(() =>
         {
             var work = new RomWorkspace();
-            if (Find(work) >= 0 == isNeeded) return;
-            if (isNeeded) Install(work);
+            if (!isNeeded && Find(work) < 0) return;
+            // The commands which use it are always the current ones.
+            if (Find(work) >= 0 && isNeeded) Update(work);
+            else if (isNeeded) Install(work);
             else Uninstall(work);
             work.Commit(source);
-        }
+        });
     }
 }

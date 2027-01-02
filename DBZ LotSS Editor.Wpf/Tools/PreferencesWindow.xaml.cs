@@ -18,6 +18,7 @@ namespace DBZ_LotSS_Editor.Tools
             CreateBackups.IsChecked = settings.CreateBackups;
             MaximumBackups.Value = settings.MaximumBackups;
             DataManagement.SelectedValue = settings.DataManagement.ToString();
+            OriginalSpaceBox.SelectedValue = settings.OriginalSpace.ToString();
             Emulator.Text = settings.Emulator;
             EmulatorArguments.Text = settings.EmulatorArguments;
             AcceptButton.Click += (s, e) => Accept();
@@ -33,6 +34,7 @@ namespace DBZ_LotSS_Editor.Tools
             settings.CreateBackups = CreateBackups.IsChecked == true;
             settings.MaximumBackups = (int)MaximumBackups.Value;
             settings.DataManagement = (DataManagement)Enum.Parse(typeof(DataManagement), (string)DataManagement.SelectedValue);
+            settings.OriginalSpace = (OriginalSpace)Enum.Parse(typeof(OriginalSpace), (string)OriginalSpaceBox.SelectedValue);
             settings.Emulator = Emulator.FullPath;
             settings.EmulatorArguments = EmulatorArguments.Text.Trim();
             // What is chosen here is known, also for a project without an emulator.

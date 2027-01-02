@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using HexTools.Core;
 using HexTools.Wpf;
 using Microsoft.Win32;
@@ -17,10 +19,32 @@ namespace DBZ_LotSS_Editor
     {
         private IPoseSource _source;
 
+        /// <summary>One pose as it is shown here.</summary>
+        private sealed class Card : INotifyPropertyChanged
+        {
+            private double _scale;
+            public int Index { get; set; }
+            public string Tip { get; set; }
+            public string Name { get; set; }
+            public BitmapSource Image { get; set; }
+            public double Width => Image.PixelWidth * _scale;
+            public double Height => Image.PixelHeight * _scale;
+            public event PropertyChangedEventHandler PropertyChanged;
+
+            public void SetScale(double scale)
+            {
+                _scale = scale;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+            }
+        }
+
         public SheetView()
         {
             InitializeComponent();
             AskColors = ShowQuestion;
+            Scale.Scale = UsualScale;
+            Scale.Attach(Cards);
+            Scale.Changed += (s, e) => { foreach (Card card in Cards.Items) card.SetScale(Scale.Scale); };
             ExportButton.Click += (s, e) => Export();
             ImportButton.Click += (s, e) => Import();
             Cards.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((s, e) =>
@@ -48,7 +72,10 @@ namespace DBZ_LotSS_Editor
 
         /// <summary>Suggested name for exported files.</summary>
         public Func<string> ExportName { get; set; }
-        public double Zoom { get; set; } = 2;
+        private const double UsualScale = 2;
+
+        /// <summary>The scale to start with.</summary>
+        public double Zoom { get => Scale.Scale; set => Scale.Scale = value; }
 
         internal void Show(IPoseSource source)
         {
@@ -60,7 +87,9 @@ namespace DBZ_LotSS_Editor
                 var bounds = pose.Bounds;
                 var image = new ColorImage(bounds.Width, bounds.Height);
                 image.Draw(pose.Render(bounds), pose.Palette, 0, 0);
-                return new { Index = i, Tip = source is INamedPoses ? "Open on the Pose tab. Right-click to rename." : "Open on the Pose tab", Name = pose.ToString(), Image = ImageFile.ToBitmap(image), Width = bounds.Width * Zoom, Height = bounds.Height * Zoom };
+                var card = new Card { Index = i, Tip = source is INamedPoses ? "Open on the Pose tab. Right-click to rename." : "Open on the Pose tab", Name = pose.ToString(), Image = ImageFile.ToBitmap(image) };
+                card.SetScale(Scale.Scale);
+                return card;
             }).ToList();
         }
 

@@ -49,6 +49,15 @@
                 <TabItem.Header>
                     <TextBlock Text="Pose" ToolTip="One finished pose in its real size and place" />
                 </TabItem.Header><local:PoseView x:Name="PoseViewer" /></TabItem>
+            <TabItem x:Name="IconTab" Visibility="Collapsed">
+                <TabItem.Header>
+                    <TextBlock Text="Icons" ToolTip="Every icon of the menus by itself, with its own colors" />
+                </TabItem.Header>
+                <StackPanel>
+                    <WrapPanel x:Name="Icons" />
+                    <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="Each icon can be exported and imported by itself. What the statuses do, and which tile they use, is on the page Database: Status. The symbols of the cards are on the page Sprites: Cards." />
+                </StackPanel>
+            </TabItem>
             </TabControl>
             </StackPanel>
         </Border>

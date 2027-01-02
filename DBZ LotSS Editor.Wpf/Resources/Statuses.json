@@ -1,0 +1,59 @@
+{
+	"Palettes": "0x045D44",
+	"Statuses": [
+		{
+			"Name": "Stunned",
+			"Icon": "0x00C074",
+			"Description": "The battler cannot act for some turns. The icon is in the lists of the battle and in the status menu until it is over. The game counts the turns in the lower bits of $0B19 or $0E19, where the highest bit stands for the status. A skill can also weaken the defense until the battle is over.",
+			"Effect": "Stun",
+			"ItemSteps": ["Grandpa Gohan’s effect"]
+		},
+		{
+			"Name": "Battle power raised",
+			"Icon": "0x00C085",
+			"Description": "The battler has more battle power until the battle is over. The game sets it once for each battler, so that nobody can do it again and again. It is bit 5 of $0B00.",
+			"Effect": "More battle power",
+			"ItemSteps": ["Raise battle power", "Raise battle power by an amount"]
+		},
+		{
+			"Name": "Kaioken",
+			"Icon": "0x00C09D",
+			"Description": "Goku fights as another battler, Goku (Kaioken), with more battle power. Every action costs more KI. It is over without enough of it, or with the battle. It is bit 7 of $0C36.",
+			"MoreEffects": ["Kaioken"],
+			"Cause": "The script of the skill only shows it. The change itself is a part of the program: the effect on the page of the skill.",
+			"Values": [{"Name": "KI for every action", "ToolTip": "Is added to the KI of each skill as long as the Kaioken lasts. The original game has 10.", "Addresses": ["0x029CE9", "0x009EDD"], "Minimum": 0, "Maximum": 255}]
+		},
+		{
+			"Name": "Spirit Bomb",
+			"Icon": "0x00C091",
+			"Description": "Goku collects energy. Every turn with the skill is one charge, and the menu offers to throw it when there are enough of them. The game counts the charges in the lower bits of $0C37, where the highest bit stands for the status.",
+			"MoreEffects": ["Spirit Bomb"],
+			"Cause": "The scripts of the skills only show it. The game counts the charges in its program.",
+			"Values": [{"Name": "Charges until it is ready", "ToolTip": "After so many turns the Spirit Bomb can be thrown. The original game has 5.", "Addresses": ["0x00B1C7", "0x0188E2", "0x018D3E", "0x02AB36"], "Flags": "0x80", "Minimum": 1, "Maximum": 15}]
+		},
+		{
+			"Name": "Turn chosen",
+			"Icon": "0x00C0A9",
+			"Description": "The player has already chosen what this character does in this round. Only the lists of the battle show it. It is bit 7 of $0B18.",
+			"Cause": "Only the program of the game does this, when the player has chosen."
+		},
+		{
+			"Name": "Attacks all enemies",
+			"Icon": "0x00C0BC",
+			"Description": "The attack hits every enemy: because the battler has its favorite card, or because of an item. It lasts for one round and is bit 3 of $0B18.",
+			"ItemSteps": ["All cards match (Launch)"],
+			"Cause": "The program of the game also does this by itself when a battler attacks with its favorite card."
+		}
+	],
+	"Icons": [
+		{ "Name": "Cursor", "Tile": "0x127", "Palette": 0 },
+		{ "Name": "Cursor, other picture", "Tile": "0x128", "Palette": 0 },
+		{ "Name": "More text", "Tile": "0x129", "Palette": 0 },
+		{ "Name": "More text, other picture", "Tile": "0x12A", "Palette": 0 },
+		{ "Name": "Scroll up", "Tile": "0x126", "Palette": 0 },
+		{ "Name": "Bar, full", "Tile": "0x15B", "Palette": 0 },
+		{ "Name": "Bar, 7 of 8", "Tile": "0x15A", "Palette": 0 },
+		{ "Name": "Bar, half", "Tile": "0x158", "Palette": 0 },
+		{ "Name": "Bar, empty", "Tile": "0x155", "Palette": 0 }
+	]
+}

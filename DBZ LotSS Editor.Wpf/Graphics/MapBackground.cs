@@ -70,6 +70,117 @@ namespace DBZ_LotSS_Editor
         /// <summary>How many different tiles are on this map.</summary>
         public int CountTiles() => Words.Select(w => w & TileBits).Distinct().Count();
 
+        #region Tiles and blocks
+
+        /// <summary>How many tiles are next to each other on the picture of all tiles.</summary>
+        private const int SheetTiles = 16;
+
+        /// <summary>Tiles in a block, in one direction.</summary>
+        public const int BlockTiles = 2;
+        public const int Block = BlockTiles * Tile;
+
+        /// <summary>The palette of each tile, which is the one it has most often on this map. Tiles which are not on it get the first one of the map.</summary>
+        private int[] FindRows()
+        {
+            var rows = Enumerable.Repeat(MapBackgrounds.FirstRow, Tiles.Count).ToArray();
+            foreach (var tile in Words.GroupBy(w => w & TileBits).Where(t => t.Key < rows.Length))
+                rows[tile.Key] = tile.GroupBy(w => w >> RowShift & RowBits).OrderByDescending(r => r.Count()).First().Key;
+            return rows;
+        }
+
+        /// <summary>All tiles, as they are stored.</summary>
+        public IndexedImage RenderTiles()
+        {
+            var image = new IndexedImage(SheetTiles * Tile, (Tiles.Count + SheetTiles - 1) / SheetTiles * Tile);
+            var rows = FindRows();
+            for (int i = 0; i < Tiles.Count * Tile * Tile; i++)
+            {
+                byte color = Tiles[i / (Tile * Tile)][i % (Tile * Tile)];
+                if (color != 0) image.Pixels[ToSheet(i)] = (byte)(rows[i / (Tile * Tile)] * RowColors + color);
+            }
+            return image;
+        }
+
+        /// <summary>Where a pixel of a tile is on the picture of all tiles.</summary>
+        private static int ToSheet(int pixel)
+        {
+            int tile = pixel / (Tile * Tile), place = pixel % (Tile * Tile);
+            return (tile / SheetTiles * Tile + place / Tile) * SheetTiles * Tile + tile % SheetTiles * Tile + place % Tile;
+        }
+
+        /// <summary>Takes the tiles from an edited picture of all tiles. Each one keeps its palette.</summary>
+        /// <param name="inexact">How many tiles have a color which is not in their palette. They get the closest one.</param>
+        /// <returns>How many tiles are different.</returns>
+        public int ReadTiles(ColorImage image, out int inexact)
+        {
+            var rows = FindRows();
+            var tiles = Tiles.Select(t => (byte[])t.Clone()).ToList();
+            var wrong = new HashSet<int>();
+            int behind = Palette[0].ToSnes();
+            for (int i = 0; i < tiles.Count * Tile * Tile; i++)
+            {
+                int tile = i / (Tile * Tile), place = i % (Tile * Tile), first = rows[tile] * RowColors, pixel = image.Pixels[ToSheet(i)];
+                int color = (pixel >> 24 & 0xFF) < 128 ? behind : ColorImage.Unpack(pixel).ToSnes(), before = tiles[tile][place];
+                // Two places of a palette can have the same color.
+                if (color == (before == 0 ? behind : Palette[first + before].ToSnes())) continue;
+                int found = color == behind ? 0 : Enumerable.Range(1, RowColors - 1).FirstOrDefault(c => Palette[first + c].ToSnes() == color);
+                if (found == 0 && color != behind)
+                {
+                    found = Enumerable.Range(1, RowColors - 1).OrderBy(c => BackgroundImport.Distance(Palette[first + c].ToSnes(), color)).First();
+                    wrong.Add(tile);
+                }
+                tiles[tile][place] = (byte)found;
+            }
+            inexact = wrong.Count;
+            int changed = tiles.Where((t, i) => !t.SequenceEqual(Tiles[i])).Count();
+            Tiles = tiles;
+            return changed;
+        }
+
+        private int At(int block, int part) => (block / (Width / BlockTiles) * BlockTiles + part / BlockTiles) * Width + block % (Width / BlockTiles) * BlockTiles + part % BlockTiles;
+
+        /// <summary>How many places for blocks the map has. They are counted from left to right and then down.</summary>
+        public int BlockCount => Words.Length / (BlockTiles * BlockTiles);
+        public int BlocksPerRow => Width / BlockTiles;
+
+        /// <summary>The four tiles at a place.</summary>
+        public int[] ReadBlock(int place) => Enumerable.Range(0, BlockTiles * BlockTiles).Select(i => Words[At(place, i)]).ToArray();
+
+        /// <summary>All places with a block which looks like this.</summary>
+        public List<int> FindBlocks(int[] block) => Enumerable.Range(0, BlockCount).Where(p => !block.Where((w, i) => Words[At(p, i)] != w).Any()).ToList();
+
+        /// <summary>The different blocks of this map, the most common ones first.</summary>
+        public List<int[]> ListBlocks() => Enumerable.Range(0, BlockCount).Select(ReadBlock).GroupBy(b => (long)b[0] << 48 | (long)b[1] << 32 | (long)b[2] << 16 | (long)b[3])
+            .OrderByDescending(b => b.Count()).Select(b => b.First()).ToList();
+
+        public void WriteBlock(IEnumerable<int> places, int[] block)
+        {
+            foreach (int place in places)
+                for (int i = 0; i < block.Length; i++) Words[At(place, i)] = block[i];
+        }
+
+        public IndexedImage RenderBlock(int[] block)
+        {
+            var image = new IndexedImage(Block, Block);
+            for (int i = 0; i < block.Length; i++)
+            {
+                var pixels = Pixels(block[i]);
+                for (int y = 0; y < Tile; y++) Buffer.BlockCopy(pixels, y * Tile, image.Pixels, (i / BlockTiles * Tile + y) * Block + i % BlockTiles * Tile, Tile);
+            }
+            return image;
+        }
+
+        /// <summary>What is stored for one tile of a block.</summary>
+        public static int TileOf(int word) => word & TileBits;
+        public static int RowOf(int word) => word >> RowShift & RowBits;
+        public static bool IsFlippedX(int word) => (word & FlipX) != 0;
+        public static bool IsFlippedY(int word) => (word & FlipY) != 0;
+        public static int WithTile(int word, int tile) => word & ~TileBits | tile;
+        public static int WithRow(int word, int row) => word & ~(RowBits << RowShift) | row << RowShift;
+        public static int WithFlip(int word, bool x, bool y) => word & ~(FlipX | FlipY) | (x ? FlipX : 0) | (y ? FlipY : 0);
+
+        #endregion
+
         /// <summary>Changes the picture. Places which look the same keep their tiles, and tiles which are not on this map anymore are used for the new ones.</summary>
         /// <param name="image">Colors with the palette in the upper bits. A tile can only have one palette.</param>
         /// <returns>How many tiles it needs. When there are more than the maximum, nothing was changed.</returns>

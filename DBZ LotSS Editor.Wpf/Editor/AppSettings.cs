@@ -8,6 +8,19 @@ using Newtonsoft.Json.Converters;
 
 namespace DBZ_LotSS_Editor
 {
+    /// <summary>What happens with new data when the ROM is not expanded.</summary>
+    public enum OriginalSpace
+    {
+        /// <summary>The user chooses a free place of the original game.</summary>
+        Ask,
+
+        /// <summary>The editor takes the first place which is free for sure, and only asks when there is none.</summary>
+        Automatic,
+
+        /// <summary>Everything which needs space needs the expanded storage.</summary>
+        Never
+    }
+
     /// <summary>User settings, kept in one file for all versions of the editor.</summary>
     public sealed class AppSettings
     {
@@ -19,6 +32,7 @@ namespace DBZ_LotSS_Editor
 
         [JsonConverter(typeof(StringEnumConverter))] public AppTheme Theme { get; set; }
         [JsonConverter(typeof(StringEnumConverter))] public DataManagement DataManagement { get; set; } = DataManagement.Automatic;
+        [JsonConverter(typeof(StringEnumConverter))] public OriginalSpace OriginalSpace { get; set; } = OriginalSpace.Ask;
         public bool ReopenLastFile { get; set; }
         public bool ReopenLastPage { get; set; } = true;
         public bool CreateBackups { get; set; }
@@ -38,6 +52,17 @@ namespace DBZ_LotSS_Editor
 
         /// <summary>Categories of the navigation which are collapsed.</summary>
         public List<string> CollapsedSections { get; set; } = new List<string>();
+
+        /// <summary>In which order the lists are shown, for all which do not go by number.</summary>
+        public Dictionary<string, ListOrder> ListOrders { get; set; } = new Dictionary<string, ListOrder>();
+
+        public static ListOrder LoadOrder(string list) => Current.ListOrders.TryGetValue(list, out var order) ? order : null;
+
+        public static void SaveOrder(string list, ListOrder order)
+        {
+            Current.ListOrders[list] = order;
+            Current.Save();
+        }
 
         /// <summary>Paths of the last files, newest first.</summary>
         public List<string> RecentFiles { get; set; } = new List<string>();
@@ -62,6 +87,7 @@ namespace DBZ_LotSS_Editor
                 Current = new AppSettings();
             }
             if (Current.RecentFiles == null) Current.RecentFiles = new List<string>();
+            if (Current.ListOrders == null) Current.ListOrders = new Dictionary<string, ListOrder>();
             if (Current.KnownEmulators == null) Current.KnownEmulators = new List<string>();
             if (Current.CollapsedSections == null) Current.CollapsedSections = new List<string>();
         }

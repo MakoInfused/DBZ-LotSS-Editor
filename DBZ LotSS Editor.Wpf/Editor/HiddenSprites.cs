@@ -70,7 +70,7 @@ namespace DBZ_LotSS_Editor
         }
 
         /// <exception cref="InvalidOperationException">There is no space for the routine, or the program was changed there.</exception>
-        public static void Set(IChangeSource source, int battler, bool isHidden)
+        public static void Set(IChangeSource source, int battler, bool isHidden) => PlacePlan.Run(() =>
         {
             if (battler < 0 || battler >= _settings.Routine.DataLength || IsHidden(battler) == isHidden) return;
             var work = new RomWorkspace();
@@ -82,6 +82,6 @@ namespace DBZ_LotSS_Editor
             }
             work.Write(block + battler, new[] { (byte)(isHidden ? 1 : 0) });
             work.Commit(source);
-        }
+        });
     }
 }

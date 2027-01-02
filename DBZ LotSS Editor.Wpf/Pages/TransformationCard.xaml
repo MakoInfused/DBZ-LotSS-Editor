@@ -1,0 +1,55 @@
+<UserControl x:Class="DBZ_LotSS_Editor.Pages.TransformationCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf">
+    <Border Style="{DynamicResource Hex.Card}">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <Button x:Name="Remove" DockPanel.Dock="Right" Content="Remove" />
+                <TextBlock x:Name="Title" Style="{DynamicResource Hex.Section}" Margin="0" VerticalAlignment="Center" ToolTip="Every transformation starts from the form before it. It stays until the end of the game, or until the next one." />
+            </DockPanel>
+            <WrapPanel>
+                <hex:HexField Header="Turns into" Width="340" ToolTip="The battler which this character turns into. The pencil opens the battler.">
+                    <hex:ChoiceBox x:Name="Battler" />
+                </hex:HexField>
+                <hex:HexField x:Name="StartField" Header="Starts at level" ToolTipService.ShowOnDisabled="True">
+                    <hex:NumberBox x:Name="StartsAt" Minimum="1" />
+                </hex:HexField>
+                <hex:HexField x:Name="LevelField" Header="Can reach level" ToolTip="The highest level which this form can reach with experience. When it is the same as the level where the form starts, the character gets no more levels. The same number is on the Levels tab.">
+                    <hex:NumberBox x:Name="UpToLevel" Minimum="1" />
+                </hex:HexField>
+            </WrapPanel>
+            <CheckBox x:Name="StartsInBattle" Content="Starts by itself in a battle" Margin="0,8,0,0" ToolTip="The character transforms before an attack as soon as everything below is true. Without it, only a scene of the story, a skill or an item can start the transformation." />
+            <StackPanel x:Name="TriggerFields" Margin="0,8,0,0">
+                <WrapPanel>
+                    <hex:HexField Header="Battle" Width="200" ToolTip="In which battles it can happen">
+                        <ComboBox x:Name="Place">
+                            <ComboBoxItem Content="Any battle" />
+                            <ComboBoxItem Content="Only against this group" />
+                        </ComboBox>
+                    </hex:HexField>
+                    <hex:HexField x:Name="GroupField" Header="Battle against" Width="340" ToolTip="The group of enemies in this battle">
+                        <hex:ChoiceBox x:Name="Group" />
+                    </hex:HexField>
+                    <hex:HexField Header="Needs level" ToolTip="The lowest level which the character needs, still in the form before, for this transformation to happen">
+                        <hex:NumberBox x:Name="Level" Minimum="1" Maximum="99" />
+                    </hex:HexField>
+                    <hex:HexField Header="HP" Width="200" ToolTip="How few HP the character needs to have left">
+                        <ComboBox x:Name="Health" />
+                    </hex:HexField>
+                    <hex:HexField Header="After a defeat of" Width="260" ToolTip="Who of the party has to be defeated before, in the same battle">
+                        <ComboBox x:Name="Loss">
+                            <ComboBoxItem Content="Nobody has to be" />
+                            <ComboBoxItem Content="Anyone" />
+                            <ComboBoxItem Content="One of these characters" />
+                            <ComboBoxItem Content="Anyone but these characters" />
+                        </ComboBox>
+                    </hex:HexField>
+                </WrapPanel>
+                <WrapPanel x:Name="LossList" Margin="0,4,0,0" />
+                <CheckBox x:Name="HasScene" Content="Show Super Saiyan scene" Margin="0,8,0,0" ToolTip="The scene in which Goku becomes a Super Saiyan: the character says who was defeated and transforms in the light. Without it, he just changes before he attacks. Somebody else than Goku needs a small routine for it." />
+            </StackPanel>
+            <TextBlock x:Name="Hint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -2,18 +2,18 @@
 	"WithoutStrength": [ "0x04", "0x0B", "0x1A", "0x1E", "0x1F", "0x22", "0x25", "0x2C", "0x2D", "0x2E", "0x2F", "0x31", "0x33", "0x40" ],
 	"Effects": [
 		{
-			"Skill": "0x2C", "Name": "More battle power", "Hint": "Raises the battle power of the user until the battle is over. It works only once for each fighter in a battle.",
+			"Skill": "0x2C", "Name": "More battle power", "Hint": "Raises the battle power of the user until the battle is over. It works only once for each battler in a battle.",
 			"Patch": { "Address": "0x02A70F",
 				"Original": "BF88A9052D2915D050BF88A9050D29158D291520B2B6C220B907008500E220B909008502460266016600B90100C92FD006460266016600C220B90700186500990700E220B909006502990900900BA9FF990700990800990900A9048DB600",
 				"Changed": "BF88A9050C2915D04B20B2B6A28000B90100C92FD003A240008EED17C220B907008DEA17B908008DEB175A226C801C7AC22018B907006DF017990700E220B909006DF217990900900BA9FF990700990800990900A90485B68004EAEAEAEA" },
 			"Values": [
 				{ "Name": "More battle power (%)", "Description": "50 makes 150 % of the normal battle power. The game counts in steps of 1/256.", "Address": "0x02A71C", "Length": 2, "Unit": 2.56, "Maximum": 900, "Original": 50 },
-				{ "Name": "For battler", "NewRow": true, "Description": "One battler can have a boost of his own. In the original game this is Jeice, who gets less than the others.", "Address": "0x02A722", "Length": 1, "ItemSource": "Battlers", "Original": 47 },
+				{ "Name": "For battler", "NewRow": true, "Description": "One battler can have an own boost. In the original game this is Jeice, who gets less than the others.", "Address": "0x02A722", "Length": 1, "ItemSource": "Battlers", "Original": 47 },
 				{ "Name": "Boost for battler (%)", "Description": "The battler on the left gets this boost instead of the one above, not on top of it.", "Address": "0x02A726", "Length": 2, "Unit": 2.56, "Maximum": 900, "Original": 25 }
 			]
 		},
 		{
-			"Skill": "0x25", "Name": "More defense", "Hint": "Raises the defense of a fighter on the side of the enemies, chosen at random.",
+			"Skill": "0x25", "Name": "More defense", "Hint": "Raises the defense of a battler on the side of the enemies, chosen at random.",
 			"Values": [
 				{ "Name": "More defense", "Description": "Is added to the defense for the rest of the battle. The highest defense is 255.", "Address": "0x02A370", "Length": 1, "Maximum": 255 }
 			]
@@ -26,10 +26,12 @@
 		{ "Skill": "0x0C", "Name": "Less defense", "KeepsDamage": true, "Hint": "Lowers the defense of the target to three quarters, once for each ally in a battle." },
 		{ "Skill": "0x2D", "Name": "Drain KI", "Hint": "When it hits, the target loses a part of its highest KI. How much is chosen at random." },
 		{ "Skill": "0x2F", "Name": "Drain HP", "Hint": "When it hits, the user takes a quarter of the HP which the target has." },
-		{ "Skill": "0x0B", "Name": "Transform", "IsFixed": true, "Hint": "The fighter becomes another one. The script shows it, and the battle after it is a part of the game." },
+		{ "Skill": "0x0B", "Name": "Transform", "IsFixed": true, "Hint": "The battler becomes another one. The script shows it, and the battle after it is a part of the game." },
 		{ "Skill": "0x1E", "Name": "Great ape", "IsFixed": true, "Hint": "The user becomes a great ape with 10 times the battle power." },
 		{ "Skill": "0x2E", "Name": "Swap bodies", "IsFixed": true, "Hint": "The user takes the body of the target." },
-		{ "Skill": "0x33", "Name": "Kaioken", "IsFixed": true, "Hint": "The user becomes Goku (Kaioken) until the end of the battle. For somebody else, add “Change battler” with his own new form: that is used instead. The skill already raises the battle power by itself." },
+		{ "Skill": "0x33", "Name": "Kaioken", "IsFixed": true, "Hint": "The user becomes Goku (Kaioken) until he stops it, has no KI left, or the battle is over. For somebody else, turn on “Choose who can use it” below. The skill already raises the battle power by itself." },
+		{ "Skill": "0x35", "Name": "Spirit Bomb", "IsFixed": true, "Hint": "Each use is one charge. With enough of them, the menu offers to throw it, which is the skill 36. How many are needed is on the page Status." },
+		{ "Skill": "0x36", "Name": "Spirit Bomb", "IsFixed": true, "IsCopy": true, "KeepsDamage": true, "Hint": "Throws the Spirit Bomb. All charges are gone afterwards." },
 		{ "Skill": "0x40", "Name": "Copy", "IsFixed": true, "Hint": "Uses up all KI of the user." }
 	],
 	"Versions": [

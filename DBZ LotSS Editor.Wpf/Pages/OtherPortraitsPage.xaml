@@ -12,7 +12,7 @@
                 <WrapPanel>
                     <hex:HexScope Offset="{local:Address OtherPortraits.Portrait}" Stride="3">
                         <hex:HexField Header="Portrait" ToolTip="The picture beside a dialogue. Every entry of the list holds two portraits." Width="340">
-                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="SnesLoRom" Length="3" />
+                            <hex:HexComboBox x:Name="PortraitSprite" ItemSource="SpriteEditor.Portraits" KeyFormat="Console" Length="3" />
                         </hex:HexField>
                     </hex:HexScope>
                     <hex:HexScope Offset="{local:Address OtherPortraits.Half}" BitStride="1">

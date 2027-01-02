@@ -126,7 +126,7 @@ With “Item commands” on the Global page, the routine in `Routine` is install
 number in several places. A step with `Needs` uses a routine outside of the script: here it is `Guests.json`, module 10 of the address table. The
 editor adds it with the first command of this kind and removes it with the last one.
 
-A guest has the number 0D where others have the number of their character (`$0B1C`). The routine changes these places:
+A guest has the number 40 where others have the number of their character (`$0B1C`). The routine changes these places:
 
 | Place | What |
 | --- | --- |
@@ -171,7 +171,7 @@ A script only shows a skill. What it does is in the program. `Effects` in `DataE
 
 | Skill | Place | Effect |
 | --- | --- | --- |
-| 2C Power Up (BP) | `05:A700` | Adds half of the battle power to it, or a quarter for battler 2F. Only once for each fighter in a battle |
+| 2C Power Up (BP) | `05:A700` | Adds half of the battle power to it, or a quarter for battler 2F. Only once for each battler in a battle |
 | 25 Power Up (Defense) | `05:A34A` | Adds 20 to the defense of a random enemy who can still fight. It does nothing with KI |
 
 The game compares the number of the skill with those which have an effect, one after the other, once before the skill (`05:A291`) and once after it (`05:A581`).
@@ -198,7 +198,7 @@ after the battle, with their defense and favorite card. A fitting entry replaces
 For byte 12, the routine gives the game the number of the other skill (scripts start at 1F). `IsCopy` leaves out effects which another skill has as well. The effects of the
 game show their own message instead of the damage, and then there is none. Only the one with `KeepsDamage` does both.
 
-“Only once” uses bit 5 of `$0B00` for allies, and `$1529` for enemies, like Power Up (BP). Stunned fighters have 80 and the number of turns in `$0B19` or `$0E19`.
+“Only once” uses bit 5 of `$0B00` for allies, and `$1529` for enemies, like Power Up (BP). Stunned battlers have 80 and the number of turns in `$0B19` or `$0E19`.
 The game resets defense and stunning after the battle. Without its effect, the game does not recognize the skill, so the routine chooses the message for skills
 which do no damage. The editor removes the routine when no skill needs it.
 

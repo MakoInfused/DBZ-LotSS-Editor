@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Reflection;
+using System.Windows;
 using System.Windows.Markup;
 using HexTools.Core;
 using Newtonsoft.Json;
@@ -47,8 +49,11 @@ namespace DBZ_LotSS_Editor
                     target[section.Key + "." + entry.Key] = HexConvert.ToInt(entry.Value);
         }
 
+        /// <summary>The address in the open ROM. Tables which got more rows are somewhere else.</summary>
         /// <param name="name">Section and name, for example Characters.Name.</param>
-        public static int Get(string name) =>
+        public static int Get(string name) => GameTables.Locate(name, GetOriginal(name));
+
+        private static int GetOriginal(string name) =>
             Values.TryGetValue(name, out int value) || Defaults.TryGetValue(name, out value) ? value
                 : throw new KeyNotFoundException($"{FileName} has no entry {name}.");
     }
@@ -63,6 +68,16 @@ namespace DBZ_LotSS_Editor
         [ConstructorArgument("name")]
         public string Name { get; set; }
 
-        public override object ProvideValue(IServiceProvider serviceProvider) => GameLayout.Get(Name);
+        public override object ProvideValue(IServiceProvider serviceProvider)
+        {
+            // The pages live as long as the program, and the address can be another one in the next ROM.
+            if (serviceProvider?.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget place && place.TargetObject is DependencyObject target)
+            {
+                string name = Name;
+                if (place.TargetProperty is DependencyProperty dependency) GameTables.Moved += (s, e) => target.SetValue(dependency, GameLayout.Get(name));
+                else if (place.TargetProperty is PropertyInfo property) GameTables.Moved += (s, e) => property.SetValue(target, GameLayout.Get(name));
+            }
+            return GameLayout.Get(Name);
+        }
     }
 }

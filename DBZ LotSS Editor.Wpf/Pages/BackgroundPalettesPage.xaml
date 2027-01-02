@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              hex:FieldHost.Page="Map Palettes">
-    <hex:RecordPage x:Name="Records" ItemSource="BackgroundPalettes" IsContentScrolled="False">
+    <hex:RecordPage FixedReason="Every map has the colors with its own number, and the number of maps is fixed." x:Name="Records" ItemSource="BackgroundPalettes" IsContentScrolled="False">
         <TabControl x:Name="Tabs">
             <TabItem>
                 <TabItem.Header>

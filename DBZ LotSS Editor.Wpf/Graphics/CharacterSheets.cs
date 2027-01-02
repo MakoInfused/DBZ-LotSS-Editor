@@ -66,7 +66,7 @@ namespace DBZ_LotSS_Editor
         {
             int table = BankTable(data, header);
             int bank = table >= 0 ? data[header + table + sheet * EntrySize + IndexOffset] : data[header + At("LoaderBank1") + 1];
-            return Bank(HexConvert.SnesToPc(bank << 16 | 0x8000));
+            return Bank(GameAddress.ToOffset(bank << 16 | 0x8000));
         }
 
         /// <summary>Where the banks are when the game was changed by <see cref="AddBankTable"/>, otherwise -1.</summary>
@@ -80,7 +80,7 @@ namespace DBZ_LotSS_Editor
             return table >= 0 && header + table + Count * EntrySize <= data.Length ? table : -1;
         }
 
-        private static int Pointer(byte[] data, int offset) => U16(data, offset) < 0x8000 ? -1 : HexConvert.SnesToPc(data[offset + 2] << 16 | U16(data, offset));
+        private static int Pointer(byte[] data, int offset) => U16(data, offset) < 0x8000 ? -1 : GameAddress.ToOffset(data[offset + 2] << 16 | U16(data, offset));
 
         /// <summary>The number of the sheet for an address in the table of sheets, or -1.</summary>
         public static int FindSheet(int pointer)
@@ -91,7 +91,7 @@ namespace DBZ_LotSS_Editor
 
         private static void Point(RomWorkspace work, IEnumerable<int> sheets, int target)
         {
-            int pointer = HexConvert.PcToSnes(target), table = BankTable(work.Data, work.Header);
+            int pointer = GameAddress.FromOffset(target), table = BankTable(work.Data, work.Header);
             foreach (int sheet in sheets)
             {
                 work.Write(At("Sheets") + sheet * EntrySize, HexConvert.WriteNumber(pointer & 0xFFFF, 2, Endian.Little));
@@ -134,8 +134,8 @@ namespace DBZ_LotSS_Editor
 
             var rom = RomDocument.Current;
             var sheets = Enumerable.Range(0, Count).Where(i => Address(work.Data, work.Header, i) == address).ToList();
-            bool isExpanded = ExpandedStorage.IsEnabled(rom);
-            if (isExpanded && (BankTable(work.Data, work.Header) >= 0 || AddBankTable(work)))
+            bool canStore = ExpandedStorage.CanStore(rom);
+            if (canStore && (BankTable(work.Data, work.Header) >= 0 || AddBankTable(work)))
             {
                 int target = work.Reserve("SpriteEditor.Characters", address, packed.Length);
                 if (target < 0) throw new InvalidOperationException($"The compressed graphics need {packed.Length:N0} bytes. " + ExpandedStorage.Advice(rom));
@@ -146,7 +146,7 @@ namespace DBZ_LotSS_Editor
             }
 
             throw new InvalidOperationException($"The compressed graphics need {packed.Length:N0} bytes, but there are only {length:N0}. "
-                + (isExpanded ? "They cannot go to the expanded storage, because another change to the game is where it loads them." : ExpandedStorage.Advice(rom)));
+                + (canStore ? "They cannot go anywhere else, because another change to the game is where it loads them." : ExpandedStorage.Advice(rom)));
         }
 
         /// <summary>Changes the two places of the program. Returns false when something else is there than expected.</summary>
@@ -170,7 +170,7 @@ namespace DBZ_LotSS_Editor
 
         private static void WriteRoutine(RomWorkspace work, int target, byte[] banks)
         {
-            byte[] Long(int address) => HexConvert.WriteNumber(HexConvert.PcToSnes(address), 3, Endian.Little);
+            byte[] Long(int address) => HexConvert.WriteNumber(GameAddress.FromOffset(address), 3, Endian.Little);
 
             int table = target + RoutineLength;
             var content = new List<byte>();

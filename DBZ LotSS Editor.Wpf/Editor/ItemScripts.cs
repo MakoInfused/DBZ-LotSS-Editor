@@ -33,7 +33,7 @@ namespace DBZ_LotSS_Editor
             }
             if (format == null) format = Parse(builtIn);
             CodeBank = format.Banks.ToOffset(format.Bank);
-            Library = new StepLibrary(RomDocument.Current, format) { FindRoutine = FindRoutine, NameScript = Name, Prepare = (source, needs) => CommandRoutine.Guests.Set(source, needs.Contains(CommandRoutine.Guests.Module)) };
+            Library = new StepLibrary(RomDocument.Current, format) { FindRoutine = FindRoutine, NameScript = Name, Undo = program => GameOption.Undo(program, CodeBank), Prepare = (source, needs) => CommandRoutine.Guests.Set(source, needs.Contains(CommandRoutine.Guests.Module)) };
             return problem;
         }
 
@@ -59,7 +59,7 @@ namespace DBZ_LotSS_Editor
         {
             var rom = RomDocument.Current;
             if (IsEnabled) return;
-            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException("Item commands need the expanded storage. " + ExpandedStorage.Advice(rom));
+            if (!ExpandedStorage.IsEnabled(rom)) throw new InvalidOperationException(ExpandedStorage.NeedsBank(rom, "the commands of all items and the routine for them") + ExpandedStorage.Advice(rom));
             // The game can only reach the routine through a small jump in the bank of the items.
             var hook = ExpandedStorage.FindOriginal(rom.Data, rom.HeaderSize, Library.HookLength).LastOrDefault(c => c.Address >= CodeBank && c.Address + c.Length <= CodeBank + 0x8000);
             if (hook == null) throw new InvalidOperationException("There are no free bytes left in the bank with the code of the items, probably because of a patch.");

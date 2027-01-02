@@ -4,45 +4,85 @@
              xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
              xmlns:local="clr-namespace:DBZ_LotSS_Editor"
              hex:FieldHost.Page="Groups">
-    <hex:RecordPage x:Name="Records" ItemSource="Groups">
-      <StackPanel>
-        <Border Style="{DynamicResource Hex.Card}">
-            <StackPanel>
-                <TextBlock Text="Battlers" Style="{DynamicResource Hex.Section}" />
-                <hex:HexScope Stride="5">
-                    <StackPanel>
-                        <DockPanel>
-                            <hex:ItemPicture Source="{Binding ElementName=Battler1}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
-                            <hex:HexField Header="Battler 1" ToolTip="Stands to the left of the middle" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        </DockPanel>
-                        <DockPanel>
-                            <hex:ItemPicture Source="{Binding ElementName=Battler2}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
-                            <hex:HexField Header="Battler 2" ToolTip="Stands to the right of the middle" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        </DockPanel>
-                        <DockPanel>
-                            <hex:ItemPicture Source="{Binding ElementName=Battler3}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
-                            <hex:HexField Header="Battler 3" ToolTip="Stands in the middle, in front of the others. An enemy which fights alone is here." Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        </DockPanel>
-                        <DockPanel>
-                            <hex:ItemPicture Source="{Binding ElementName=Battler4}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
-                            <hex:HexField Header="Battler 4" ToolTip="Stands on the far left" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        </DockPanel>
-                        <DockPanel>
-                            <hex:ItemPicture Source="{Binding ElementName=Battler5}" DockPanel.Dock="Left" Width="72" Height="72" Margin="0,0,16,8" />
-                            <hex:HexField Header="Battler 5" ToolTip="Stands on the far right" Width="400" HorizontalAlignment="Left" VerticalAlignment="Center"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
-                        </DockPanel>
-                    </StackPanel>
-                </hex:HexScope>
-            </StackPanel>
-        </Border>
-        <Border Style="{DynamicResource Hex.Card}">
-            <StackPanel>
-                <TextBlock Text="Battle" Style="{DynamicResource Hex.Section}" />
-                <hex:HexField Header="Music" Width="400" HorizontalAlignment="Left" ToolTip="What plays when somebody fights against this group. The original game has the same music for all battles of a kind, so own music needs the expanded storage. New songs can be added under Audio: Music.">
-                    <hex:ChoiceBox x:Name="Music" />
-                </hex:HexField>
-            </StackPanel>
-        </Border>
-      </StackPanel>
+    <hex:RecordPage x:Name="Records" ItemSource="Groups" IsContentScrolled="False">
+        <TabControl x:Name="Tabs">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Battlers" ToolTip="Who is in this group, and where they stand" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" Text="From left to right, like they stand in a battle. The numbers are their order in the ROM." />
+                            <hex:HexScope Stride="5">
+                                <!-- From left to right like in a battle, which is not the order in the ROM. The ones in the back stand higher. -->
+                                <StackPanel>
+                                    <UniformGrid Rows="1" Columns="5" Width="480" HorizontalAlignment="Left" Margin="0,0,0,16" ToolTip="How they stand in a battle">
+                                        <hex:ItemPicture Source="{Binding ElementName=Battler4}" VerticalAlignment="Bottom" Width="88" Height="80" Margin="0,0,0,32" />
+                                        <hex:ItemPicture Source="{Binding ElementName=Battler1}" VerticalAlignment="Bottom" Width="88" Height="80" Margin="0,0,0,16" />
+                                        <hex:ItemPicture Source="{Binding ElementName=Battler3}" VerticalAlignment="Bottom" Width="88" Height="80" Margin="0,0,0,0" />
+                                        <hex:ItemPicture Source="{Binding ElementName=Battler2}" VerticalAlignment="Bottom" Width="88" Height="80" Margin="0,0,0,16" />
+                                        <hex:ItemPicture Source="{Binding ElementName=Battler5}" VerticalAlignment="Bottom" Width="88" Height="80" Margin="0,0,0,32" />
+                                    </UniformGrid>
+                                    <hex:HexField Header="Far left (Battler 4)" ToolTip="Behind the others" Width="400" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler4" Offset="{local:Address Groups.Battler4}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                    <hex:HexField Header="Left (Battler 1)" ToolTip="A little behind the one in the middle" Width="400" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler1" Offset="{local:Address Groups.Battler1}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                    <hex:HexField Header="Middle (Battler 3)" ToolTip="In front of the others. An enemy which fights alone is here." Width="400" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler3" Offset="{local:Address Groups.Battler3}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                    <hex:HexField Header="Right (Battler 2)" ToolTip="A little behind the one in the middle" Width="400" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler2" Offset="{local:Address Groups.Battler2}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                    <hex:HexField Header="Far right (Battler 5)" ToolTip="Behind the others" Width="400" HorizontalAlignment="Left"><hex:HexComboBox x:Name="Battler5" Offset="{local:Address Groups.Battler5}" ItemSource="Battlers" KeyFormat="Index" Length="1" NullKey="0xFF" /></hex:HexField>
+                                </StackPanel>
+                            </hex:HexScope>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Item Drops" ToolTip="What your party finds after it has won against this group" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,10" Text="The whole group has one list, and not every enemy. Enemies never drop Zeni: your party only gets them for training, for sold items and in a few houses." />
+                            <hex:HexScope Offset="{local:Address Groups.Drops}" Stride="4">
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <hex:HexField Header="Item 1" Width="300" ToolTip="What your party finds after it has won against this group"><hex:HexComboBox x:Name="Drop1" Offset="0x01" ItemSource="Items" KeyFormat="Index" Length="1" /></hex:HexField>
+                                        <hex:HexField Header="Chance" Width="190" ToolTip="How often your party finds item 1. The game counts in parts of 16, so there are only these steps."><ComboBox x:Name="DropChance1" /></hex:HexField>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <hex:HexField Header="Item 2" Width="300" ToolTip="What your party finds after it has won against this group"><hex:HexComboBox x:Name="Drop2" Offset="0x03" ItemSource="Items" KeyFormat="Index" Length="1" /></hex:HexField>
+                                        <hex:HexField Header="Chance" Width="190" ToolTip="How often your party finds item 2. It is only found when item 1 is not, except with “Always”: then it is there every time."><ComboBox x:Name="DropChance2" /></hex:HexField>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </hex:HexScope>
+                            <hex:HexField x:Name="SpecialDropField" Width="300" HorizontalAlignment="Left"><hex:ChoiceBox x:Name="SpecialDrop" /></hex:HexField>
+                            <TextBlock x:Name="DropHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Battle" ToolTip="The music, and how often this group runs away" />
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Border Style="{DynamicResource Hex.Card}" Margin="0,0,4,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <hex:HexField Header="Music" Width="400" HorizontalAlignment="Left" ToolTip="What plays when somebody fights against this group. The original game has the same music for all battles of a kind, so the first own music adds a small routine to the ROM. New songs can be added under Audio: Music.">
+                                <hex:ChoiceBox x:Name="Music" />
+                            </hex:HexField>
+                            <CheckBox x:Name="HasFlight" Content="Own chance to run away" Margin="0,4,0,8" HorizontalAlignment="Left" ToolTip="The group can run away before the battle starts: “The enemy runs away!” Without this, the game decides how often, by the battle power of both sides. The first change adds a small routine to the ROM." />
+                            <WrapPanel x:Name="FlightFields">
+                                <hex:HexField Header="Runs away (%)" Width="190" ToolTip="How often this group runs away before the battle starts. 0 is never, and 100 always.">
+                                    <hex:NumberBox x:Name="Flight" Maximum="100" />
+                                </hex:HexField>
+                                <Button x:Name="FlightForAll" Content="Use for all groups…" VerticalAlignment="Bottom" Margin="0,0,0,12" ToolTip="Gives every group the chance of this one" />
+                            </WrapPanel>
+                            <TextBlock x:Name="FlightHint" Style="{DynamicResource Hex.Hint}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
     </hex:RecordPage>
 </UserControl>

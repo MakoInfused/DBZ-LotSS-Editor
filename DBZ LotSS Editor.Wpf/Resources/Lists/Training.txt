@@ -1,0 +1,13 @@
+Earth 1: House 08
+Earth 2: House 11
+Namek 1: House 1B
+Namek 1: House 1F
+Namek 1: House 22
+Namek 2: House 34
+Namek 2: House 36
+Namek 4: House 47
+Namek 4: House 49
+Namek 3: House 6E
+Namek 3: House 6F
+Namek 5: House 80
+Other Houses

@@ -21,7 +21,7 @@ namespace DBZ_LotSS_Editor
         public static bool AreExpanded => Library.Program?.IsComplete == true && Library.Format.Banks.ToOffset(Library.Bank) >= ExpandedStorage.NormalSize;
 
         private static int FirstSkill => GameLayout.Get("Skills.FirstScript");
-        private static int SkillCount => DefinitionCatalog.Find("Skills").Items.Count;
+        private static int SkillCount => NewSkill.First;
         private static int ScriptCount => Library.Format.Tables[0].Count;
         private static ScriptTableFormat Table(bool target) => Library.Format.Tables[target ? 1 : 0];
 
@@ -120,15 +120,15 @@ namespace DBZ_LotSS_Editor
             _editors.Add(editor);
             editor.FindValues = (entry, line, argument, view) =>
                 SkillValues.Find(Library.Format, entry?.Table != null && entry.Table == Table(false) && IsSkill(entry.Index) ? entry.Index - FirstSkill : -1, entry, line, argument, view);
-            editor.SpaceAdvice = () => Library.IsMoved ? "The new place for the scripts is full." : ExpandedStorage.Advice(RomDocument.Current);
+            editor.SpaceAdvice = () => Library.IsMoved ? "The new place for the scripts is full." : ExpandedStorage.NeedsBank(RomDocument.Current, "the scripts of all skills and actions") + ExpandedStorage.Advice(RomDocument.Current);
         }
 
         private static ScriptChoice[] Pair(int script)
         {
-            return new[] { new ScriptChoice { Title = "User", Hint = "What the fighter who uses the skill does. Both scripts run at the same time.", Entry = script }, new ScriptChoice { Title = "Target", Hint = "What the fighter who is attacked does. Both scripts run at the same time.", Entry = ScriptCount + script } };
+            return new[] { new ScriptChoice { Title = "User", Hint = "What the battler does who uses the skill. Both scripts run at the same time.", Entry = script }, new ScriptChoice { Title = "Target", Hint = "What the battler does who is attacked. Both scripts run at the same time.", Entry = ScriptCount + script } };
         }
 
-        public static ScriptChoice[] ForSkill(int skill) => Pair(FirstSkill + skill);
+        public static ScriptChoice[] ForSkill(int skill) => Pair(FirstSkill + NewSkill.BaseOf(skill));
 
         private static readonly List<ScriptEditor> _editors = new List<ScriptEditor>();
 

@@ -141,7 +141,7 @@ namespace DBZ_LotSS_Editor
         {
             var rom = RomDocument.Current;
             int at = rom.HeaderSize + HexConvert.ToInt(_settings.SetPointers) + set * 3;
-            return set < 0 || !rom.CanRead(at, 3) ? -1 : HexConvert.SnesToPc((int)HexConvert.ReadNumber(rom.Read(at, 3), Endian.Little));
+            return set < 0 || !rom.CanRead(at, 3) ? -1 : GameAddress.ToOffset((int)HexConvert.ReadNumber(rom.Read(at, 3), Endian.Little));
         }
 
         public static byte[] TilesOf(int set)
@@ -203,7 +203,7 @@ namespace DBZ_LotSS_Editor
             if (item.Pointer == null) return -1;
             int pointer = HexConvert.ToInt(item.Pointer), at = rom.HeaderSize + pointer;
             if (!rom.CanRead(at, item.PointerLength)) return -1;
-            return rom.HeaderSize + (item.PointerLength == 3 ? HexConvert.SnesToPc((int)HexConvert.ReadNumber(rom.Read(at, 3), Endian.Little)) : pointer & ~0x7FFF | U16(rom.Data, at) & 0x7FFF);
+            return rom.HeaderSize + (item.PointerLength == 3 ? GameAddress.ToOffset((int)HexConvert.ReadNumber(rom.Read(at, 3), Endian.Little)) : pointer & ~0x7FFF | U16(rom.Data, at) & 0x7FFF);
         }
 
         private static void Set(int[] map, int at, int value)
@@ -375,7 +375,7 @@ namespace DBZ_LotSS_Editor
 
         public void SavePieces(Pose pose, IReadOnlyList<SpritePiece> pieces) => throw new NotSupportedException();
 
-        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures)
+        public void Import(PoseSheet sheet, IReadOnlyList<IndexedImage> pictures) => PlacePlan.Run(() =>
         {
             var changed = Enumerable.Range(0, _poses.Count).Where(i => pictures[i] != null).ToList();
             if (changed.Count == 0) return;
@@ -398,11 +398,11 @@ namespace DBZ_LotSS_Editor
             }
             else
             {
-                var pointers = AttackGraphics.GraphicsPointers.Where(p => HexConvert.SnesToPc((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + p).Take(3).ToArray(), Endian.Little)) == address).ToArray();
+                var pointers = AttackGraphics.GraphicsPointers.Where(p => GameAddress.ToOffset((int)HexConvert.ReadNumber(work.Data.Skip(work.Header + p).Take(3).ToArray(), Endian.Little)) == address).ToArray();
                 work.MoveGraphics(AttackGraphics.ListName, address, packed, pointers, "This set of tiles");
             }
             work.Commit(Source);
-        }
+        });
     }
 
     /// <summary>Changes the tiles which several pictures share, so that all of the edited ones look as they should.</summary>

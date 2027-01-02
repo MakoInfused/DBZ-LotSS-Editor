@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
-        Title="Preferences" Width="560" Height="430" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
+        Title="Preferences" Width="560" Height="500" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hex.Surface}" BorderBrush="{DynamicResource Hex.Border}" BorderThickness="0,1,0,0" Padding="20,14">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -31,7 +31,7 @@
             </TabItem>
             <TabItem>
                 <TabItem.Header>
-                    <TextBlock Text="Files" ToolTip="Backups, and graphics which are too large" />
+                    <TextBlock Text="Files" ToolTip="Backups, and where new graphics go" />
                 </TabItem.Header>
                 <StackPanel>
                     <TextBlock Text="Safety" Style="{DynamicResource Hex.Section}" Margin="0,0,0,6" />
@@ -41,10 +41,17 @@
                         <hex:NumberBox x:Name="MaximumBackups" ToolTip="How many backups are kept. The oldest one is deleted when there are more." Minimum="1" Maximum="25" Width="90" />
                     </StackPanel>
                     <TextBlock Text="Graphics" Style="{DynamicResource Hex.Section}" Margin="0,6,0,6" />
-                    <hex:HexField Header="When an imported portrait is too large" ToolTip="What happens when an import does not fit in the place of the old graphics" Width="300" HorizontalAlignment="Left">
+                    <hex:HexField Header="Place of new and larger graphics" ToolTip="Who decides where something goes: a new entry of a list, or an import which does not fit in the place of the old graphics" Width="300" HorizontalAlignment="Left">
                         <ComboBox x:Name="DataManagement" SelectedValuePath="Tag">
-                            <ComboBoxItem Content="Suggest a place to move it to" Tag="Automatic" />
-                            <ComboBoxItem Content="Let me pick where to move it" Tag="Manual" />
+                            <ComboBoxItem Content="Find a place in the expanded storage" Tag="Automatic" />
+                            <ComboBoxItem Content="Let me enter the address" Tag="Manual" />
+                        </ComboBox>
+                    </hex:HexField>
+                    <hex:HexField Header="Without expanded storage" ToolTip="What happens when something needs space and the ROM is not expanded. With expanded storage, new data always goes there, and the original part of the ROM is left alone." Width="300" HorizontalAlignment="Left">
+                        <ComboBox x:Name="OriginalSpaceBox" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Ask me which free place to use" Tag="Ask" />
+                            <ComboBoxItem Content="Use free places by itself" Tag="Automatic" />
+                            <ComboBoxItem Content="Do not use the original ROM" Tag="Never" />
                         </ComboBox>
                     </hex:HexField>
                 </StackPanel>

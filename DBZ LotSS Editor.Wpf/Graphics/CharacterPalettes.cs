@@ -22,7 +22,7 @@ namespace DBZ_LotSS_Editor
         public static int Address(byte[] data, int header, int set, int row)
         {
             int at = header + At("SetPalettes") + set * 3;
-            return (at + 2 < data.Length ? HexConvert.SnesToPc(data[at + 2] << 16 | CharacterSheets.U16(data, at)) : 0) + row * Size;
+            return (at + 2 < data.Length ? GameAddress.ToOffset(data[at + 2] << 16 | CharacterSheets.U16(data, at)) : 0) + row * Size;
         }
 
         private static int SheetOf(byte[] data, int header, SpriteItem item) =>
@@ -79,7 +79,7 @@ namespace DBZ_LotSS_Editor
                 Keep = aura == null ? new int[0] : ColorsOf(aura, row),
                 Own = entry != null && CanHaveOwn(entry) && !HasOwn(entry) ? new OwnPalette
                 {
-                    Text = $"Give {item.Name} his own palette",
+                    Text = $"Give {item.Name} an own palette",
                     Hint = "Then the others keep their colors. It can be switched off again under Palettes, Players.",
                     Create = () => { SetOwn(entry, true, item); return new[] { AddressOf(entry.OwnPalette.Offset) }; }
                 } : null

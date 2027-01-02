@@ -40,6 +40,25 @@ It gives the same result for the original battlers. If other code is there alrea
 * The colors of the great apes are fixed, whatever battle palette is set. They are under Palettes, Great Apes.
 * Events of the story still use the battler numbers. When the moon turns Gohan into a great ape, he becomes battler 0x10.
 
+## Baby Gohan
+
+Gohan (battler 0x09) attacks with his head in the scene "Leave my dad ALONE!". In animation 0x5C and in pose 0x1E the game does not use his battle palette,
+but the one at 0x0F4E4E, which is also the battle palette of SS Gohan. So changing the colors of SS Gohan changes Baby Gohan too.
+
+| Address | Content |
+|---|---|
+| 0x02C092 | Checks the battler, the animation and the pose |
+| 0x02C0A6 | `A0 4E CE 84 00`: only the lower two bytes of the address. The bank is the one of his battle palette in the table at 0x0F4B06 |
+
+The button **Separate from SS Gohan** (page Battlers, tab Graphics, only for 0x09) unlocks the field **Baby Gohan palette**, where every palette of the list can be chosen. No palette is added.
+The palette of Tien has almost the original colors.
+
+* A palette in the same bank as the battle palette of Gohan only changes the two bytes at 0x02C0A7.
+* For a palette in another bank, the five bytes jump to a short routine (31 bytes with its mark), which reads the full address in front of it and continues at 0x02C0B1.
+
+When the battle palette of Gohan changes to another bank, the editor writes the palette of Baby Gohan again, so it stays the same. This can add or remove the routine.
+**Use the palette of SS Gohan again** goes back to 0x0F4E4E. The same happens when the chosen palette is removed from the list.
+
 ## Battlers without a sprite
 
 The original game has no value for this. The battlers 55 to 5F (gravity) have the sprite of Goku in their data, and in a normal battle they are
@@ -55,6 +74,6 @@ one for each battler, and a routine behind it. The game calls it where it draws 
 | Battler | When |
 | --- | --- |
 | 39 | Goku after the training with King Kai |
-| 3A | Goku while he uses the Kaioken. The game sets it with the skill, and goes back to 39 when it is over |
+| 3A | Goku while he uses the Kaioken. The game sets it with the skill, and goes back to 39 when it is over. For others, see *Kaioken* in `battle-data.md` |
 | 3D, 41, 44 - 46 | Piccolo, Krillin, Tien, Yamcha and Chiaotzu after the training with King Kai (`03:D203`, table at `0x1D249`) |
 | 42, 43, 47 - 49 | Gohan, Krillin, Tien, Yamcha and Chiaotzu with their unlocked potential (`03:CFC8`, table at `0x1CFFC`) |

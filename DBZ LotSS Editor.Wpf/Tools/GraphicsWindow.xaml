@@ -14,7 +14,7 @@
             <hex:HexField Header="Compression" ToolTip="How the graphics are packed in the ROM. Most of this game are LZ77 + RLE. The one for other data shows maps and tables, whose bytes are in another order." Width="200">
                 <ComboBox x:Name="Compression" />
             </hex:HexField>
-            <hex:HexField Header="Encoding" ToolTip="How the pixels are stored: 2 bits for 4 colors, such as the font, and 4 bits for 16 colors, such as fighters. The others are for graphics of patches and other games." Width="200">
+            <hex:HexField Header="Encoding" ToolTip="How the pixels are stored: 2 bits for 4 colors, such as the font, and 4 bits for 16 colors, such as battlers. The others are for graphics of patches and other games." Width="200">
                 <ComboBox x:Name="TileFormat" />
             </hex:HexField>
             <hex:HexField Header="Zoom" ToolTip="How large the pixels are shown" Width="200"><Slider x:Name="Zoom" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" /></hex:HexField>

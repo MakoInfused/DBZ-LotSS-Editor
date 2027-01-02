@@ -1,0 +1,48 @@
+<UserControl x:Class="DBZ_LotSS_Editor.MapAssemblyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hex="clr-namespace:HexTools.Wpf;assembly=HexTools.Wpf"
+             xmlns:local="clr-namespace:DBZ_LotSS_Editor">
+    <UserControl.Resources>
+        <DataTemplate x:Key="PictureItem">
+            <StackPanel Orientation="Horizontal">
+                <Border Background="#202028"><Image Source="{Binding Image}" Width="32" Height="32" RenderOptions.BitmapScalingMode="NearestNeighbor" /></Border>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="PicturePanel"><VirtualizingStackPanel /></ItemsPanelTemplate>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" Text="A map is put together from blocks with 16 × 16 pixels, and each block from four tiles. Click a place on the map to change its block. Where you can walk does not change with the picture." />
+        <local:ScaleBox x:Name="Scale" />
+        <DockPanel>
+            <StackPanel x:Name="Panel" DockPanel.Dock="Right" Width="296" Margin="20,0,0,0">
+                <TextBlock x:Name="Info" Style="{DynamicResource Hex.Hint}" Margin="0,0,0,12" />
+                <hex:HexField Width="280" HorizontalAlignment="Left" Header="A change counts" ToolTip="Whether all places with the same block change together, or only the one you have clicked">
+                    <ComboBox x:Name="Scope" SelectedIndex="0">
+                        <ComboBoxItem Content="Everywhere on this map" />
+                        <ComboBoxItem Content="Only at this place" />
+                    </ComboBox>
+                </hex:HexField>
+                <hex:HexField Width="280" HorizontalAlignment="Left" Header="Block" ToolTip="Puts another block of this map there. The most common ones are first.">
+                    <ComboBox x:Name="BlockChoice" MaxDropDownHeight="420" ItemTemplate="{StaticResource PictureItem}" ItemsPanel="{StaticResource PicturePanel}" />
+                </hex:HexField>
+                <Border Background="#202028" CornerRadius="4" Padding="8" Margin="0,0,0,14" HorizontalAlignment="Left">
+                    <Grid x:Name="Picture" Width="128" Height="128" Background="Transparent" Cursor="Cross" ToolTip="The block. Click one of its four tiles to select it.">
+                        <Image x:Name="BlockImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        <Canvas><Rectangle x:Name="Marker" Width="66" Height="66" Stroke="#FF9148" StrokeThickness="2" IsHitTestVisible="False" /></Canvas>
+                    </Grid>
+                </Border>
+                <hex:HexField Width="280" HorizontalAlignment="Left" Header="Tile" ToolTip="Which tile is in this part of the block. The numbers are the same as on the Tiles tab, from left to right and then down.">
+                    <ComboBox x:Name="TileChoice" MaxDropDownHeight="420" ItemTemplate="{StaticResource PictureItem}" ItemsPanel="{StaticResource PicturePanel}" />
+                </hex:HexField>
+                <hex:HexField Width="280" HorizontalAlignment="Left" Header="Colors" ToolTip="Which of the palettes of this map this part uses. They are under Palettes: Maps.">
+                    <ComboBox x:Name="RowChoice" />
+                </hex:HexField>
+                <CheckBox x:Name="FlipX" Content="Mirror left and right" ToolTip="Turns this part around, so that left becomes right" />
+                <CheckBox x:Name="FlipY" Content="Mirror top and bottom" ToolTip="Turns this part upside down" Margin="0,8,0,0" />
+            </StackPanel>
+            <local:LargePicture x:Name="Map" MaxHeight="620" VerticalAlignment="Top" ToolTip="Click to select a block, drag to move the map" />
+        </DockPanel>
+    </StackPanel>
+</UserControl>
