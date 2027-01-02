@@ -159,7 +159,8 @@ namespace DBZ_LotSS_Editor.Pages
             box.KeyDown += (s, e) => { if (e.Key == Key.Enter) Enter(); };
             _showOptions.Add(() =>
             {
-                var bytes = read().Reverse().SkipWhile(b => b == Blank).Reverse().ToArray();
+                // Not read().Reverse(): newer compilers take the method for spans then, which returns nothing.
+                var bytes = Enumerable.Reverse(read()).SkipWhile(b => b == Blank).Reverse().ToArray();
                 box.Text = shown = TextTable.Current.Decode(bytes);
                 box.IsEnabled = RomDocument.Current.IsOpen;
             });
